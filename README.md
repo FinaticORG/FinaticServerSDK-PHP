@@ -64,6 +64,26 @@ Wrap a generated call in `FinaticServer::call(fn () => ...)` to turn error
 envelopes into exceptions. Order commands take an `Idempotency-Key`; set one so
 the call is safe to retry.
 
+## Trading
+
+Fetch the broker schema, then send an idempotent command:
+
+```php
+$schema = FinaticServer::call(fn () => $finatic->accounts()->getOrderSchemas($accountId, 'place'));
+$result = $finatic->placeOrder(
+    $accountId,
+    ['symbol' => 'AAPL', 'quantity' => 1, 'side' => 'BUY', 'orderType' => 'MARKET'],
+    idempotencyKey: 'partner-order-123',
+);
+$finatic->modifyOrder($accountId, $orderId, ['limitPrice' => '190.25'], idempotencyKey: 'partner-order-123-m1');
+```
+
+The order is a plain associative array sent as `{"order": ...}` with every key
+preserved, including provider-specific fields and `finaticInstrumentId` /
+`instrumentId`. `idempotencyKey` is required. With the generated API
+directly, pass the same array:
+`new AccountOrderCommandRequest(['order' => [...]])`.
+
 ## Embed Connect
 
 Connect is the hosted flow at `finatic.dev/connect`. `getPortalUrl($options)`
@@ -105,8 +125,8 @@ echo $event->eventType, ' ', $event->eventId;
 - **Deduplicate on `eventId`.** Delivery is at-least-once: retries and
   redeliveries send the same `eventId` and `createdAt`.
 - **Replay window.** The `Finatic-Timestamp` header is not signed, so the
-  window is measured from the signed body's `createdAt`. Pass `null` (or `0`)
-  as `$toleranceSeconds` for a manual redelivery of an old event and rely on
+  window is measured from the signed body's `createdAt` (300 seconds by
+  default, either direction). Pass `null` (or `0`) as `$toleranceSeconds` for a manual redelivery of an old event and rely on
   `eventId` deduplication.
 - Failure reasons are stable: `missing_signature`, `invalid_signature_format`,
   `signature_mismatch`, `invalid_payload`, `missing_timestamp`,
@@ -127,7 +147,8 @@ Helper methods and `FinaticServer::call()` throw `FinaticApiException`
 (`statusCode`, `errorCode`, `traceId`, `details`) for API error envelopes and
 HTTP failures. Raw generated calls throw `Finatic\Server\ApiException`.
 
-Requests are retried on 429/502/503/504 and connection errors: GET/HEAD/OPTIONS
+Requests are retried on 429/502/503/504 and on network errors or timeouts
+(no response): GET/HEAD/OPTIONS
 always, writes only when they carry an `Idempotency-Key`. Writes without one
 are never retried. Backoff is exponential with full jitter (0.5 s base, 8 s
 cap) and `Retry-After` is honored up to 60 seconds; a longer `Retry-After`

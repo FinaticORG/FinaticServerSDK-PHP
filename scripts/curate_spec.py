@@ -326,6 +326,11 @@ def downgrade_to_oas30(spec: dict) -> dict:
 # for typed models that also allow additionalProperties; as a plain map the
 # provider-specific order fields still round-trip.
 LANGUAGE_FREEFORM = {"dart": ("client", ["AccountOrderPayload"])}
+# Same quirk on the 3.1 spec: php-nextgen drops additionalProperties on typed
+# models, so AccountOrderPayload (typed instrument ids + free-form provider
+# order fields) would serialize as {} with every order field lost. As a plain
+# map every field round-trips. Output: spec/curated/<profile>.<lang>.json
+LANGUAGE_FREEFORM_31 = {"php": ("server", ["AccountOrderPayload"])}
 
 
 def language_variant(spec30: dict, names: list[str]) -> dict:
@@ -370,6 +375,10 @@ def main() -> int:
         target30 = OUT / f"{profile}.oas30.json"
         text30 = json.dumps(downgrade_to_oas30(curated), indent=2, sort_keys=True) + "\n"
         variants = {}
+        for lang, (lang_profile, names) in LANGUAGE_FREEFORM_31.items():
+            if lang_profile == profile:
+                variant = language_variant(json.loads(text), names)
+                variants[OUT / f"{profile}.{lang}.json"] = json.dumps(variant, indent=2, sort_keys=True) + "\n"
         for lang, (lang_profile, names) in LANGUAGE_FREEFORM.items():
             if lang_profile == profile:
                 variant = language_variant(json.loads(text30), names)

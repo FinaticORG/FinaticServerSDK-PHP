@@ -226,6 +226,52 @@ final class FinaticServerTest extends TestCase
         }
     }
 
+    public function testOrderCommandsSendEveryOrderField(): void
+    {
+        $result = ['accepted' => true, 'action' => 'PLACE', 'message' => 'submitted'];
+        $c = $this->server([
+            'POST /api/v1/accounts/acct_1/orders' => fn () => [200, self::envelope($result)],
+            'PATCH /api/v1/accounts/acct_1/orders/ord_1' => fn () => [200, self::envelope($result)],
+        ]);
+        $c->setSession('sess_1');
+        $order = [
+            'symbol' => 'AAPL', 'quantity' => 1.5, 'side' => 'BUY', 'orderType' => 'LIMIT', 'limitPrice' => '190.25',
+            'finaticInstrumentId' => 'finatic:equity:AAPL', 'instrumentId' => 611092087,
+            'acmeBrokerRoutingHint' => ['venue' => 'SMART', 'allOrNone' => true],
+        ];
+        $c->placeOrder('acct_1', $order, 'idem-1', 'alpaca');
+        $c->modifyOrder('acct_1', 'ord_1', ['quantity' => 2, 'acmeBrokerRoutingHint' => ['venue' => 'ARCA']], 'idem-2');
+
+        [$place, $modify] = $this->seen;
+        self::assertSame('POST', $place->getMethod());
+        self::assertSame('idem-1', $place->getHeaderLine('Idempotency-Key'));
+        $sent = json_decode((string) $place->getBody(), true);
+        self::assertSame($order, $sent['order'], 'every order field, including unknown provider fields, is sent');
+        self::assertSame('alpaca', $sent['broker']);
+
+        self::assertSame('PATCH', $modify->getMethod());
+        self::assertSame('idem-2', $modify->getHeaderLine('Idempotency-Key'));
+        self::assertSame(['quantity' => 2, 'acmeBrokerRoutingHint' => ['venue' => 'ARCA']], json_decode((string) $modify->getBody(), true)['order']);
+
+        // The generated API used directly keeps the fields too.
+        $body = new \Finatic\Server\Model\AccountOrderCommandRequest(['order' => ['symbol' => 'MSFT', 'providerOnly' => 'x']]);
+        $this->seen = [];
+        FinaticServer::call(fn () => $c->accounts()->placeOrder('acct_1', 'idem-3', $body));
+        self::assertSame(['symbol' => 'MSFT', 'providerOnly' => 'x'], json_decode((string) $this->seen[0]->getBody(), true)['order']);
+    }
+
+    public function testOrderCommandsRequireKeyAndPayload(): void
+    {
+        $c = $this->server([]);
+        try {
+            $c->placeOrder('acct_1', ['symbol' => 'AAPL'], ' ');
+            self::fail('blank Idempotency-Key accepted');
+        } catch (\InvalidArgumentException) {
+        }
+        $this->expectException(\InvalidArgumentException::class);
+        $c->placeOrder('acct_1', [], 'k');
+    }
+
     public function testApiAccessorsShareConfiguration(): void
     {
         $c = $this->server([]);

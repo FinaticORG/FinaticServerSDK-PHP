@@ -7,6 +7,7 @@ use Finatic\Server\RetryMiddleware;
 use Finatic\Server\Version;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Request;
@@ -105,6 +106,27 @@ final class RetryMiddlewareTest extends TestCase
         self::assertSame(200, $resp->getStatusCode());
         self::assertCount(2, $this->slept);
 
+        $this->slept = [];
+        $resp = $this->client([new RequestException('connection reset', $req), new Response(200)])->get('https://x/');
+        self::assertSame(200, $resp->getStatusCode());
+        self::assertCount(1, $this->slept, 'a transport error without a response is retried');
+    }
+
+    public function testNetworkErrorOnUnkeyedWriteIsNotRetried(): void
+    {
+        $req = new Request('POST', 'https://x/');
+        try {
+            $this->client([new ConnectException('refused', $req), new Response(200)])->post('https://x/', ['body' => 'x']);
+            self::fail('expected the connection error');
+        } catch (ConnectException) {
+        }
+        self::assertCount(1, $this->sent);
+        self::assertSame([], $this->slept);
+    }
+
+    public function testConnectionErrorWithRetriesDisabled(): void
+    {
+        $req = new Request('GET', 'https://x/');
         $this->expectException(ConnectException::class);
         $this->client([new ConnectException('refused', $req)], 0)->get('https://x/');
     }

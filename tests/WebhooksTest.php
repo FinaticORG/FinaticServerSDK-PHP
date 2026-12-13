@@ -94,6 +94,7 @@ final class WebhooksTest extends TestCase
         Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], 300, self::at($fx['createdAt'], 299));
         Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], null);
         Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], 0);
+        Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], -5); // non-positive disables, like Node
         self::assertSame(E::TIMESTAMP_OUTSIDE_TOLERANCE, self::reason(fn () => Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], 10, self::at($fx['createdAt'], 11))));
         // Default (no clock injected): the fixture is far in the past or future relative to now.
         self::assertSame(E::TIMESTAMP_OUTSIDE_TOLERANCE, self::reason(fn () => Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], 300, new \DateTimeImmutable('2030-01-01T00:00:00Z'))));

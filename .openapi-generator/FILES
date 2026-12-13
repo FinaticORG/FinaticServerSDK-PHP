@@ -10,7 +10,6 @@ src/Configuration.php
 src/FormDataProcessor.php
 src/HeaderSelector.php
 src/Model/AccountOrderCommandRequest.php
-src/Model/AccountOrderPayload.php
 src/Model/AccountOrderSchemaResponse.php
 src/Model/AccountOrderSchemaResponseEnvelope.php
 src/Model/AccountOrderSchemaResponsePayload.php
@@ -114,7 +113,6 @@ src/Model/FinaticV1ResponseEnvelope.php
 src/Model/Futureunderlyingassettype.php
 src/Model/HealthFreshness.php
 src/Model/HealthStatus.php
-src/Model/Instrumentid.php
 src/Model/IntegrationKind.php
 src/Model/Lastsyncedat.php
 src/Model/Limitprice.php
