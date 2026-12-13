@@ -60,7 +60,7 @@ class AccountOrderCommandRequest implements ModelInterface, ArrayAccess, JsonSer
       */
     protected static array $openAPITypes = [
         'broker' => 'string',
-        'order' => '\Finatic\Server\Model\AccountOrderPayload',
+        'order' => 'array<string,mixed>',
         'paper_trade_confirmed' => 'bool'
     ];
 
@@ -342,9 +342,9 @@ class AccountOrderCommandRequest implements ModelInterface, ArrayAccess, JsonSer
     /**
      * Gets order
      *
-     * @return \Finatic\Server\Model\AccountOrderPayload
+     * @return array<string,mixed>
      */
-    public function getOrder(): \Finatic\Server\Model\AccountOrderPayload
+    public function getOrder(): array
     {
         return $this->container['order'];
     }
@@ -352,11 +352,11 @@ class AccountOrderCommandRequest implements ModelInterface, ArrayAccess, JsonSer
     /**
      * Sets order
      *
-     * @param \Finatic\Server\Model\AccountOrderPayload $order Broker-specific order payload. Provider-specific fields are accepted and preserved.
+     * @param array<string,mixed> $order Broker-specific order payload. Provider-specific fields are accepted and preserved.
      *
      * @return $this
      */
-    public function setOrder(\Finatic\Server\Model\AccountOrderPayload $order): static
+    public function setOrder(array $order): static
     {
         if (is_null($order)) {
             throw new InvalidArgumentException('non-nullable order cannot be null');

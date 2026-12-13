@@ -11,6 +11,8 @@ use Finatic\Server\Api\SessionApi;
 use Finatic\Server\Api\SessionsApi;
 use Finatic\Server\Api\UserLifecycleApi;
 use Finatic\Server\Api\WebhooksApi;
+use Finatic\Server\Model\AccountOrderCommandRequest;
+use Finatic\Server\Model\FDXBrokerOrderCommandResultEnvelope;
 use Finatic\Server\Model\FinaticAPIErrorResponse;
 use Finatic\Server\Model\SessionStartRequest;
 use GuzzleHttp\Client;
@@ -202,6 +204,50 @@ final class FinaticServer
             throw new FinaticApiException('Invalid portal URL response: missing portal_url');
         }
         return PortalUrl::build($url, $options);
+    }
+
+    // ---- Orders -----------------------------------------------------------
+
+    /**
+     * Place an order. $order is the broker order payload as an associative array
+     * (symbol, quantity, side, orderType, ... plus any provider-specific field;
+     * fetch the shape with accounts()->getOrderSchemas()). It is sent as
+     * {"order": ...} with every key preserved. $idempotencyKey is required and
+     * makes the call safe to retry.
+     *
+     * @param array<string,mixed> $order
+     */
+    public function placeOrder(string $accountId, array $order, string $idempotencyKey, ?string $broker = null): FDXBrokerOrderCommandResultEnvelope
+    {
+        $body = self::orderCommand($order, $idempotencyKey, $broker);
+        return self::call(fn () => $this->accounts()->placeOrder($accountId, $idempotencyKey, $body));
+    }
+
+    /**
+     * Modify an order (same payload rules as placeOrder()).
+     *
+     * @param array<string,mixed> $order
+     */
+    public function modifyOrder(string $accountId, string $orderId, array $order, string $idempotencyKey, ?string $broker = null): FDXBrokerOrderCommandResultEnvelope
+    {
+        $body = self::orderCommand($order, $idempotencyKey, $broker);
+        return self::call(fn () => $this->accounts()->modifyOrder($accountId, $orderId, $idempotencyKey, $body));
+    }
+
+    /** @param array<string,mixed> $order */
+    private static function orderCommand(array $order, string $idempotencyKey, ?string $broker): AccountOrderCommandRequest
+    {
+        if (trim($idempotencyKey) === '') {
+            throw new \InvalidArgumentException('An Idempotency-Key is required for order commands.');
+        }
+        if ($order === [] || array_is_list($order)) {
+            throw new \InvalidArgumentException('The order payload must be a non-empty associative array.');
+        }
+        $body = new AccountOrderCommandRequest(['order' => $order]);
+        if ($broker !== null) {
+            $body->setBroker($broker);
+        }
+        return $body;
     }
 
     // ---- Pagination -------------------------------------------------------

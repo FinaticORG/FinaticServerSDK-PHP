@@ -41,7 +41,7 @@ final class Webhooks
      * @param string $rawBody the request body exactly as received (e.g. file_get_contents('php://input'))
      * @param array<string,string|list<string>> $headers request headers; names are case-insensitive,
      *        values may be strings or PSR-7 style lists ($request->getHeaders())
-     * @param int|null $toleranceSeconds replay window; null or 0 skips it (manual redelivery)
+     * @param int|null $toleranceSeconds replay window; null or a value <= 0 skips it (manual redelivery)
      *
      * @throws WebhookVerificationException
      */
@@ -71,7 +71,7 @@ final class Webhooks
         }
 
         $createdAt = self::parseInstant($event['createdAt'] ?? null);
-        if ($toleranceSeconds) {
+        if ($toleranceSeconds !== null && $toleranceSeconds > 0) {
             if ($createdAt === null) {
                 throw new WebhookVerificationException(WebhookVerificationException::MISSING_TIMESTAMP, 'webhook body has no valid createdAt');
             }
