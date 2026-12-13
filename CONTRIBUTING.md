@@ -1,0 +1,54 @@
+# Contributing
+
+Issue hygiene (templates, sizing, status flow) follows
+[`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md). This file covers the code.
+
+## Branches
+
+Work on a feature branch, open a pull request into `develop`, then promote
+`develop` to `main` with a pull request. Releases are cut from `main`.
+Use conventional commit subjects (`feat:`, `fix:`, `docs:`, `chore:`); the
+release changelog is written from them.
+
+## Generated vs hand-written code
+
+Files listed in `.openapi-generator/FILES` are generated; never edit them by
+hand. Everything else (`composer.json`, `src/FinaticServer.php`, `src/RetryMiddleware.php`,
+`src/Webhooks.php`, `src/Version.php` and the other non-listed files in `src/`, tests,
+examples) is hand-written. `src/WebhookEventTypes.php` is written from the spec by
+`scripts/gen_webhook_event_types.py` during generation.
+
+```bash
+scripts/generate.sh      # curate spec/finaticapi-v1.json and regenerate (Docker)
+scripts/check_drift.sh   # CI gate: the committed tree equals a fresh generation
+composer install && vendor/bin/phpunit
+mock/run.sh server && php examples/smoke.php   # Prism mock smoke test
+```
+
+`scripts/curate_spec.py` keeps only operations marked for SDKs, drops internal,
+portal, owner and MCP routes (and fails if any MCP marker survives), and gives
+every operation a reviewed method name. A new FinaticAPI operation fails
+curation until it gets a `METHOD_NAMES` entry.
+
+## Spec updates
+
+`.github/workflows/spec-sync.yml` pins the newest FinaticAPI artifact,
+regenerates, tests, and opens a `bot/spec-sync` pull request against
+`develop`. It runs nightly and on a `repository_dispatch` event of type
+`finatic-api-spec-updated` (optional `client_payload.sha`). It needs the
+`FINATIC_API_SPEC_TOKEN` secret (contents:read on FinaticORG/FinaticAPI).
+Locally: `GH_TOKEN=... scripts/pull_spec.sh main && scripts/generate.sh`.
+
+## Releases
+
+1. Run the **Prepare release** workflow with the version. It opens
+   `chore(release): vX.Y.Z` against `main` (version bump + CHANGELOG entry).
+2. Merge it, then tag the merge commit: `git tag vX.Y.Z <sha> && git push origin vX.Y.Z`.
+3. `release.yml` verifies the tag matches `src/Version.php`, runs the tests,
+   creates the GitHub release from the CHANGELOG entry, pings Packagist (only
+   when the `PACKAGIST_USERNAME` and `PACKAGIST_TOKEN` secrets are set;
+   otherwise Packagist's GitHub hook picks up the tag), and opens a
+   version-sync PR to `develop`.
+
+Versions follow semver; Composer reads them from the git tags, so
+`composer.json` carries no `version` field.

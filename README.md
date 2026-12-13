@@ -1,0 +1,182 @@
+# Finatic Server SDK (PHP)
+
+PHP SDK for embedding Finatic in **your backend**. Keep the company API key on
+the server. Mint a 90-second one-time token for a Client SDK (browser or
+mobile), or start a session and redirect to Connect.
+
+## Install
+
+```bash
+composer require finatic/server-sdk
+```
+
+Requires PHP 8.1 or newer with `curl`, `json` and `mbstring`. HTTP goes
+through Guzzle 7.
+
+## Quick start
+
+```php
+use Finatic\Server\FinaticServer;
+
+$finatic = new FinaticServer(getenv('FINATIC_API_KEY'), ['environment' => 'sandbox']);
+
+// Client SDK (browser/mobile): 90-second token. Never send the API key to a device.
+$token = $finatic->getToken();
+
+// Redirect flow: start a session first (getPortalUrl requires it).
+$finatic->startSession();
+$portalUrl = $finatic->getPortalUrl(['mode' => 'dark']);
+
+// After account.grant.created, start a session for that portal user, then read.
+$session = $finatic->startSession('user-from-connect-onSuccess');
+if (!$session->authenticated) {
+    throw new RuntimeException("session is {$session->status}");
+}
+$accounts = FinaticServer::call(fn () => $finatic->accounts()->listAccounts())->getSuccess()->getData();
+foreach ($finatic->iteratePositions($accounts[0]['accountId']) as $position) {
+    // ...
+}
+```
+
+Runnable versions: [`examples/quickstart.php`](examples/quickstart.php) and
+[`examples/webhook.php`](examples/webhook.php).
+
+`'environment' => 'sandbox'` selects Finatic synthetic data (`fntc_sandbox_`
+keys). Broker paper/sim accounts stay `live`.
+
+## Auth model
+
+| Credential | Where it lives | Used for |
+|------------|----------------|----------|
+| Company API key (`x-api-key`) | Your backend only | `getToken`, `startSession`, company session routes |
+| One-time token | Handed to a Client SDK, 90-second TTL | `POST /api/v1/session/start` |
+| Session id (`x-session-id`) | Held by the client after `startSession` | Account-scoped reads and orders |
+
+`startSession()` returns a `Session` whose `authenticated` flag is separate
+from success: account reads need an `active` session that carries the
+server-authoritative user id. It also exposes `status`,
+`providedUserIdRejected` and `portalConnectionManagementPending`.
+
+Generated operations are on `accounts()`, `accountGrants()`, `session()`,
+`sessions()`, `integrations()`, `userLifecycle()` and `webhooks()`; they share
+the client's configuration, so they authenticate with the current session.
+Wrap a generated call in `FinaticServer::call(fn () => ...)` to turn error
+envelopes into exceptions. Order commands take an `Idempotency-Key`; set one so
+the call is safe to retry.
+
+## Embed Connect
+
+Connect is the hosted flow at `finatic.dev/connect`. `getPortalUrl($options)`
+returns the URL for the current session; options are `theme` (preset string,
+`['preset' => ...]` or `['custom' => [...]]`), `brokers`, `kind`
+(`broker`/`exchange`), `asset_classes`, `capabilities`, `stage`, `email` and
+`mode`. Treat the full URL as secret. Wait for the `account.grant.created`
+webhook (or poll accounts on an active session) before account-scoped reads.
+
+## Verify webhook deliveries
+
+Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
+`X-Finatic-Signature`): HMAC-SHA256 of the exact raw request body, keyed with
+your endpoint's signing secret as given (its UTF-8 bytes; do not hex-decode
+it). `Webhooks::verify()` checks it in constant time (`hash_equals`), checks
+the signed `createdAt` against a replay window (default 300 seconds), and
+returns a `WebhookEvent`:
+
+```php
+use Finatic\Server\WebhookVerificationException;
+use Finatic\Server\Webhooks;
+
+$rawBody = file_get_contents('php://input');
+try {
+    $event = Webhooks::verify($rawBody, getallheaders(), getenv('FINATIC_WEBHOOK_SECRET'));
+} catch (WebhookVerificationException $e) {
+    http_response_code(400);
+    exit($e->reason); // e.g. signature_mismatch, timestamp_outside_tolerance
+}
+if (alreadyProcessed($event->eventId)) {
+    exit;
+}
+echo $event->eventType, ' ', $event->eventId;
+```
+
+- Pass the raw body string, never a re-encoded array: re-serializing cannot
+  reproduce the signed bytes. Headers may be a plain array or PSR-7
+  `$request->getHeaders()`; names are matched case-insensitively.
+- **Deduplicate on `eventId`.** Delivery is at-least-once: retries and
+  redeliveries send the same `eventId` and `createdAt`.
+- **Replay window.** The `Finatic-Timestamp` header is not signed, so the
+  window is measured from the signed body's `createdAt`. Pass `null` (or `0`)
+  as `$toleranceSeconds` for a manual redelivery of an old event and rely on
+  `eventId` deduplication.
+- Failure reasons are stable: `missing_signature`, `invalid_signature_format`,
+  `signature_mismatch`, `invalid_payload`, `missing_timestamp`,
+  `timestamp_outside_tolerance`.
+- An `eventType` newer than this SDK is accepted (`$event->isKnownEventType()`
+  is then false); unknown fields stay in `$event->raw`. Grouped-sync events
+  (`account.orders.updated`, `account.transactions.updated`) carry the decoded
+  `FDXSyncSummaryData` in `$event->syncSummary`; `Webhooks::decodeGroupedSync()`
+  decodes an already-parsed body.
+
+The tests verify deliveries signed by the Finatic webhook sender
+(`tests/fixtures/webhook-signature-fixtures.json`, shared with the Python, Node
+and Go SDKs).
+
+## Errors and retries
+
+Helper methods and `FinaticServer::call()` throw `FinaticApiException`
+(`statusCode`, `errorCode`, `traceId`, `details`) for API error envelopes and
+HTTP failures. Raw generated calls throw `Finatic\Server\ApiException`.
+
+Requests are retried on 429/502/503/504 and connection errors: GET/HEAD/OPTIONS
+always, writes only when they carry an `Idempotency-Key`. Writes without one
+are never retried. Backoff is exponential with full jitter (0.5 s base, 8 s
+cap) and `Retry-After` is honored up to 60 seconds; a longer `Retry-After`
+returns the response. Configure with the `max_retries` option or
+`FINATIC_MAX_RETRIES` (default 3; `0` disables). The policy is the Guzzle
+middleware `Finatic\Server\RetryMiddleware`, which you can add to your own
+handler stack.
+
+## Pagination
+
+```php
+foreach ($finatic->iterateOrders('acct_123') as $order) {
+    echo $order->getOrderId(), "\n";
+}
+```
+
+`iterateOrders`, `iteratePositions`, `iterateBalances`, `iterateTransactions`
+and `iterateAccountResource` are generators that follow
+`meta.next_page_token`; `iterateOrderFills` follows `meta.next_offset`.
+Iteration stops on a repeated token or a non-advancing offset.
+
+## SDK identification
+
+Each request sends `X-Finatic-SDK: finatic/server-sdk/<version>` so Finatic
+can tell which SDK versions are in use. It carries no user data.
+
+## Package layout
+
+| Path | Role |
+|------|------|
+| `src/FinaticServer.php`, `Session.php`, `PortalUrl.php`, `RetryMiddleware.php`, `Webhooks.php`, `WebhookEvent.php`, `Version.php` | Hand-written client, retries, iterators, webhook verification |
+| `src/Api/`, `src/Model/`, `src/Configuration.php`, `src/ObjectSerializer.php`, ... | Generated from the FinaticAPI OpenAPI contract (openapi-generator 7.18.0, `php-nextgen`) |
+| `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated server spec |
+| `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |
+
+## Common commands
+
+| Task | Command |
+|------|---------|
+| Test | `composer install && vendor/bin/phpunit` |
+| Regenerate | `scripts/generate.sh` (needs Docker) |
+| Drift check | `scripts/check_drift.sh` |
+| Smoke vs mock | `mock/run.sh server && php examples/smoke.php` |
+
+## Documentation
+
+- Quick start: https://finatic.dev/docs/quick-start/quick-start
+- Embed Connect: https://finatic.dev/docs/quick-start/account-grants
+- API reference: https://finatic.dev/docs/api-reference
+- OpenAPI: https://finatic.dev/openapi.json
+- Python SDK: https://github.com/FinaticORG/FinaticServerSDK-Python
+- Node SDK: https://github.com/FinaticORG/FinaticServerSDK-Node

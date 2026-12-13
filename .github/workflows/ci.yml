@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (php ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.1", "8.2", "8.3", "8.4"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          coverage: ${{ matrix.php == '8.3' && 'pcov' || 'none' }}
+      - name: Validate composer.json
+        run: composer validate --strict
+      - name: Install
+        run: composer install --no-interaction --no-progress
+      - name: Lint
+        run: |
+          find src tests examples -name '*.php' -print0 | xargs -0 -n1 -P4 php -l >/dev/null
+      - name: Unit tests
+        if: matrix.php != '8.3'
+        run: vendor/bin/phpunit
+      - name: Unit tests with hand-written coverage gate
+        if: matrix.php == '8.3'
+        run: |
+          vendor/bin/phpunit --coverage-clover build/clover.xml --coverage-text
+          php scripts/coverage_gate.php build/clover.xml 70
+      - name: Dependency audit
+        if: matrix.php == '8.3'
+        run: composer audit --no-dev
+
+  smoke:
+    name: smoke (Prism mock)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+          coverage: none
+      - name: Install (no dev dependencies, as a consumer would)
+        run: composer install --no-dev --no-interaction --no-progress
+      - name: Start Prism mock
+        run: mock/run.sh server
+      - name: Smoke example
+        run: php examples/smoke.php
+
+  drift:
+    name: generated code drift
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Regenerate from the pinned spec and compare
+        run: scripts/check_drift.sh

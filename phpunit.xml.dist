@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         failOnWarning="true"
+         failOnRisky="true">
+    <testsuites>
+        <testsuite name="unit">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <file>src/FinaticServer.php</file>
+            <file>src/Session.php</file>
+            <file>src/PortalUrl.php</file>
+            <file>src/RetryMiddleware.php</file>
+            <file>src/Webhooks.php</file>
+            <file>src/WebhookEvent.php</file>
+            <file>src/WebhookVerificationException.php</file>
+            <file>src/FinaticApiException.php</file>
+        </include>
+    </source>
+</phpunit>

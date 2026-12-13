@@ -1,0 +1,289 @@
+<?php
+// Hand-written (not generated).
+declare(strict_types=1);
+
+namespace Finatic\Server;
+
+use Finatic\Server\Api\AccountGrantsApi;
+use Finatic\Server\Api\AccountsApi;
+use Finatic\Server\Api\IntegrationsApi;
+use Finatic\Server\Api\SessionApi;
+use Finatic\Server\Api\SessionsApi;
+use Finatic\Server\Api\UserLifecycleApi;
+use Finatic\Server\Api\WebhooksApi;
+use Finatic\Server\Model\FinaticAPIErrorResponse;
+use Finatic\Server\Model\SessionStartRequest;
+use GuzzleHttp\Client;
+use GuzzleHttp\ClientInterface;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use Psr\Http\Message\RequestInterface;
+
+/**
+ * Hand-written entry point. Keep it on your backend: it holds the company API key.
+ *
+ * Generated operations are on accounts(), session(), accountGrants(), webhooks(),
+ * integrations(), sessions() and userLifecycle(); they share this client's
+ * configuration, so they authenticate with the current session.
+ */
+final class FinaticServer
+{
+    public const DEFAULT_BASE_URL = 'https://api.finatic.dev';
+    public const ENVIRONMENT_LIVE = 'live';
+    public const ENVIRONMENT_SANDBOX = 'sandbox';
+
+    private readonly Configuration $config;
+    private readonly ClientInterface $http;
+    private ?string $sessionId = null;
+    private ?string $companyId = null;
+    private ?string $userId = null;
+    /** @var array<class-string,object> */
+    private array $apis = [];
+
+    /**
+     * Options:
+     *  - base_url (string, default https://api.finatic.dev)
+     *  - environment ('live' | 'sandbox'): sent as X-Finatic-Environment on every request
+     *  - max_retries (int, default 3 or FINATIC_MAX_RETRIES; 0 disables)
+     *  - handler (callable): Guzzle handler (tests / custom transports)
+     *  - guzzle (array): extra Guzzle client options
+     *
+     * @param array<string,mixed> $options
+     */
+    public function __construct(private readonly string $apiKey, array $options = [])
+    {
+        $retries = $options['max_retries'] ?? null;
+        if ($retries === null) {
+            $env = getenv('FINATIC_MAX_RETRIES');
+            $retries = ($env !== false && is_numeric($env)) ? (int) $env : RetryMiddleware::DEFAULT_MAX_RETRIES;
+        }
+        $stack = HandlerStack::create($options['handler'] ?? null);
+        // Innermost, so it sees raw responses before Guzzle's http_errors.
+        $stack->unshift(new RetryMiddleware(max(0, (int) $retries)), 'finatic_retry');
+        $environment = $options['environment'] ?? null;
+        if (is_string($environment) && $environment !== '') {
+            $stack->push(Middleware::mapRequest(
+                static fn (RequestInterface $r): RequestInterface => $r->hasHeader('X-Finatic-Environment')
+                    ? $r : $r->withHeader('X-Finatic-Environment', $environment)
+            ), 'finatic_environment');
+        }
+        $this->http = new Client(['handler' => $stack] + ($options['guzzle'] ?? []));
+        $this->config = (new Configuration())
+            ->setHost(rtrim((string) ($options['base_url'] ?? self::DEFAULT_BASE_URL), '/'))
+            ->setUserAgent(Version::HEADER_VALUE)
+            ->setApiKey('x-api-key', $apiKey);
+    }
+
+    public function config(): Configuration
+    {
+        return $this->config;
+    }
+
+    public function httpClient(): ClientInterface
+    {
+        return $this->http;
+    }
+
+    /**
+     * @template T of object
+     * @param class-string<T> $class
+     * @return T
+     */
+    private function api(string $class): object
+    {
+        return $this->apis[$class] ??= new $class($this->http, $this->config);
+    }
+
+    public function accounts(): AccountsApi { return $this->api(AccountsApi::class); }
+    public function accountGrants(): AccountGrantsApi { return $this->api(AccountGrantsApi::class); }
+    public function session(): SessionApi { return $this->api(SessionApi::class); }
+    public function sessions(): SessionsApi { return $this->api(SessionsApi::class); }
+    public function integrations(): IntegrationsApi { return $this->api(IntegrationsApi::class); }
+    public function userLifecycle(): UserLifecycleApi { return $this->api(UserLifecycleApi::class); }
+    public function webhooks(): WebhooksApi { return $this->api(WebhooksApi::class); }
+
+    public function sessionId(): ?string { return $this->sessionId; }
+    public function companyId(): ?string { return $this->companyId; }
+    public function userId(): ?string { return $this->userId; }
+
+    /** Reuse a session started elsewhere. */
+    public function setSession(string $sessionId): void
+    {
+        $this->sessionId = $sessionId;
+        $this->config->setApiKey('x-session-id', $sessionId);
+    }
+
+    /**
+     * Run a generated call; turn error envelopes and HTTP failures into FinaticApiException.
+     *
+     * @template R
+     * @param callable():R $call
+     * @return R
+     */
+    public static function call(callable $call): mixed
+    {
+        try {
+            $result = $call();
+        } catch (ApiException $e) {
+            throw FinaticApiException::fromApiException($e);
+        }
+        if ($result instanceof FinaticAPIErrorResponse) {
+            throw FinaticApiException::fromEnvelope($result->getError(), $result->getTraceId());
+        }
+        if (is_object($result) && method_exists($result, 'getError') && $result->getError() !== null) {
+            $trace = method_exists($result, 'getTraceId') ? $result->getTraceId() : null;
+            throw FinaticApiException::fromEnvelope($result->getError(), $trace);
+        }
+        return $result;
+    }
+
+    /**
+     * Mint a one-time token (90-second TTL) with the company API key. Hand it to
+     * a Client SDK (browser or mobile); never send the API key to a device.
+     */
+    public function getToken(): string
+    {
+        $resp = self::call(fn () => $this->session()->initSession());
+        $token = $resp->getSuccess()?->getData()?->getOneTimeToken();
+        if ($token === null || $token === '') {
+            throw new FinaticApiException('init session returned no one_time_token');
+        }
+        return $token;
+    }
+
+    /**
+     * Mint a one-time token and start a session with it. Pass the portal user id
+     * (from Connect onSuccess or account.grant.created) for an authenticated
+     * session; pass null for a portal-only session (then call getPortalUrl()).
+     */
+    public function startSession(?string $userId = null): Session
+    {
+        $token = $this->getToken();
+        $body = ($userId !== null && $userId !== '') ? new SessionStartRequest(['user_id' => $userId]) : null;
+        $resp = self::call(fn () => $this->session()->startSession($token, null, $body));
+        $data = $resp->getSuccess()?->getData();
+        if ($data === null || $data->getSessionId() === '') {
+            throw new FinaticApiException('start session returned no session_id');
+        }
+        $status = $data->getStatus()->value;
+        $responseUser = $data->getUserId();
+        $authenticated = $status === 'active' && $responseUser !== null && $responseUser !== '';
+        $session = new Session(
+            $data->getSessionId(),
+            $data->getCompanyId(),
+            $authenticated ? $responseUser : null,
+            $status,
+            $authenticated,
+            (bool) $data->getProvidedUserIdRejected(),
+            (bool) $data->getPortalConnectionManagementPending(),
+            $data,
+        );
+        $this->setSession($session->sessionId);
+        $this->companyId = $session->companyId;
+        $this->userId = $session->userId;
+        return $session;
+    }
+
+    /**
+     * Hosted Connect URL for the current session. Redirect the user to it;
+     * treat the full URL as a secret. See PortalUrl::build() for $options.
+     *
+     * @param array<string,mixed> $options
+     */
+    public function getPortalUrl(array $options = []): string
+    {
+        if ($this->sessionId === null) {
+            throw new \LogicException('Session not started; call startSession() first.');
+        }
+        $sessionId = $this->sessionId;
+        $resp = self::call(fn () => $this->session()->getPortalUrl($sessionId));
+        $url = $resp->getSuccess()?->getData()?->getPortalUrl();
+        if ($url === null || $url === '') {
+            throw new FinaticApiException('Invalid portal URL response: missing portal_url');
+        }
+        return PortalUrl::build($url, $options);
+    }
+
+    // ---- Pagination -------------------------------------------------------
+
+    /**
+     * Every order of an account (keyset pagination over meta.next_page_token).
+     *
+     * @return \Generator<int,\Finatic\Server\Model\FDXBrokerOrder>
+     */
+    public function iterateOrders(string $accountId, ?int $limit = null): \Generator
+    {
+        return self::tokenPages(fn (?string $t) => $this->accounts()->listOrders($accountId, $limit, null, null, null, $t));
+    }
+
+    /** @return \Generator<int,\Finatic\Server\Model\FDXBrokerPosition> */
+    public function iteratePositions(string $accountId, ?int $limit = null): \Generator
+    {
+        return self::tokenPages(fn (?string $t) => $this->accounts()->listPositions($accountId, $limit, null, $t));
+    }
+
+    /** @return \Generator<int,array<string,mixed>> */
+    public function iterateBalances(string $accountId, ?int $limit = null): \Generator
+    {
+        return self::tokenPages(fn (?string $t) => $this->accounts()->listBalances($accountId, $limit, null, $t));
+    }
+
+    /** @return \Generator<int,array<string,mixed>> */
+    public function iterateTransactions(string $accountId, ?int $limit = null): \Generator
+    {
+        return self::tokenPages(fn (?string $t) => $this->accounts()->listTransactions($accountId, $limit, null, null, null, $t));
+    }
+
+    /**
+     * Every row of GET /api/v1/accounts/{accountId}/{resource}.
+     *
+     * @return \Generator<int,array<string,mixed>>
+     */
+    public function iterateAccountResource(string $accountId, string $resource, ?int $limit = null): \Generator
+    {
+        return self::tokenPages(fn (?string $t) => $this->accounts()->getAccountResource($accountId, $resource, $limit, null, $t));
+    }
+
+    /**
+     * Every fill of an order (offset pagination over meta.next_offset; limit <= 1000).
+     *
+     * @return \Generator<int,\Finatic\Server\Model\FDXBrokerOrderFill>
+     */
+    public function iterateOrderFills(string $accountId, string $orderId, ?int $limit = null): \Generator
+    {
+        $offset = 0;
+        while (true) {
+            $page = self::call(fn () => $this->accounts()->listOrderFills($accountId, $orderId, $limit, $offset));
+            $success = $page->getSuccess();
+            foreach ($success?->getData() ?? [] as $row) {
+                yield $row;
+            }
+            $meta = $success?->getMeta() ?? [];
+            $next = $meta['next_offset'] ?? null;
+            if (empty($meta['has_more']) || !is_int($next) || $next <= $offset) {
+                return;
+            }
+            $offset = $next;
+        }
+    }
+
+    /** @param callable(?string):object $fetch */
+    private static function tokenPages(callable $fetch): \Generator
+    {
+        $token = null;
+        while (true) {
+            $page = self::call(fn () => $fetch($token));
+            $success = $page->getSuccess();
+            foreach ($success?->getData() ?? [] as $row) {
+                yield $row;
+            }
+            $meta = $success?->getMeta() ?? [];
+            $next = $meta['next_page_token'] ?? null;
+            // A repeated token would loop forever; stop instead.
+            if (empty($meta['has_more']) || !is_string($next) || $next === '' || $next === $token) {
+                return;
+            }
+            $token = $next;
+        }
+    }
+}

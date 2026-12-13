@@ -1,0 +1,12 @@
+# Hand-written in this repo; never overwritten by the generator.
+README.md
+composer.json
+.gitignore
+.php-cs-fixer.dist.php
+.phplint.yml
+.travis.yml
+git_push.sh
+phpunit.xml.dist
+test/**
+tests/**
+docs/**

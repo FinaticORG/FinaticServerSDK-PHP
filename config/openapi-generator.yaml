@@ -1,0 +1,13 @@
+generatorName: php-nextgen
+inputSpec: /work/spec/curated/server.json
+outputDir: /work
+gitHost: github.com
+gitUserId: FinaticORG
+gitRepoId: FinaticServerSDK-PHP
+additionalProperties:
+  invokerPackage: Finatic\Server
+  composerPackageName: finatic/server-sdk
+  artifactVersion: 0.1.0
+  licenseName: proprietary
+  hideGenerationTimestamp: true
+  disallowAdditionalPropertiesIfNotPresent: false

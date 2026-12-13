@@ -1,0 +1,39 @@
+{
+    "name": "finatic/server-sdk",
+    "description": "Finatic server SDK for PHP: sessions, Connect portal URLs, account data, orders and webhook verification.",
+    "type": "library",
+    "keywords": ["finatic", "brokerage", "trading", "sdk", "api"],
+    "homepage": "https://finatic.dev",
+    "license": "proprietary",
+    "authors": [
+        {"name": "Finatic", "homepage": "https://finatic.dev"}
+    ],
+    "support": {
+        "source": "https://github.com/FinaticORG/FinaticServerSDK-PHP",
+        "issues": "https://github.com/FinaticORG/FinaticServerSDK-PHP/issues",
+        "docs": "https://finatic.dev/docs"
+    },
+    "require": {
+        "php": "^8.1",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "guzzlehttp/guzzle": "^7.4.5",
+        "guzzlehttp/psr7": "^2.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5 || ^11.0"
+    },
+    "autoload": {
+        "psr-4": {"Finatic\\Server\\": "src/"}
+    },
+    "autoload-dev": {
+        "psr-4": {"Finatic\\Server\\Tests\\": "tests/"}
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
