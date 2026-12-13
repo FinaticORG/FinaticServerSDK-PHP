@@ -1,0 +1,2 @@
+# Generated-code false positive (property name p50_latency_ms in a nullable-setter list).
+src/Model/PublicResourceHealth.php:generic-api-key:648
