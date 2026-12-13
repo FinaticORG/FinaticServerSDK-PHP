@@ -8,6 +8,6 @@ additionalProperties:
   invokerPackage: Finatic\Server
   composerPackageName: finatic/server-sdk
   artifactVersion: 0.1.0
-  licenseName: proprietary
+  licenseName: Apache-2.0
   hideGenerationTimestamp: true
   disallowAdditionalPropertiesIfNotPresent: false
