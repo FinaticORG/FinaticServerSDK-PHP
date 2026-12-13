@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Finatic\Server;
 
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
 use Psr\Http\Message\RequestInterface;
@@ -13,7 +14,8 @@ use Psr\Http\Message\ResponseInterface;
 /**
  * Guzzle middleware: adds X-Finatic-SDK to every request and retries
  * idempotent requests (GET/HEAD/OPTIONS, or writes carrying an
- * Idempotency-Key) on 429/502/503/504 and connection errors, with full-jitter
+ * Idempotency-Key) on 429/502/503/504 and network errors or timeouts (no
+ * response), with full-jitter
  * exponential backoff (0.5 s base, 8 s cap). Retry-After is honored up to
  * 60 s; a longer Retry-After returns the response as is. Writes without an
  * Idempotency-Key are never retried.
@@ -124,7 +126,10 @@ final class RetryMiddleware
                 return $this->attempt($handler, $request, $options, $attempt + 1, $retryable);
             },
             function ($reason) use ($handler, $request, $options, $attempt, $retryable) {
-                if ($retryable && $attempt < $this->maxRetries && $reason instanceof ConnectException) {
+                // No response at all: connection refused/reset, DNS, timeout.
+                $network = $reason instanceof ConnectException
+                    || ($reason instanceof RequestException && !$reason->hasResponse());
+                if ($retryable && $attempt < $this->maxRetries && $network) {
                     ($this->sleep)(self::backoffDelay($attempt, ($this->random)()));
                     return $this->attempt($handler, $request, $options, $attempt + 1, $retryable);
                 }

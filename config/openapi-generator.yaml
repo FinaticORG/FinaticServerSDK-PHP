@@ -1,5 +1,5 @@
 generatorName: php-nextgen
-inputSpec: /work/spec/curated/server.json
+inputSpec: /work/spec/curated/server.php.json
 outputDir: /work
 gitHost: github.com
 gitUserId: FinaticORG

@@ -30,6 +30,12 @@ portal, owner and MCP routes (and fails if any MCP marker survives), and gives
 every operation a reviewed method name. A new FinaticAPI operation fails
 curation until it gets a `METHOD_NAMES` entry.
 
+The generator reads `spec/curated/server.php.json`: the curated server spec
+with `AccountOrderPayload` turned into a plain map, because `php-nextgen` drops
+`additionalProperties` on typed models and order commands would go out empty
+(`LANGUAGE_FREEFORM_31` in `scripts/curate_spec.py`). The Prism mock uses
+`spec/curated/server.json`.
+
 ## Spec updates
 
 `.github/workflows/spec-sync.yml` pins the newest FinaticAPI artifact,

@@ -16,6 +16,10 @@ SDKs.
   `portalConnectionManagementPending`), `getPortalUrl` with Connect options,
   shared configuration for every generated API, and `FinaticServer::call()`
   to turn error envelopes into `FinaticApiException`.
+- `placeOrder` / `modifyOrder` helpers (required `Idempotency-Key`). The order
+  payload is a plain associative array, so provider-specific fields are sent
+  as given (the generator would otherwise drop them from the typed
+  `AccountOrderPayload`).
 - `Webhooks::verify()`: HMAC-SHA256 over the raw body (`Finatic-Signature` /
   `X-Finatic-Signature: sha256=<hex>`), `hash_equals` compare, replay window
   on the signed `createdAt` (300 s default), stable failure reasons,
@@ -23,7 +27,8 @@ SDKs.
   accepted. Verified against the sender-signed fixtures shared with the Python
   and Node SDKs.
 - `RetryMiddleware` (Guzzle): retries idempotent requests (GET/HEAD/OPTIONS,
-  writes with an `Idempotency-Key`) on 429/502/503/504 and connection errors,
+  writes with an `Idempotency-Key`) on 429/502/503/504 and network errors or
+  timeouts,
   full-jitter backoff, `Retry-After` honored up to 60 s. `max_retries` /
   `FINATIC_MAX_RETRIES`.
 - Generator-based pagination: `iterateOrders`, `iteratePositions`,
