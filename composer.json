@@ -4,7 +4,7 @@
     "type": "library",
     "keywords": ["finatic", "brokerage", "trading", "sdk", "api"],
     "homepage": "https://finatic.dev",
-    "license": "proprietary",
+    "license": "Apache-2.0",
     "authors": [
         {"name": "Finatic", "homepage": "https://finatic.dev"}
     ],

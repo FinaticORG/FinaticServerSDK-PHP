@@ -3,7 +3,7 @@
 ## 0.1.0
 
 First release of the PHP server SDK, at parity with the Python and Node server
-SDKs.
+SDKs. Licensed under the Apache License, Version 2.0.
 
 ### Features
 
