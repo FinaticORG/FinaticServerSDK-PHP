@@ -78,6 +78,7 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
         'position_created_at' => '\DateTime',
         'position_group_id' => 'string',
         'position_updated_at' => '\DateTime',
+        'price_source' => 'string',
         'quantity' => '\Finatic\Server\Model\Quantity1',
         'realized_profit_loss' => '\Finatic\Server\Model\Realizedprofitloss',
         'realized_profit_loss_percent' => '\Finatic\Server\Model\Realizedprofitlosspercent',
@@ -117,6 +118,7 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
         'position_created_at' => 'date-time',
         'position_group_id' => null,
         'position_updated_at' => 'date-time',
+        'price_source' => null,
         'quantity' => null,
         'realized_profit_loss' => null,
         'realized_profit_loss_percent' => null,
@@ -156,6 +158,7 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
         'position_created_at' => true,
         'position_group_id' => true,
         'position_updated_at' => true,
+        'price_source' => true,
         'quantity' => false,
         'realized_profit_loss' => true,
         'realized_profit_loss_percent' => true,
@@ -275,6 +278,7 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
         'position_created_at' => 'positionCreatedAt',
         'position_group_id' => 'positionGroupId',
         'position_updated_at' => 'positionUpdatedAt',
+        'price_source' => 'priceSource',
         'quantity' => 'quantity',
         'realized_profit_loss' => 'realizedProfitLoss',
         'realized_profit_loss_percent' => 'realizedProfitLossPercent',
@@ -314,6 +318,7 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
         'position_created_at' => 'setPositionCreatedAt',
         'position_group_id' => 'setPositionGroupId',
         'position_updated_at' => 'setPositionUpdatedAt',
+        'price_source' => 'setPriceSource',
         'quantity' => 'setQuantity',
         'realized_profit_loss' => 'setRealizedProfitLoss',
         'realized_profit_loss_percent' => 'setRealizedProfitLossPercent',
@@ -353,6 +358,7 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
         'position_created_at' => 'getPositionCreatedAt',
         'position_group_id' => 'getPositionGroupId',
         'position_updated_at' => 'getPositionUpdatedAt',
+        'price_source' => 'getPriceSource',
         'quantity' => 'getQuantity',
         'realized_profit_loss' => 'getRealizedProfitLoss',
         'realized_profit_loss_percent' => 'getRealizedProfitLossPercent',
@@ -442,6 +448,7 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
         $this->setIfExists('position_created_at', $data ?? [], null);
         $this->setIfExists('position_group_id', $data ?? [], null);
         $this->setIfExists('position_updated_at', $data ?? [], null);
+        $this->setIfExists('price_source', $data ?? [], null);
         $this->setIfExists('quantity', $data ?? [], null);
         $this->setIfExists('realized_profit_loss', $data ?? [], null);
         $this->setIfExists('realized_profit_loss_percent', $data ?? [], null);
@@ -1130,6 +1137,40 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
             }
         }
         $this->container['position_updated_at'] = $position_updated_at;
+
+        return $this;
+    }
+
+    /**
+     * Gets price_source
+     *
+     * @return string|null
+     */
+    public function getPriceSource(): ?string
+    {
+        return $this->container['price_source'];
+    }
+
+    /**
+     * Sets price_source
+     *
+     * @param string|null $price_source price_source
+     *
+     * @return $this
+     */
+    public function setPriceSource(?string $price_source): static
+    {
+        if (is_null($price_source)) {
+            array_push($this->openAPINullablesSetToNull, 'price_source');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('price_source', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['price_source'] = $price_source;
 
         return $this;
     }

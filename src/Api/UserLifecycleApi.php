@@ -554,6 +554,11 @@ class UserLifecycleApi
             $headers['x-session-id'] = $apiKey;
         }
 
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
         $defaultHeaders = [];
         if ($this->config->getUserAgent()) {
             $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
@@ -1023,6 +1028,11 @@ class UserLifecycleApi
         $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
         if ($apiKey !== null) {
             $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
         }
 
         $defaultHeaders = [];

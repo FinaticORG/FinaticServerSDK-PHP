@@ -71,6 +71,7 @@ class FDXAccountGrant implements ModelInterface, ArrayAccess, JsonSerializable
         'expires_at' => '\DateTime',
         'id' => 'string',
         'lookback_days' => 'int',
+        'requirements_unmet' => 'string[]',
         'revoked_at' => '\DateTime',
         'status' => 'string',
         'updated_at' => '\DateTime'
@@ -94,6 +95,7 @@ class FDXAccountGrant implements ModelInterface, ArrayAccess, JsonSerializable
         'expires_at' => 'date-time',
         'id' => null,
         'lookback_days' => null,
+        'requirements_unmet' => null,
         'revoked_at' => 'date-time',
         'status' => null,
         'updated_at' => 'date-time'
@@ -117,6 +119,7 @@ class FDXAccountGrant implements ModelInterface, ArrayAccess, JsonSerializable
         'expires_at' => true,
         'id' => false,
         'lookback_days' => true,
+        'requirements_unmet' => true,
         'revoked_at' => true,
         'status' => false,
         'updated_at' => true
@@ -220,6 +223,7 @@ class FDXAccountGrant implements ModelInterface, ArrayAccess, JsonSerializable
         'expires_at' => 'expiresAt',
         'id' => 'id',
         'lookback_days' => 'lookbackDays',
+        'requirements_unmet' => 'requirementsUnmet',
         'revoked_at' => 'revokedAt',
         'status' => 'status',
         'updated_at' => 'updatedAt'
@@ -243,6 +247,7 @@ class FDXAccountGrant implements ModelInterface, ArrayAccess, JsonSerializable
         'expires_at' => 'setExpiresAt',
         'id' => 'setId',
         'lookback_days' => 'setLookbackDays',
+        'requirements_unmet' => 'setRequirementsUnmet',
         'revoked_at' => 'setRevokedAt',
         'status' => 'setStatus',
         'updated_at' => 'setUpdatedAt'
@@ -266,6 +271,7 @@ class FDXAccountGrant implements ModelInterface, ArrayAccess, JsonSerializable
         'expires_at' => 'getExpiresAt',
         'id' => 'getId',
         'lookback_days' => 'getLookbackDays',
+        'requirements_unmet' => 'getRequirementsUnmet',
         'revoked_at' => 'getRevokedAt',
         'status' => 'getStatus',
         'updated_at' => 'getUpdatedAt'
@@ -339,6 +345,7 @@ class FDXAccountGrant implements ModelInterface, ArrayAccess, JsonSerializable
         $this->setIfExists('expires_at', $data ?? [], null);
         $this->setIfExists('id', $data ?? [], null);
         $this->setIfExists('lookback_days', $data ?? [], null);
+        $this->setIfExists('requirements_unmet', $data ?? [], null);
         $this->setIfExists('revoked_at', $data ?? [], null);
         $this->setIfExists('status', $data ?? [], null);
         $this->setIfExists('updated_at', $data ?? [], null);
@@ -762,6 +769,40 @@ class FDXAccountGrant implements ModelInterface, ArrayAccess, JsonSerializable
             }
         }
         $this->container['lookback_days'] = $lookback_days;
+
+        return $this;
+    }
+
+    /**
+     * Gets requirements_unmet
+     *
+     * @return string[]|null
+     */
+    public function getRequirementsUnmet(): ?array
+    {
+        return $this->container['requirements_unmet'];
+    }
+
+    /**
+     * Sets requirements_unmet
+     *
+     * @param string[]|null $requirements_unmet requirements_unmet
+     *
+     * @return $this
+     */
+    public function setRequirementsUnmet(?array $requirements_unmet): static
+    {
+        if (is_null($requirements_unmet)) {
+            array_push($this->openAPINullablesSetToNull, 'requirements_unmet');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('requirements_unmet', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['requirements_unmet'] = $requirements_unmet;
 
         return $this;
     }

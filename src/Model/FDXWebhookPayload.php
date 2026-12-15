@@ -302,6 +302,7 @@ class FDXWebhookPayload implements ModelInterface, ArrayAccess, JsonSerializable
     public const EVENT_TYPE_ORDER_CANCELLED = 'order.cancelled';
     public const EVENT_TYPE_ORDER_REJECTED = 'order.rejected';
     public const EVENT_TYPE_CONNECTION_REAUTH_REQUIRED = 'connection.reauth.required';
+    public const EVENT_TYPE_USER_MERGED = 'user.merged';
     public const SCHEMA_VERSION_V1 = 'v1';
 
     /**
@@ -343,6 +344,7 @@ class FDXWebhookPayload implements ModelInterface, ArrayAccess, JsonSerializable
             self::EVENT_TYPE_ORDER_CANCELLED,
             self::EVENT_TYPE_ORDER_REJECTED,
             self::EVENT_TYPE_CONNECTION_REAUTH_REQUIRED,
+            self::EVENT_TYPE_USER_MERGED,
         ];
     }
 

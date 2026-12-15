@@ -84,7 +84,7 @@ class FDXWebhookSubscriptionCreate implements ModelInterface, ArrayAccess, JsonS
       */
     protected static array $openAPINullables = [
         'description' => true,
-        'environment' => false,
+        'environment' => true,
         'event_types' => false,
         'url' => false
     ];
@@ -266,6 +266,7 @@ class FDXWebhookSubscriptionCreate implements ModelInterface, ArrayAccess, JsonS
     public const EVENT_TYPES_ORDER_CANCELLED = 'order.cancelled';
     public const EVENT_TYPES_ORDER_REJECTED = 'order.rejected';
     public const EVENT_TYPES_CONNECTION_REAUTH_REQUIRED = 'connection.reauth.required';
+    public const EVENT_TYPES_USER_MERGED = 'user.merged';
 
     /**
      * Gets allowable values of the enum
@@ -306,6 +307,7 @@ class FDXWebhookSubscriptionCreate implements ModelInterface, ArrayAccess, JsonS
             self::EVENT_TYPES_ORDER_CANCELLED,
             self::EVENT_TYPES_ORDER_REJECTED,
             self::EVENT_TYPES_CONNECTION_REAUTH_REQUIRED,
+            self::EVENT_TYPES_USER_MERGED,
         ];
     }
 
@@ -324,7 +326,7 @@ class FDXWebhookSubscriptionCreate implements ModelInterface, ArrayAccess, JsonS
     public function __construct(?array $data = null)
     {
         $this->setIfExists('description', $data ?? [], null);
-        $this->setIfExists('environment', $data ?? [], 'live');
+        $this->setIfExists('environment', $data ?? [], null);
         $this->setIfExists('event_types', $data ?? [], null);
         $this->setIfExists('url', $data ?? [], null);
     }
@@ -452,10 +454,17 @@ class FDXWebhookSubscriptionCreate implements ModelInterface, ArrayAccess, JsonS
     public function setEnvironment(?string $environment): static
     {
         if (is_null($environment)) {
-            throw new InvalidArgumentException('non-nullable environment cannot be null');
+            array_push($this->openAPINullablesSetToNull, 'environment');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('environment', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
         $allowedValues = self::getEnvironmentAllowableValues();
-        if (!in_array($environment, $allowedValues, true)) {
+        if (!is_null($environment) && !in_array($environment, $allowedValues, true)) {
             throw new InvalidArgumentException(
                 sprintf(
                     "Invalid value '%s' for 'environment', must be one of '%s'",
