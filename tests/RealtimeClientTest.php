@@ -367,4 +367,33 @@ final class RealtimeClientTest extends TestCase
         self::assertSame('/api/v1/realtime/ticket', $seen[0]->getUri()->getPath());
         self::assertSame('sess_1', $seen[0]->getHeaderLine('x-session-id'));
     }
+
+    public function testMissingWebsocketLibraryIsAFatalError(): void
+    {
+        $client = new RealtimeClient(fn () => ['ticket' => 't', 'url' => 'wss://rt.test/ws'], []);
+        $client->subscribe(fn () => null);
+        $client->run();
+        self::assertSame(RealtimeClient::STATUS_ERROR, $client->status());
+        self::assertSame('no_websocket', $client->error()?->errorCode);
+    }
+
+    public function testRealtimeStillForwardsToGeneratedTicketApi(): void
+    {
+        $seen = [];
+        $handler = function (RequestInterface $r) use (&$seen) {
+            $seen[] = $r;
+            return Create::promiseFor(new Response(200, ['Content-Type' => 'application/json'], (string) json_encode([
+                'success' => ['data' => ['ticket' => 'tk_9', 'url' => 'wss://rt.test/ws', 'expires_at' => '2026-12-12T12:00:30Z'], 'meta' => null],
+                'error' => null, 'trace_id' => 't',
+            ])));
+        };
+        $server = new FinaticServer('key', ['base_url' => 'https://api.test', 'handler' => $handler, 'max_retries' => 0]);
+        $server->setSession('sess_1');
+        // Code written against 0.3.x: realtime() returned the generated ticket API.
+        $response = $server->realtime()->createRealtimeTicket();
+        self::assertSame('tk_9', $response->getSuccess()->getData()->getTicket());
+        self::assertSame('/api/v1/realtime/ticket', $seen[0]->getUri()->getPath());
+        $this->expectException(\BadMethodCallException::class);
+        $server->realtime()->noSuchMethod();
+    }
 }

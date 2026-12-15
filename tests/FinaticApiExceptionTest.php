@@ -70,4 +70,14 @@ final class FinaticApiExceptionTest extends TestCase
         $e = FinaticApiException::fromEnvelope(['message' => 'm', 'status' => 403, 'code' => 'forbidden'], 't');
         self::assertSame(403, $e->statusCode);
     }
+
+    public function testFieldFromDetailsErrorsLoc(): void
+    {
+        $body = '{"trace_id":"t1","error":{"type":"VALIDATION","code":"VALIDATION_ERROR","message":"Invalid order payload for broker: assetType: Field required","status":422,'
+            . '"details":{"errors":[{"type":"missing","loc":["assetType"],"msg":"Field required"}]}}}';
+        $e = self::from($body, 422);
+        self::assertSame('assetType', $e->field);
+        self::assertSame('t1', $e->traceId);
+        self::assertSame(422, $e->statusCode);
+    }
 }

@@ -79,10 +79,27 @@ final class RealtimeClient
      * @param array<string,mixed> $options
      * @throws \LogicException when no socket_factory is given and textalk/websocket is not installed
      */
+    private ?object $forwardTarget = null;
+
+    /** @internal Keeps `realtime()->createRealtimeTicket()` (the generated API) working. */
+    public function forwardTo(object $target): void
+    {
+        $this->forwardTarget = $target;
+    }
+
+    /** @param array<int,mixed> $arguments */
+    public function __call(string $name, array $arguments): mixed
+    {
+        if ($this->forwardTarget !== null && method_exists($this->forwardTarget, $name)) {
+            return $this->forwardTarget->{$name}(...$arguments);
+        }
+        throw new \BadMethodCallException(sprintf('Call to undefined method %s::%s()', self::class, $name));
+    }
+
     public function __construct(callable $getTicket, array $options = [])
     {
         $this->getTicket = $getTicket;
-        $this->socketFactory = $options['socket_factory'] ?? self::defaultSocketFactory();
+        $this->socketFactory = $options['socket_factory'] ?? null; // resolved on first connect so realtime() works without the websocket package
         $this->heartbeat = (float) ($options['heartbeat_seconds'] ?? self::PING_INTERVAL_SECONDS);
         $this->sleep = $options['sleep'] ?? static function (float $seconds): void {
             usleep((int) round($seconds * 1_000_000));
@@ -250,6 +267,12 @@ final class RealtimeClient
         }
         $base = $ticket['url'];
         $url = $base . (str_contains($base, '?') ? '&' : '?') . 'ticket=' . rawurlencode($ticket['ticket']);
+        try {
+            $this->socketFactory ??= self::defaultSocketFactory();
+        } catch (\LogicException $e) {
+            $this->fail(new RealtimeError($e->getMessage(), 'no_websocket', null, $e));
+            return;
+        }
         try {
             $this->socket = ($this->socketFactory)($url);
         } catch (\Throwable) {
