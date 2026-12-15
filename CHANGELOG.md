@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+### Features
+
+- **sdk:** bring the PHP server SDK to the shared helper-layer contract
+
 ## 0.3.0
 
 ### Features
