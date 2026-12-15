@@ -264,6 +264,7 @@ class FDXWebhookSubscriptionUpdate implements ModelInterface, ArrayAccess, JsonS
     public const EVENT_TYPES_ORDER_CANCELLED = 'order.cancelled';
     public const EVENT_TYPES_ORDER_REJECTED = 'order.rejected';
     public const EVENT_TYPES_CONNECTION_REAUTH_REQUIRED = 'connection.reauth.required';
+    public const EVENT_TYPES_USER_MERGED = 'user.merged';
     public const STATUS_ACTIVE = 'active';
     public const STATUS_DISABLED = 'disabled';
     public const STATUS_REVOKED = 'revoked';
@@ -294,6 +295,7 @@ class FDXWebhookSubscriptionUpdate implements ModelInterface, ArrayAccess, JsonS
             self::EVENT_TYPES_ORDER_CANCELLED,
             self::EVENT_TYPES_ORDER_REJECTED,
             self::EVENT_TYPES_CONNECTION_REAUTH_REQUIRED,
+            self::EVENT_TYPES_USER_MERGED,
         ];
     }
 

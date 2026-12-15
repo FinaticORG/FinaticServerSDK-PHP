@@ -74,6 +74,9 @@ class IntegrationsApi
 
     /** @var string[] $contentTypes **/
     public const contentTypes = [
+        'getPublicOrderSchema' => [
+            'application/json',
+        ],
         'listIntegrations' => [
             'application/json',
         ],
@@ -126,23 +129,470 @@ class IntegrationsApi
     }
 
     /**
+     * Operation getPublicOrderSchema
+     *
+     * Get Public Order Schema
+     *
+     * @param  string $broker Integration id, e.g. robinhood or tasty_trade. (required)
+     * @param  string|null $action Order action the schema describes. (optional, default to 'place')
+     * @param  string|null $asset_type Only this asset type, e.g. equity_option (place only). (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getPublicOrderSchema'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\ObjectEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function getPublicOrderSchema(
+        string $broker,
+        ?string $action = 'place',
+        ?string $asset_type = null,
+        string $contentType = self::contentTypes['getPublicOrderSchema'][0]
+    ): \Finatic\Server\Model\ObjectEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->getPublicOrderSchemaWithHttpInfo($broker, $action, $asset_type, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getPublicOrderSchemaWithHttpInfo
+     *
+     * Get Public Order Schema
+     *
+     * @param  string $broker Integration id, e.g. robinhood or tasty_trade. (required)
+     * @param  string|null $action Order action the schema describes. (optional, default to 'place')
+     * @param  string|null $asset_type Only this asset type, e.g. equity_option (place only). (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getPublicOrderSchema'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\ObjectEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getPublicOrderSchemaWithHttpInfo(
+        string $broker,
+        ?string $action = 'place',
+        ?string $asset_type = null,
+        string $contentType = self::contentTypes['getPublicOrderSchema'][0]
+    ): array
+    {
+        $request = $this->getPublicOrderSchemaRequest($broker, $action, $asset_type, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\ObjectEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\ObjectEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\ObjectEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getPublicOrderSchemaAsync
+     *
+     * Get Public Order Schema
+     *
+     * @param  string $broker Integration id, e.g. robinhood or tasty_trade. (required)
+     * @param  string|null $action Order action the schema describes. (optional, default to 'place')
+     * @param  string|null $asset_type Only this asset type, e.g. equity_option (place only). (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getPublicOrderSchema'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getPublicOrderSchemaAsync(
+        string $broker,
+        ?string $action = 'place',
+        ?string $asset_type = null,
+        string $contentType = self::contentTypes['getPublicOrderSchema'][0]
+    ): PromiseInterface
+    {
+        return $this->getPublicOrderSchemaAsyncWithHttpInfo($broker, $action, $asset_type, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getPublicOrderSchemaAsyncWithHttpInfo
+     *
+     * Get Public Order Schema
+     *
+     * @param  string $broker Integration id, e.g. robinhood or tasty_trade. (required)
+     * @param  string|null $action Order action the schema describes. (optional, default to 'place')
+     * @param  string|null $asset_type Only this asset type, e.g. equity_option (place only). (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getPublicOrderSchema'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getPublicOrderSchemaAsyncWithHttpInfo(
+        string $broker,
+        ?string $action = 'place',
+        ?string $asset_type = null,
+        string $contentType = self::contentTypes['getPublicOrderSchema'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\ObjectEnvelope';
+        $request = $this->getPublicOrderSchemaRequest($broker, $action, $asset_type, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getPublicOrderSchema'
+     *
+     * @param  string $broker Integration id, e.g. robinhood or tasty_trade. (required)
+     * @param  string|null $action Order action the schema describes. (optional, default to 'place')
+     * @param  string|null $asset_type Only this asset type, e.g. equity_option (place only). (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getPublicOrderSchema'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getPublicOrderSchemaRequest(
+        string $broker,
+        ?string $action = 'place',
+        ?string $asset_type = null,
+        string $contentType = self::contentTypes['getPublicOrderSchema'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'broker' is set
+        if ($broker === null || (is_array($broker) && count($broker) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $broker when calling getPublicOrderSchema'
+            );
+        }
+
+
+
+
+        $resourcePath = '/api/v1/integrations/{broker}/order-schema';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $action,
+            'action', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $asset_type,
+            'assetType', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+
+        // path params
+        if ($broker !== null) {
+            $resourcePath = str_replace(
+                '{' . 'broker' . '}',
+                ObjectSerializer::toPathValue($broker),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
      * Operation listIntegrations
      *
      * List Public Integrations
      *
      * @param  \FinaticServerModelCatalogEnvironment|null $environment Finatic catalog environment. (optional)
+     * @param  string[]|null $if_none_match if_none_match (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listIntegrations'] to see the possible values for this operation
      *
      * @throws ApiException on non-2xx response or if the response body is not in the expected format
      * @throws InvalidArgumentException
-     * @return \Finatic\Server\Model\PublicIntegrationCatalogEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     * @return \Finatic\Server\Model\PublicIntegrationCatalogEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|null
      */
     public function listIntegrations(
         ?\FinaticServerModelCatalogEnvironment $environment = null,
+        ?array $if_none_match = null,
         string $contentType = self::contentTypes['listIntegrations'][0]
-    ): \Finatic\Server\Model\PublicIntegrationCatalogEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    ): \Finatic\Server\Model\PublicIntegrationCatalogEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|null
     {
-        list($response) = $this->listIntegrationsWithHttpInfo($environment, $contentType);
+        list($response) = $this->listIntegrationsWithHttpInfo($environment, $if_none_match, $contentType);
         return $response;
     }
 
@@ -152,6 +602,7 @@ class IntegrationsApi
      * List Public Integrations
      *
      * @param  \FinaticServerModelCatalogEnvironment|null $environment Finatic catalog environment. (optional)
+     * @param  string[]|null $if_none_match (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listIntegrations'] to see the possible values for this operation
      *
      * @throws ApiException on non-2xx response or if the response body is not in the expected format
@@ -160,10 +611,11 @@ class IntegrationsApi
      */
     public function listIntegrationsWithHttpInfo(
         ?\FinaticServerModelCatalogEnvironment $environment = null,
+        ?array $if_none_match = null,
         string $contentType = self::contentTypes['listIntegrations'][0]
     ): array
     {
-        $request = $this->listIntegrationsRequest($environment, $contentType);
+        $request = $this->listIntegrationsRequest($environment, $if_none_match, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -377,6 +829,7 @@ class IntegrationsApi
      * List Public Integrations
      *
      * @param  \FinaticServerModelCatalogEnvironment|null $environment Finatic catalog environment. (optional)
+     * @param  string[]|null $if_none_match (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listIntegrations'] to see the possible values for this operation
      *
      * @throws InvalidArgumentException
@@ -384,10 +837,11 @@ class IntegrationsApi
      */
     public function listIntegrationsAsync(
         ?\FinaticServerModelCatalogEnvironment $environment = null,
+        ?array $if_none_match = null,
         string $contentType = self::contentTypes['listIntegrations'][0]
     ): PromiseInterface
     {
-        return $this->listIntegrationsAsyncWithHttpInfo($environment, $contentType)
+        return $this->listIntegrationsAsyncWithHttpInfo($environment, $if_none_match, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -401,6 +855,7 @@ class IntegrationsApi
      * List Public Integrations
      *
      * @param  \FinaticServerModelCatalogEnvironment|null $environment Finatic catalog environment. (optional)
+     * @param  string[]|null $if_none_match (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listIntegrations'] to see the possible values for this operation
      *
      * @throws InvalidArgumentException
@@ -408,11 +863,12 @@ class IntegrationsApi
      */
     public function listIntegrationsAsyncWithHttpInfo(
         ?\FinaticServerModelCatalogEnvironment $environment = null,
+        ?array $if_none_match = null,
         string $contentType = self::contentTypes['listIntegrations'][0]
     ): PromiseInterface
     {
         $returnType = '\Finatic\Server\Model\PublicIntegrationCatalogEnvelope';
-        $request = $this->listIntegrationsRequest($environment, $contentType);
+        $request = $this->listIntegrationsRequest($environment, $if_none_match, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -454,6 +910,7 @@ class IntegrationsApi
      * Create request for operation 'listIntegrations'
      *
      * @param  \FinaticServerModelCatalogEnvironment|null $environment Finatic catalog environment. (optional)
+     * @param  string[]|null $if_none_match (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listIntegrations'] to see the possible values for this operation
      *
      * @throws InvalidArgumentException
@@ -461,9 +918,11 @@ class IntegrationsApi
      */
     public function listIntegrationsRequest(
         ?\FinaticServerModelCatalogEnvironment $environment = null,
+        ?array $if_none_match = null,
         string $contentType = self::contentTypes['listIntegrations'][0]
     ): Request
     {
+
 
 
 
@@ -484,6 +943,13 @@ class IntegrationsApi
             false // required
         ) ?? []);
 
+        // header params
+        if (is_array($if_none_match)) {
+            $if_none_match = ObjectSerializer::serializeCollection($if_none_match, 'csv');
+        }
+        if ($if_none_match !== null) {
+            $headerParams['if-none-match'] = ObjectSerializer::toHeaderValue($if_none_match);
+        }
 
 
 

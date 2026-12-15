@@ -45,7 +45,8 @@ final class FinaticServer
     /**
      * Options:
      *  - base_url (string, default https://api.finatic.dev)
-     *  - environment ('live' | 'sandbox'): sent as X-Finatic-Environment on every request
+     *  - environment ('live' | 'sandbox'): sent as X-Finatic-Environment on every request.
+     *    Default: FINATIC_API_ENVIRONMENT, else inferred from the key (fntc_sandbox_ => sandbox), else live.
      *  - max_retries (int, default 3 or FINATIC_MAX_RETRIES; 0 disables)
      *  - handler (callable): Guzzle handler (tests / custom transports)
      *  - guzzle (array): extra Guzzle client options
@@ -62,18 +63,32 @@ final class FinaticServer
         $stack = HandlerStack::create($options['handler'] ?? null);
         // Innermost, so it sees raw responses before Guzzle's http_errors.
         $stack->unshift(new RetryMiddleware(max(0, (int) $retries)), 'finatic_retry');
-        $environment = $options['environment'] ?? null;
-        if (is_string($environment) && $environment !== '') {
-            $stack->push(Middleware::mapRequest(
-                static fn (RequestInterface $r): RequestInterface => $r->hasHeader('X-Finatic-Environment')
-                    ? $r : $r->withHeader('X-Finatic-Environment', $environment)
-            ), 'finatic_environment');
-        }
+        $environment = self::resolveEnvironment($apiKey, $options['environment'] ?? null);
+        $stack->push(Middleware::mapRequest(
+            static fn (RequestInterface $r): RequestInterface => $r->hasHeader('X-Finatic-Environment')
+                ? $r : $r->withHeader('X-Finatic-Environment', $environment)
+        ), 'finatic_environment');
         $this->http = new Client(['handler' => $stack] + ($options['guzzle'] ?? []));
         $this->config = (new Configuration())
             ->setHost(rtrim((string) ($options['base_url'] ?? self::DEFAULT_BASE_URL), '/'))
             ->setUserAgent(Version::HEADER_VALUE)
             ->setApiKey('x-api-key', $apiKey);
+    }
+
+    /**
+     * Environment to use: explicit option, then FINATIC_API_ENVIRONMENT, then the
+     * API key prefix (fntc_sandbox_ means sandbox), otherwise live.
+     */
+    public static function resolveEnvironment(string $apiKey, ?string $explicit = null): string
+    {
+        if ($explicit !== null && $explicit !== '') {
+            return $explicit;
+        }
+        $fromEnv = getenv('FINATIC_API_ENVIRONMENT');
+        if ($fromEnv === self::ENVIRONMENT_SANDBOX || $fromEnv === self::ENVIRONMENT_LIVE) {
+            return $fromEnv;
+        }
+        return str_starts_with($apiKey, 'fntc_sandbox_') ? self::ENVIRONMENT_SANDBOX : self::ENVIRONMENT_LIVE;
     }
 
     public function config(): Configuration
