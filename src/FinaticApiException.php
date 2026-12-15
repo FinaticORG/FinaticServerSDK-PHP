@@ -80,7 +80,7 @@ class FinaticApiException extends \RuntimeException
 
     /**
      * error.field, else error.details.field, else the first error.fields[].path,
-     * else the first 422 detail[].loc joined by ".".
+     * else the first error.details.errors[].loc joined by ".", else the first 422 detail[].loc joined by ".".
      *
      * @param array<string,mixed> $error
      */
@@ -90,6 +90,10 @@ class FinaticApiException extends \RuntimeException
         $fields = $error['fields'] ?? null;
         if (is_array($fields) && is_array($fields[0] ?? null)) {
             $candidates[] = $fields[0]['path'] ?? null;
+        }
+        $errors = is_array($error['details'] ?? null) ? ($error['details']['errors'] ?? null) : null;
+        if (is_array($errors) && is_array($errors[0] ?? null) && is_array($errors[0]['loc'] ?? null)) {
+            $candidates[] = implode('.', array_map('strval', $errors[0]['loc']));
         }
         $detail ??= $error['detail'] ?? null;
         if (is_array($detail) && is_array($detail[0] ?? null) && is_array($detail[0]['loc'] ?? null)) {

@@ -82,7 +82,7 @@ $key = FinaticServer::newIdempotencyKey(); // store it with your order record
 $schema = FinaticServer::call(fn () => $finatic->accounts()->getOrderSchemas($accountId, 'place'));
 $result = $finatic->placeOrder(
     $accountId,
-    ['symbol' => 'AAPL', 'quantity' => 1, 'side' => 'BUY', 'orderType' => 'MARKET'],
+    ['symbol' => 'AAPL', 'assetType' => 'equity', 'orderType' => 'market', 'action' => 'buy', 'orderQty' => 1, 'timeInForce' => 'day'],
     idempotencyKey: $key,
 );
 $finatic->modifyOrder($accountId, $orderId, ['limitPrice' => '190.25'], idempotencyKey: FinaticServer::newIdempotencyKey());

@@ -138,13 +138,17 @@ final class FinaticServer
         if ($this->sessionId === null) {
             throw new \LogicException('Session not started; call startSession() first.');
         }
-        return new RealtimeClient(function (): array {
+        $client = new RealtimeClient(function (): array {
             $data = self::call(fn () => $this->realtimeApi()->createRealtimeTicket())->getSuccess()?->getData();
             if ($data === null) {
                 throw new FinaticApiException('realtime ticket response had no data');
             }
             return ['ticket' => $data->getTicket(), 'url' => $data->getUrl()];
         }, $options);
+        // realtime() used to return the generated RealtimeApi: calls such as
+        // createRealtimeTicket() are forwarded to it, so existing code keeps working.
+        $client->forwardTo($this->realtimeApi());
+        return $client;
     }
     public function session(): SessionApi { return $this->api(SessionApi::class); }
     public function sessions(): SessionsApi { return $this->api(SessionsApi::class); }
