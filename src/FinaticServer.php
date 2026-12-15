@@ -6,7 +6,9 @@ namespace Finatic\Server;
 
 use Finatic\Server\Api\AccountGrantsApi;
 use Finatic\Server\Api\AccountsApi;
+use Finatic\Server\Api\CompanyApi;
 use Finatic\Server\Api\IntegrationsApi;
+use Finatic\Server\Api\RealtimeApi;
 use Finatic\Server\Api\SessionApi;
 use Finatic\Server\Api\SessionsApi;
 use Finatic\Server\Api\UserLifecycleApi;
@@ -113,6 +115,8 @@ final class FinaticServer
 
     public function accounts(): AccountsApi { return $this->api(AccountsApi::class); }
     public function accountGrants(): AccountGrantsApi { return $this->api(AccountGrantsApi::class); }
+    public function company(): CompanyApi { return $this->api(CompanyApi::class); }
+    public function realtime(): RealtimeApi { return $this->api(RealtimeApi::class); }
     public function session(): SessionApi { return $this->api(SessionApi::class); }
     public function sessions(): SessionsApi { return $this->api(SessionsApi::class); }
     public function integrations(): IntegrationsApi { return $this->api(IntegrationsApi::class); }
