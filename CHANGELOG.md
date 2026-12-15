@@ -1,12 +1,5 @@
 # Changelog
 
-## Unreleased
-
-### Fixes
-
-- `realtime()` returns the realtime client again with the generated ticket API reachable through it (`realtime()->createRealtimeTicket()` works as in 0.3.x). A missing websocket library is a fatal `no_websocket` error instead of a silent retry.
-- `FinaticApiException::field` is now filled from `error.details.errors[0].loc` (API validation errors), and the README order sample uses the API's order body.
-
 ## 0.4.0
 
 ### Features
