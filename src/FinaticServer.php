@@ -17,6 +17,7 @@ use Finatic\Server\Model\AccountOrderCommandRequest;
 use Finatic\Server\Model\FDXBrokerOrderCommandResultEnvelope;
 use Finatic\Server\Model\FinaticAPIErrorResponse;
 use Finatic\Server\Model\SessionStartRequest;
+use Finatic\Server\Realtime\RealtimeClient;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\HandlerStack;
@@ -38,6 +39,7 @@ final class FinaticServer
 
     private readonly Configuration $config;
     private readonly ClientInterface $http;
+    private readonly string $environment;
     private ?string $sessionId = null;
     private ?string $companyId = null;
     private ?string $userId = null;
@@ -63,9 +65,8 @@ final class FinaticServer
             $retries = ($env !== false && is_numeric($env)) ? (int) $env : RetryMiddleware::DEFAULT_MAX_RETRIES;
         }
         $stack = HandlerStack::create($options['handler'] ?? null);
-        // Innermost, so it sees raw responses before Guzzle's http_errors.
         $stack->unshift(new RetryMiddleware(max(0, (int) $retries)), 'finatic_retry');
-        $environment = self::resolveEnvironment($apiKey, $options['environment'] ?? null);
+        $environment = $this->environment = self::resolveEnvironment($apiKey, $options['environment'] ?? null);
         $stack->push(Middleware::mapRequest(
             static fn (RequestInterface $r): RequestInterface => $r->hasHeader('X-Finatic-Environment')
                 ? $r : $r->withHeader('X-Finatic-Environment', $environment)
@@ -93,6 +94,12 @@ final class FinaticServer
         return str_starts_with($apiKey, 'fntc_sandbox_') ? self::ENVIRONMENT_SANDBOX : self::ENVIRONMENT_LIVE;
     }
 
+    /** The environment this client sends as X-Finatic-Environment ('live' or 'sandbox'). */
+    public function environment(): string
+    {
+        return $this->environment;
+    }
+
     public function config(): Configuration
     {
         return $this->config;
@@ -116,7 +123,29 @@ final class FinaticServer
     public function accounts(): AccountsApi { return $this->api(AccountsApi::class); }
     public function accountGrants(): AccountGrantsApi { return $this->api(AccountGrantsApi::class); }
     public function company(): CompanyApi { return $this->api(CompanyApi::class); }
-    public function realtime(): RealtimeApi { return $this->api(RealtimeApi::class); }
+    /** The generated realtime ticket operation (RealtimeClient uses it). */
+    public function realtimeApi(): RealtimeApi { return $this->api(RealtimeApi::class); }
+
+    /**
+     * Beta. Live event stream over WebSocket for the started session; call run()
+     * on the returned client to process events. Needs startSession() first and
+     * the optional textalk/websocket package (or your own socket factory).
+     *
+     * @param array<string,mixed> $options see RealtimeClient::__construct()
+     */
+    public function realtime(array $options = []): RealtimeClient
+    {
+        if ($this->sessionId === null) {
+            throw new \LogicException('Session not started; call startSession() first.');
+        }
+        return new RealtimeClient(function (): array {
+            $data = self::call(fn () => $this->realtimeApi()->createRealtimeTicket())->getSuccess()?->getData();
+            if ($data === null) {
+                throw new FinaticApiException('realtime ticket response had no data');
+            }
+            return ['ticket' => $data->getTicket(), 'url' => $data->getUrl()];
+        }, $options);
+    }
     public function session(): SessionApi { return $this->api(SessionApi::class); }
     public function sessions(): SessionsApi { return $this->api(SessionsApi::class); }
     public function integrations(): IntegrationsApi { return $this->api(IntegrationsApi::class); }
@@ -253,12 +282,33 @@ final class FinaticServer
         return self::call(fn () => $this->accounts()->modifyOrder($accountId, $orderId, $idempotencyKey, $body));
     }
 
-    /** @param array<string,mixed> $order */
-    private static function orderCommand(array $order, string $idempotencyKey, ?string $broker): AccountOrderCommandRequest
+    /** Cancel an order. $idempotencyKey is required and makes the call safe to retry. */
+    public function cancelOrder(string $accountId, string $orderId, string $idempotencyKey, ?string $broker = null): FDXBrokerOrderCommandResultEnvelope
+    {
+        self::requireIdempotencyKey($idempotencyKey);
+        return self::call(fn () => $this->accounts()->cancelOrder($accountId, $orderId, $idempotencyKey, $broker));
+    }
+
+    /** A fresh random Idempotency-Key (UUID v4). Reuse the same key when you retry yourself. */
+    public static function newIdempotencyKey(): string
+    {
+        $b = random_bytes(16);
+        $b[6] = chr((ord($b[6]) & 0x0f) | 0x40);
+        $b[8] = chr((ord($b[8]) & 0x3f) | 0x80);
+        return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($b), 4));
+    }
+
+    private static function requireIdempotencyKey(string $idempotencyKey): void
     {
         if (trim($idempotencyKey) === '') {
             throw new \InvalidArgumentException('An Idempotency-Key is required for order commands.');
         }
+    }
+
+    /** @param array<string,mixed> $order */
+    private static function orderCommand(array $order, string $idempotencyKey, ?string $broker): AccountOrderCommandRequest
+    {
+        self::requireIdempotencyKey($idempotencyKey);
         if ($order === [] || array_is_list($order)) {
             throw new \InvalidArgumentException('The order payload must be a non-empty associative array.');
         }
@@ -278,25 +328,25 @@ final class FinaticServer
      */
     public function iterateOrders(string $accountId, ?int $limit = null): \Generator
     {
-        return self::tokenPages(fn (?string $t) => $this->accounts()->listOrders($accountId, $limit, null, null, null, $t));
+        return Pagination::paginate(fn (?string $t) => $this->accounts()->listOrders($accountId, $limit, null, null, null, $t));
     }
 
     /** @return \Generator<int,\Finatic\Server\Model\FDXBrokerPosition> */
     public function iteratePositions(string $accountId, ?int $limit = null): \Generator
     {
-        return self::tokenPages(fn (?string $t) => $this->accounts()->listPositions($accountId, $limit, null, $t));
+        return Pagination::paginate(fn (?string $t) => $this->accounts()->listPositions($accountId, $limit, null, $t));
     }
 
     /** @return \Generator<int,array<string,mixed>> */
     public function iterateBalances(string $accountId, ?int $limit = null): \Generator
     {
-        return self::tokenPages(fn (?string $t) => $this->accounts()->listBalances($accountId, $limit, null, $t));
+        return Pagination::paginate(fn (?string $t) => $this->accounts()->listBalances($accountId, $limit, null, $t));
     }
 
     /** @return \Generator<int,array<string,mixed>> */
     public function iterateTransactions(string $accountId, ?int $limit = null): \Generator
     {
-        return self::tokenPages(fn (?string $t) => $this->accounts()->listTransactions($accountId, $limit, null, null, null, $t));
+        return Pagination::paginate(fn (?string $t) => $this->accounts()->listTransactions($accountId, $limit, null, null, null, $t));
     }
 
     /**
@@ -306,7 +356,7 @@ final class FinaticServer
      */
     public function iterateAccountResource(string $accountId, string $resource, ?int $limit = null): \Generator
     {
-        return self::tokenPages(fn (?string $t) => $this->accounts()->getAccountResource($accountId, $resource, $limit, null, $t));
+        return Pagination::paginate(fn (?string $t) => $this->accounts()->getAccountResource($accountId, $resource, $limit, null, $t));
     }
 
     /**
@@ -316,39 +366,6 @@ final class FinaticServer
      */
     public function iterateOrderFills(string $accountId, string $orderId, ?int $limit = null): \Generator
     {
-        $offset = 0;
-        while (true) {
-            $page = self::call(fn () => $this->accounts()->listOrderFills($accountId, $orderId, $limit, $offset));
-            $success = $page->getSuccess();
-            foreach ($success?->getData() ?? [] as $row) {
-                yield $row;
-            }
-            $meta = $success?->getMeta() ?? [];
-            $next = $meta['next_offset'] ?? null;
-            if (empty($meta['has_more']) || !is_int($next) || $next <= $offset) {
-                return;
-            }
-            $offset = $next;
-        }
-    }
-
-    /** @param callable(?string):object $fetch */
-    private static function tokenPages(callable $fetch): \Generator
-    {
-        $token = null;
-        while (true) {
-            $page = self::call(fn () => $fetch($token));
-            $success = $page->getSuccess();
-            foreach ($success?->getData() ?? [] as $row) {
-                yield $row;
-            }
-            $meta = $success?->getMeta() ?? [];
-            $next = $meta['next_page_token'] ?? null;
-            // A repeated token would loop forever; stop instead.
-            if (empty($meta['has_more']) || !is_string($next) || $next === '' || $next === $token) {
-                return;
-            }
-            $token = $next;
-        }
+        return Pagination::paginate(fn (int|string|null $o) => $this->accounts()->listOrderFills($accountId, $orderId, $limit, $o), Pagination::OFFSET);
     }
 }

@@ -20,8 +20,9 @@ use Psr\Http\Message\ResponseInterface;
  * 60 s; a longer Retry-After returns the response as is. Writes without an
  * Idempotency-Key are never retried.
  *
- * Install it innermost so it sees raw responses:
- * `$stack->unshift(new RetryMiddleware(3), 'finatic_retry')`.
+ * Works with or without Guzzle's http_errors (it also retries when an HTTP
+ * status was already turned into an exception):
+ * `$stack->push(new RetryMiddleware(3), 'finatic_retry')`.
  */
 final class RetryMiddleware
 {
@@ -110,15 +111,7 @@ final class RetryMiddleware
         }
         return $handler($request, $options)->then(
             function (ResponseInterface $response) use ($handler, $request, $options, $attempt, $retryable) {
-                $delay = null;
-                if ($retryable && $attempt < $this->maxRetries && in_array($response->getStatusCode(), self::RETRYABLE_STATUSES, true)) {
-                    $wait = self::parseRetryAfter($response->getHeaderLine('Retry-After'), ($this->now)());
-                    if ($wait === null) {
-                        $delay = self::backoffDelay($attempt, ($this->random)());
-                    } elseif ($wait <= self::MAX_RETRY_AFTER_SECONDS) {
-                        $delay = $wait;
-                    }
-                }
+                $delay = $retryable ? $this->delayForResponse($response, $attempt) : null;
                 if ($delay === null) {
                     return $response;
                 }
@@ -126,15 +119,37 @@ final class RetryMiddleware
                 return $this->attempt($handler, $request, $options, $attempt + 1, $retryable);
             },
             function ($reason) use ($handler, $request, $options, $attempt, $retryable) {
-                // No response at all: connection refused/reset, DNS, timeout.
-                $network = $reason instanceof ConnectException
-                    || ($reason instanceof RequestException && !$reason->hasResponse());
-                if ($retryable && $attempt < $this->maxRetries && $network) {
-                    ($this->sleep)(self::backoffDelay($attempt, ($this->random)()));
-                    return $this->attempt($handler, $request, $options, $attempt + 1, $retryable);
+                $delay = null;
+                if ($retryable && $reason instanceof RequestException) {
+                    if ($reason->hasResponse()) {
+                        // http_errors turned the HTTP status into an exception before it reached us.
+                        $delay = $this->delayForResponse($reason->getResponse(), $attempt);
+                    } elseif ($attempt < $this->maxRetries) {
+                        // No response at all: connection reset, DNS, timeout.
+                        $delay = self::backoffDelay($attempt, ($this->random)());
+                    }
+                } elseif ($retryable && $attempt < $this->maxRetries && $reason instanceof ConnectException) {
+                    $delay = self::backoffDelay($attempt, ($this->random)());
                 }
-                return Create::rejectionFor($reason);
+                if ($delay === null) {
+                    return Create::rejectionFor($reason);
+                }
+                ($this->sleep)($delay);
+                return $this->attempt($handler, $request, $options, $attempt + 1, $retryable);
             },
         );
+    }
+
+    /** Seconds to wait before retrying this response, or null when it must be returned as is. */
+    private function delayForResponse(?ResponseInterface $response, int $attempt): ?float
+    {
+        if ($response === null || $attempt >= $this->maxRetries || !in_array($response->getStatusCode(), self::RETRYABLE_STATUSES, true)) {
+            return null;
+        }
+        $wait = self::parseRetryAfter($response->getHeaderLine('Retry-After'), ($this->now)());
+        if ($wait === null) {
+            return self::backoffDelay($attempt, ($this->random)());
+        }
+        return $wait <= self::MAX_RETRY_AFTER_SECONDS ? $wait : null;
     }
 }

@@ -20,6 +20,8 @@
             <file>src/WebhookEvent.php</file>
             <file>src/WebhookVerificationException.php</file>
             <file>src/FinaticApiException.php</file>
+            <file>src/Pagination.php</file>
+            <directory>src/Realtime</directory>
         </include>
     </source>
 </phpunit>

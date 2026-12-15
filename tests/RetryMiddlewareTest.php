@@ -80,6 +80,30 @@ final class RetryMiddlewareTest extends TestCase
         self::assertCount(1, $this->sent);
     }
 
+    public function testRetriesWhenHttpErrorsAlreadyThrew(): void
+    {
+        // Default Guzzle (http_errors on) rejects 5xx before callers see them; the retry must still apply.
+        $mock = new MockHandler([new Response(503), new Response(429, ['Retry-After' => '1']), new Response(200)]);
+        $stack = HandlerStack::create(function (RequestInterface $r, array $o) use ($mock) {
+            $this->sent[] = $r;
+            return $mock($r, $o);
+        });
+        $stack->push(new RetryMiddleware(3, fn (float $s) => $this->slept[] = $s, fn () => 0.5, fn () => 1_000_000.0), 'finatic_retry');
+        self::assertSame(200, (new Client(['handler' => $stack]))->get('https://x/')->getStatusCode());
+        self::assertSame([0.25, 1.0], $this->slept);
+
+        $this->sent = $this->slept = [];
+        $stack = HandlerStack::create(new MockHandler([new Response(503), new Response(503)]));
+        $stack->push(new RetryMiddleware(1, fn (float $s) => $this->slept[] = $s, fn () => 0.5), 'finatic_retry');
+        try {
+            (new Client(['handler' => $stack]))->get('https://x/');
+            self::fail('expected the final 503');
+        } catch (RequestException $e) {
+            self::assertSame(503, $e->getResponse()->getStatusCode());
+        }
+        self::assertCount(1, $this->slept);
+    }
+
     public function testParseRetryAfter(): void
     {
         $now = 1_800_000_000.0;
