@@ -11,9 +11,13 @@ composer require finatic/server-sdk
 ```
 
 Requires PHP 8.1 or newer with `curl`, `json` and `mbstring`. HTTP goes
-through Guzzle 7.
+through Guzzle 7. The optional [Realtime](#realtime-beta) client also needs
+`composer require textalk/websocket`.
 
-## Quick start
+## Create a client
+
+Options: `base_url`, `environment`, `max_retries` (default 3; `0` disables),
+`handler` (a Guzzle handler) and `guzzle` (extra Guzzle options).
 
 ```php
 use Finatic\Server\FinaticServer;
@@ -41,10 +45,13 @@ foreach ($finatic->iteratePositions($accounts[0]['accountId']) as $position) {
 Runnable versions: [`examples/quickstart.php`](examples/quickstart.php) and
 [`examples/webhook.php`](examples/webhook.php).
 
-The environment is inferred from the key: `fntc_sandbox_` keys use Finatic
-synthetic data (`sandbox`), everything else is `live`. The `environment`
-option or `FINATIC_API_ENVIRONMENT` overrides this. Broker paper/sim accounts
-stay `live`.
+## Sandbox vs live
+
+The environment is chosen in this order: the `environment` option, the
+`FINATIC_API_ENVIRONMENT` variable, the key prefix (`fntc_sandbox_` means
+`sandbox`), otherwise `live`. It is sent as `X-Finatic-Environment` on every
+request, and `$finatic->environment()` returns what was detected. Sandbox
+uses Finatic synthetic data; broker paper/sim accounts stay `live`.
 
 ## Auth model
 
@@ -66,23 +73,27 @@ Wrap a generated call in `FinaticServer::call(fn () => ...)` to turn error
 envelopes into exceptions. Order commands take an `Idempotency-Key`; set one so
 the call is safe to retry.
 
-## Trading
+## Place an order (idempotency key)
 
 Fetch the broker schema, then send an idempotent command:
 
 ```php
+$key = FinaticServer::newIdempotencyKey(); // store it with your order record
 $schema = FinaticServer::call(fn () => $finatic->accounts()->getOrderSchemas($accountId, 'place'));
 $result = $finatic->placeOrder(
     $accountId,
     ['symbol' => 'AAPL', 'quantity' => 1, 'side' => 'BUY', 'orderType' => 'MARKET'],
-    idempotencyKey: 'partner-order-123',
+    idempotencyKey: $key,
 );
-$finatic->modifyOrder($accountId, $orderId, ['limitPrice' => '190.25'], idempotencyKey: 'partner-order-123-m1');
+$finatic->modifyOrder($accountId, $orderId, ['limitPrice' => '190.25'], idempotencyKey: FinaticServer::newIdempotencyKey());
+$finatic->cancelOrder($accountId, $orderId, idempotencyKey: FinaticServer::newIdempotencyKey());
 ```
 
 The order is a plain associative array sent as `{"order": ...}` with every key
 preserved, including provider-specific fields and `finaticInstrumentId` /
-`instrumentId`. `idempotencyKey` is required. With the generated API
+`instrumentId`. `idempotencyKey` is required for place, modify and cancel (an empty key is
+rejected before any request) and is sent as `Idempotency-Key`; it is what lets
+the retry layer safely retry the write. With the generated API
 directly, pass the same array:
 `new AccountOrderCommandRequest(['order' => [...]])`.
 
@@ -95,7 +106,7 @@ returns the URL for the current session; options are `theme` (preset string,
 `mode`. Treat the full URL as secret. Wait for the `account.grant.created`
 webhook (or poll accounts on an active session) before account-scoped reads.
 
-## Verify webhook deliveries
+## Verify a webhook
 
 Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
 `X-Finatic-Signature`): HMAC-SHA256 of the exact raw request body, keyed with
@@ -146,8 +157,13 @@ and Go SDKs).
 ## Errors and retries
 
 Helper methods and `FinaticServer::call()` throw `FinaticApiException`
-(`statusCode`, `errorCode`, `traceId`, `details`) for API error envelopes and
-HTTP failures. Raw generated calls throw `Finatic\Server\ApiException`.
+(`statusCode`, `errorCode`, `traceId`, `details`, plus `field`, `category` and
+`retryAfter` when known) for API error envelopes and HTTP failures. `field` is
+the offending request field (`error.field`, else `error.details.field`, else
+the first `error.fields[].path`, else the first 422 `detail[].loc` joined by
+`.`). Network failures and non-JSON bodies surface as the same type with the
+status and message. Raw generated calls throw `Finatic\Server\ApiException`;
+wrap them with `FinaticServer::call(fn () => ...)`.
 
 Requests are retried on 429/502/503/504 and on network errors or timeouts
 (no response): GET/HEAD/OPTIONS
@@ -159,18 +175,55 @@ returns the response. Configure with the `max_retries` option or
 middleware `Finatic\Server\RetryMiddleware`, which you can add to your own
 handler stack.
 
-## Pagination
+## Paginate
+
+`Pagination::paginate()` turns any generated list call into a lazy
+`Generator` of rows. Your closure fetches one page; token mode (default)
+receives the page token, offset mode receives the offset:
 
 ```php
-foreach ($finatic->iterateOrders('acct_123') as $order) {
+use Finatic\Server\Pagination;
+
+$api = $finatic->accounts();
+foreach (Pagination::paginate(fn (?string $token) => $api->listOrders('acct_123', 100, null, null, null, $token)) as $order) {
     echo $order->getOrderId(), "\n";
 }
+// Offset paging: Pagination::paginate(fn (int $offset) => $api->listOrderFills(..., $offset), Pagination::OFFSET)
 ```
 
+Errors surface as `FinaticApiException`. The ready-made
 `iterateOrders`, `iteratePositions`, `iterateBalances`, `iterateTransactions`
 and `iterateAccountResource` are generators that follow
 `meta.next_page_token`; `iterateOrderFills` follows `meta.next_offset`.
 Iteration stops on a repeated token or a non-advancing offset.
+
+## Realtime (beta)
+
+Live events over WebSocket for a started session. Beta: realtime is rolling
+out and may not be enabled on every environment yet; keep webhooks for durable
+delivery and reload through REST after a resume gap. PHP has no built-in
+WebSocket client, so install one: `composer require textalk/websocket`
+(without it `realtime()` throws a clear error unless you pass a
+`socket_factory` returning a `Finatic\Server\Realtime\RealtimeSocket`).
+
+```php
+$finatic->startSession($userId);
+$rt = $finatic->realtime();
+$rt->onResumeGap(fn (array $gap) => reloadFromRest());
+$rt->onError(fn ($e) => error_log($e->getMessage()));
+$sub = $rt->subscribe(function (array $m) {
+    echo $m['sequence'], ' ', $m['event']['eventType'], "\n"; // $m['event'] is the webhook body
+}, ['account.orders.updated'], ['acct_123']); // events and accounts are optional filters
+$rt->run(); // blocks; call $rt->close() from a handler to stop
+```
+
+`run()` fetches a fresh ticket on every connect, pings every 30 seconds
+(reconnecting after two missed pongs), reconnects with jittered backoff
+(0.5 s to 30 s), resumes from the last sequence, and de-duplicates events per
+subscription. A fatal close (4400, 4403) or ticket rejection ends the loop
+with `status() === 'error'` and `error()` set. `status()` is one of `idle`,
+`connecting`, `open`, `reconnecting`, `closed`, `error`; `onStatusChange`
+reports transitions. Handler exceptions go to `onError`.
 
 ## SDK identification
 
@@ -181,7 +234,7 @@ can tell which SDK versions are in use. It carries no user data.
 
 | Path | Role |
 |------|------|
-| `src/FinaticServer.php`, `Session.php`, `PortalUrl.php`, `RetryMiddleware.php`, `Webhooks.php`, `WebhookEvent.php`, `Version.php` | Hand-written client, retries, iterators, webhook verification |
+| `src/FinaticServer.php`, `Session.php`, `PortalUrl.php`, `RetryMiddleware.php`, `Pagination.php`, `FinaticApiException.php`, `Realtime/`, `Webhooks.php`, `WebhookEvent.php`, `Version.php` | Hand-written client, retries, iterators, webhook verification |
 | `src/Api/`, `src/Model/`, `src/Configuration.php`, `src/ObjectSerializer.php`, ... | Generated from the FinaticAPI OpenAPI contract (openapi-generator 7.18.0, `php-nextgen`) |
 | `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated server spec |
 | `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |
