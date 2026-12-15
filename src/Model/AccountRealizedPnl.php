@@ -379,7 +379,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
     public function __construct(?array $data = null)
     {
         $this->setIfExists('basis', $data ?? [], 'estimated_from_fills');
-        $this->setIfExists('basis_notice', $data ?? [], 'Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.');
+        $this->setIfExists('basis_notice', $data ?? [], 'Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker\'s position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.');
         $this->setIfExists('complete', $data ?? [], null);
         $this->setIfExists('coverage', $data ?? [], null);
         $this->setIfExists('currencies', $data ?? [], null);
