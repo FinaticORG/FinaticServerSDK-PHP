@@ -21,6 +21,9 @@
         "guzzlehttp/guzzle": "^7.4.5",
         "guzzlehttp/psr7": "^2.0"
     },
+    "suggest": {
+        "textalk/websocket": "Default WebSocket transport for the beta realtime client (RealtimeClient); or pass your own socket_factory"
+    },
     "require-dev": {
         "phpunit/phpunit": "^10.5 || ^11.0"
     },
