@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0
+
+### Features
+
+- expose company() and realtime() generated API accessors
+- **spec:** regenerate from FinaticAPI 6e52f604; infer environment from key prefix
+
+### Fixes
+
+- **mock:** include required syncStatus in account mock
+- **ci:** remove unconditional dependency auto-enable (#9)
+- **ci:** stage release and spec-sync changes with plain git add -A
+
 ## 0.1.0
 
 First release of the PHP server SDK, at parity with the Python and Node server
