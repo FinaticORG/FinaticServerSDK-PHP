@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+### Fixes
+
+- **sdk:** keep realtime() API reachable, extract field from details.errors, fix order sample
+
 ## 0.4.0
 
 ### Features
