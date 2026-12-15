@@ -60,6 +60,7 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     protected static array $openAPITypes = [
         'by_period' => '\Finatic\Server\Model\PeriodRealizedPnl[]',
         'by_symbol' => '\Finatic\Server\Model\SymbolRealizedPnl[]',
+        'coverage' => '\Finatic\Server\Model\RealizedPnlCoverage',
         'currency' => 'string',
         'fees' => 'float',
         'gross_realized_pnl' => 'float',
@@ -77,6 +78,7 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     protected static array $openAPIFormats = [
         'by_period' => null,
         'by_symbol' => null,
+        'coverage' => null,
         'currency' => null,
         'fees' => null,
         'gross_realized_pnl' => null,
@@ -94,11 +96,12 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     protected static array $openAPINullables = [
         'by_period' => false,
         'by_symbol' => false,
+        'coverage' => true,
         'currency' => true,
-        'fees' => false,
-        'gross_realized_pnl' => false,
+        'fees' => true,
+        'gross_realized_pnl' => true,
         'partial_realized_pnl' => false,
-        'realized_pnl' => false,
+        'realized_pnl' => true,
         'stats' => false,
         'trades' => false
     ];
@@ -191,6 +194,7 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     protected static array $attributeMap = [
         'by_period' => 'byPeriod',
         'by_symbol' => 'bySymbol',
+        'coverage' => 'coverage',
         'currency' => 'currency',
         'fees' => 'fees',
         'gross_realized_pnl' => 'grossRealizedPnl',
@@ -208,6 +212,7 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     protected static array $setters = [
         'by_period' => 'setByPeriod',
         'by_symbol' => 'setBySymbol',
+        'coverage' => 'setCoverage',
         'currency' => 'setCurrency',
         'fees' => 'setFees',
         'gross_realized_pnl' => 'setGrossRealizedPnl',
@@ -225,6 +230,7 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     protected static array $getters = [
         'by_period' => 'getByPeriod',
         'by_symbol' => 'getBySymbol',
+        'coverage' => 'getCoverage',
         'currency' => 'getCurrency',
         'fees' => 'getFees',
         'gross_realized_pnl' => 'getGrossRealizedPnl',
@@ -292,6 +298,7 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     {
         $this->setIfExists('by_period', $data ?? [], null);
         $this->setIfExists('by_symbol', $data ?? [], null);
+        $this->setIfExists('coverage', $data ?? [], null);
         $this->setIfExists('currency', $data ?? [], null);
         $this->setIfExists('fees', $data ?? [], null);
         $this->setIfExists('gross_realized_pnl', $data ?? [], null);
@@ -425,6 +432,40 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     }
 
     /**
+     * Gets coverage
+     *
+     * @return \Finatic\Server\Model\RealizedPnlCoverage|null
+     */
+    public function getCoverage(): ?\Finatic\Server\Model\RealizedPnlCoverage
+    {
+        return $this->container['coverage'];
+    }
+
+    /**
+     * Sets coverage
+     *
+     * @param \Finatic\Server\Model\RealizedPnlCoverage|null $coverage coverage
+     *
+     * @return $this
+     */
+    public function setCoverage(?\Finatic\Server\Model\RealizedPnlCoverage $coverage): static
+    {
+        if (is_null($coverage)) {
+            array_push($this->openAPINullablesSetToNull, 'coverage');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('coverage', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['coverage'] = $coverage;
+
+        return $this;
+    }
+
+    /**
      * Gets currency
      *
      * @return string
@@ -463,7 +504,7 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
      *
      * @return float
      */
-    public function getFees(): float
+    public function getFees(): ?float
     {
         return $this->container['fees'];
     }
@@ -475,10 +516,17 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
      *
      * @return $this
      */
-    public function setFees(float $fees): static
+    public function setFees(?float $fees): static
     {
         if (is_null($fees)) {
-            throw new InvalidArgumentException('non-nullable fees cannot be null');
+            array_push($this->openAPINullablesSetToNull, 'fees');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('fees', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
         $this->container['fees'] = $fees;
 
@@ -490,7 +538,7 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
      *
      * @return float
      */
-    public function getGrossRealizedPnl(): float
+    public function getGrossRealizedPnl(): ?float
     {
         return $this->container['gross_realized_pnl'];
     }
@@ -502,10 +550,17 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
      *
      * @return $this
      */
-    public function setGrossRealizedPnl(float $gross_realized_pnl): static
+    public function setGrossRealizedPnl(?float $gross_realized_pnl): static
     {
         if (is_null($gross_realized_pnl)) {
-            throw new InvalidArgumentException('non-nullable gross_realized_pnl cannot be null');
+            array_push($this->openAPINullablesSetToNull, 'gross_realized_pnl');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('gross_realized_pnl', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
         $this->container['gross_realized_pnl'] = $gross_realized_pnl;
 
@@ -544,7 +599,7 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
      *
      * @return float
      */
-    public function getRealizedPnl(): float
+    public function getRealizedPnl(): ?float
     {
         return $this->container['realized_pnl'];
     }
@@ -552,14 +607,21 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets realized_pnl
      *
-     * @param float $realized_pnl Net realized P&L of reconciled instruments in the period.
+     * @param float $realized_pnl realized_pnl
      *
      * @return $this
      */
-    public function setRealizedPnl(float $realized_pnl): static
+    public function setRealizedPnl(?float $realized_pnl): static
     {
         if (is_null($realized_pnl)) {
-            throw new InvalidArgumentException('non-nullable realized_pnl cannot be null');
+            array_push($this->openAPINullablesSetToNull, 'realized_pnl');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('realized_pnl', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
         $this->container['realized_pnl'] = $realized_pnl;
 

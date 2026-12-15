@@ -59,15 +59,21 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
+        'basis' => 'string',
+        'basis_notice' => 'string',
         'complete' => 'bool',
+        'coverage' => '\Finatic\Server\Model\RealizedPnlCoverage',
         'currencies' => '\Finatic\Server\Model\CurrencyRealizedPnl[]',
         'end_date' => '\DateTime',
         'fills_coverage_start' => '\DateTime',
         'method' => 'string',
         'not_computed' => '\Finatic\Server\Model\NotComputed[]',
+        'realized_pnl' => 'float',
+        'realized_pnl_by_currency' => 'array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>',
         'reconciled_instruments' => 'int',
         'scope' => 'string',
         'start_date' => '\DateTime',
+        'total_currency' => 'string',
         'unreconciled_instruments' => 'int'
     ];
 
@@ -77,15 +83,21 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
+        'basis' => null,
+        'basis_notice' => null,
         'complete' => null,
+        'coverage' => null,
         'currencies' => null,
         'end_date' => 'date',
         'fills_coverage_start' => 'date',
         'method' => null,
         'not_computed' => null,
+        'realized_pnl' => null,
+        'realized_pnl_by_currency' => null,
         'reconciled_instruments' => null,
         'scope' => null,
         'start_date' => 'date',
+        'total_currency' => null,
         'unreconciled_instruments' => null
     ];
 
@@ -95,15 +107,21 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
+        'basis' => false,
+        'basis_notice' => false,
         'complete' => false,
+        'coverage' => true,
         'currencies' => false,
         'end_date' => true,
         'fills_coverage_start' => true,
         'method' => false,
         'not_computed' => false,
+        'realized_pnl' => true,
+        'realized_pnl_by_currency' => false,
         'reconciled_instruments' => false,
         'scope' => false,
         'start_date' => true,
+        'total_currency' => true,
         'unreconciled_instruments' => false
     ];
 
@@ -193,15 +211,21 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $attributeMap = [
+        'basis' => 'basis',
+        'basis_notice' => 'basisNotice',
         'complete' => 'complete',
+        'coverage' => 'coverage',
         'currencies' => 'currencies',
         'end_date' => 'endDate',
         'fills_coverage_start' => 'fillsCoverageStart',
         'method' => 'method',
         'not_computed' => 'notComputed',
+        'realized_pnl' => 'realizedPnl',
+        'realized_pnl_by_currency' => 'realizedPnlByCurrency',
         'reconciled_instruments' => 'reconciledInstruments',
         'scope' => 'scope',
         'start_date' => 'startDate',
+        'total_currency' => 'totalCurrency',
         'unreconciled_instruments' => 'unreconciledInstruments'
     ];
 
@@ -211,15 +235,21 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $setters = [
+        'basis' => 'setBasis',
+        'basis_notice' => 'setBasisNotice',
         'complete' => 'setComplete',
+        'coverage' => 'setCoverage',
         'currencies' => 'setCurrencies',
         'end_date' => 'setEndDate',
         'fills_coverage_start' => 'setFillsCoverageStart',
         'method' => 'setMethod',
         'not_computed' => 'setNotComputed',
+        'realized_pnl' => 'setRealizedPnl',
+        'realized_pnl_by_currency' => 'setRealizedPnlByCurrency',
         'reconciled_instruments' => 'setReconciledInstruments',
         'scope' => 'setScope',
         'start_date' => 'setStartDate',
+        'total_currency' => 'setTotalCurrency',
         'unreconciled_instruments' => 'setUnreconciledInstruments'
     ];
 
@@ -229,15 +259,21 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $getters = [
+        'basis' => 'getBasis',
+        'basis_notice' => 'getBasisNotice',
         'complete' => 'getComplete',
+        'coverage' => 'getCoverage',
         'currencies' => 'getCurrencies',
         'end_date' => 'getEndDate',
         'fills_coverage_start' => 'getFillsCoverageStart',
         'method' => 'getMethod',
         'not_computed' => 'getNotComputed',
+        'realized_pnl' => 'getRealizedPnl',
+        'realized_pnl_by_currency' => 'getRealizedPnlByCurrency',
         'reconciled_instruments' => 'getReconciledInstruments',
         'scope' => 'getScope',
         'start_date' => 'getStartDate',
+        'total_currency' => 'getTotalCurrency',
         'unreconciled_instruments' => 'getUnreconciledInstruments'
     ];
 
@@ -282,11 +318,24 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         return self::$openAPIModelName;
     }
 
+    public const BASIS_ESTIMATED_FROM_FILLS = 'estimated_from_fills';
     public const METHOD_FIFO = 'fifo';
     public const SCOPE_ACCOUNT = 'account';
     public const SCOPE_ACCOUNTS = 'accounts';
     public const SCOPE_USER = 'user';
     public const SCOPE_COMPANY = 'company';
+
+    /**
+     * Gets allowable values of the enum
+     *
+     * @return string[]
+     */
+    public static function getBasisAllowableValues()
+    {
+        return [
+            self::BASIS_ESTIMATED_FROM_FILLS,
+        ];
+    }
 
     /**
      * Gets allowable values of the enum
@@ -329,15 +378,21 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('basis', $data ?? [], 'estimated_from_fills');
+        $this->setIfExists('basis_notice', $data ?? [], 'Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.');
         $this->setIfExists('complete', $data ?? [], null);
+        $this->setIfExists('coverage', $data ?? [], null);
         $this->setIfExists('currencies', $data ?? [], null);
         $this->setIfExists('end_date', $data ?? [], null);
         $this->setIfExists('fills_coverage_start', $data ?? [], null);
         $this->setIfExists('method', $data ?? [], 'fifo');
         $this->setIfExists('not_computed', $data ?? [], null);
+        $this->setIfExists('realized_pnl', $data ?? [], null);
+        $this->setIfExists('realized_pnl_by_currency', $data ?? [], null);
         $this->setIfExists('reconciled_instruments', $data ?? [], null);
         $this->setIfExists('scope', $data ?? [], null);
         $this->setIfExists('start_date', $data ?? [], null);
+        $this->setIfExists('total_currency', $data ?? [], null);
         $this->setIfExists('unreconciled_instruments', $data ?? [], null);
     }
 
@@ -367,6 +422,15 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
     public function listInvalidProperties(): array
     {
         $invalidProperties = [];
+
+        $allowedValues = self::getBasisAllowableValues();
+        if (!is_null($this->container['basis']) && !in_array($this->container['basis'], $allowedValues, true)) {
+            $invalidProperties[] = sprintf(
+                "invalid value '%s' for 'basis', must be one of '%s'",
+                $this->container['basis'],
+                implode("', '", $allowedValues)
+            );
+        }
 
         if ($this->container['complete'] === null) {
             $invalidProperties[] = "'complete' can't be null";
@@ -429,6 +493,70 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
 
 
     /**
+     * Gets basis
+     *
+     * @return string|null
+     */
+    public function getBasis(): ?string
+    {
+        return $this->container['basis'];
+    }
+
+    /**
+     * Sets basis
+     *
+     * @param string|null $basis Realized P&L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.
+     *
+     * @return $this
+     */
+    public function setBasis(?string $basis): static
+    {
+        if (is_null($basis)) {
+            throw new InvalidArgumentException('non-nullable basis cannot be null');
+        }
+        $allowedValues = self::getBasisAllowableValues();
+        if (!in_array($basis, $allowedValues, true)) {
+            throw new InvalidArgumentException(
+                sprintf(
+                    "Invalid value '%s' for 'basis', must be one of '%s'",
+                    $basis,
+                    implode("', '", $allowedValues)
+                )
+            );
+        }
+        $this->container['basis'] = $basis;
+
+        return $this;
+    }
+
+    /**
+     * Gets basis_notice
+     *
+     * @return string|null
+     */
+    public function getBasisNotice(): ?string
+    {
+        return $this->container['basis_notice'];
+    }
+
+    /**
+     * Sets basis_notice
+     *
+     * @param string|null $basis_notice basis_notice
+     *
+     * @return $this
+     */
+    public function setBasisNotice(?string $basis_notice): static
+    {
+        if (is_null($basis_notice)) {
+            throw new InvalidArgumentException('non-nullable basis_notice cannot be null');
+        }
+        $this->container['basis_notice'] = $basis_notice;
+
+        return $this;
+    }
+
+    /**
      * Gets complete
      *
      * @return bool
@@ -451,6 +579,40 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
             throw new InvalidArgumentException('non-nullable complete cannot be null');
         }
         $this->container['complete'] = $complete;
+
+        return $this;
+    }
+
+    /**
+     * Gets coverage
+     *
+     * @return \Finatic\Server\Model\RealizedPnlCoverage|null
+     */
+    public function getCoverage(): ?\Finatic\Server\Model\RealizedPnlCoverage
+    {
+        return $this->container['coverage'];
+    }
+
+    /**
+     * Sets coverage
+     *
+     * @param \Finatic\Server\Model\RealizedPnlCoverage|null $coverage coverage
+     *
+     * @return $this
+     */
+    public function setCoverage(?\Finatic\Server\Model\RealizedPnlCoverage $coverage): static
+    {
+        if (is_null($coverage)) {
+            array_push($this->openAPINullablesSetToNull, 'coverage');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('coverage', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['coverage'] = $coverage;
 
         return $this;
     }
@@ -615,6 +777,67 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
     }
 
     /**
+     * Gets realized_pnl
+     *
+     * @return float|null
+     */
+    public function getRealizedPnl(): ?float
+    {
+        return $this->container['realized_pnl'];
+    }
+
+    /**
+     * Sets realized_pnl
+     *
+     * @param float|null $realized_pnl realized_pnl
+     *
+     * @return $this
+     */
+    public function setRealizedPnl(?float $realized_pnl): static
+    {
+        if (is_null($realized_pnl)) {
+            array_push($this->openAPINullablesSetToNull, 'realized_pnl');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('realized_pnl', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['realized_pnl'] = $realized_pnl;
+
+        return $this;
+    }
+
+    /**
+     * Gets realized_pnl_by_currency
+     *
+     * @return array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>|null
+     */
+    public function getRealizedPnlByCurrency(): ?array
+    {
+        return $this->container['realized_pnl_by_currency'];
+    }
+
+    /**
+     * Sets realized_pnl_by_currency
+     *
+     * @param array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>|null $realized_pnl_by_currency Estimated net realized P&L per currency (the key 'unknown' for no currency). Amounts are never converted or added across currencies.
+     *
+     * @return $this
+     */
+    public function setRealizedPnlByCurrency(?array $realized_pnl_by_currency): static
+    {
+        if (is_null($realized_pnl_by_currency)) {
+            throw new InvalidArgumentException('non-nullable realized_pnl_by_currency cannot be null');
+        }
+        $this->container['realized_pnl_by_currency'] = $realized_pnl_by_currency;
+
+        return $this;
+    }
+
+    /**
      * Gets reconciled_instruments
      *
      * @return int
@@ -708,6 +931,40 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
             }
         }
         $this->container['start_date'] = $start_date;
+
+        return $this;
+    }
+
+    /**
+     * Gets total_currency
+     *
+     * @return string|null
+     */
+    public function getTotalCurrency(): ?string
+    {
+        return $this->container['total_currency'];
+    }
+
+    /**
+     * Sets total_currency
+     *
+     * @param string|null $total_currency total_currency
+     *
+     * @return $this
+     */
+    public function setTotalCurrency(?string $total_currency): static
+    {
+        if (is_null($total_currency)) {
+            array_push($this->openAPINullablesSetToNull, 'total_currency');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('total_currency', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['total_currency'] = $total_currency;
 
         return $this;
     }
