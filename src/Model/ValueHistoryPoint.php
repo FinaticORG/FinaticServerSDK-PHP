@@ -69,6 +69,7 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
         'net_external_flows' => 'float',
         'observed_total_value' => 'float',
         'partial' => 'bool',
+        'reconstructed' => 'bool',
         'removed_accounts' => 'int',
         'removed_value' => 'float',
         'source' => 'string',
@@ -92,6 +93,7 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
         'net_external_flows' => null,
         'observed_total_value' => null,
         'partial' => null,
+        'reconstructed' => null,
         'removed_accounts' => null,
         'removed_value' => null,
         'source' => null,
@@ -115,6 +117,7 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
         'net_external_flows' => true,
         'observed_total_value' => true,
         'partial' => false,
+        'reconstructed' => false,
         'removed_accounts' => false,
         'removed_value' => true,
         'source' => true,
@@ -218,6 +221,7 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
         'net_external_flows' => 'netExternalFlows',
         'observed_total_value' => 'observedTotalValue',
         'partial' => 'partial',
+        'reconstructed' => 'reconstructed',
         'removed_accounts' => 'removedAccounts',
         'removed_value' => 'removedValue',
         'source' => 'source',
@@ -241,6 +245,7 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
         'net_external_flows' => 'setNetExternalFlows',
         'observed_total_value' => 'setObservedTotalValue',
         'partial' => 'setPartial',
+        'reconstructed' => 'setReconstructed',
         'removed_accounts' => 'setRemovedAccounts',
         'removed_value' => 'setRemovedValue',
         'source' => 'setSource',
@@ -264,6 +269,7 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
         'net_external_flows' => 'getNetExternalFlows',
         'observed_total_value' => 'getObservedTotalValue',
         'partial' => 'getPartial',
+        'reconstructed' => 'getReconstructed',
         'removed_accounts' => 'getRemovedAccounts',
         'removed_value' => 'getRemovedValue',
         'source' => 'getSource',
@@ -354,6 +360,7 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
         $this->setIfExists('net_external_flows', $data ?? [], null);
         $this->setIfExists('observed_total_value', $data ?? [], null);
         $this->setIfExists('partial', $data ?? [], false);
+        $this->setIfExists('reconstructed', $data ?? [], false);
         $this->setIfExists('removed_accounts', $data ?? [], 0);
         $this->setIfExists('removed_value', $data ?? [], null);
         $this->setIfExists('source', $data ?? [], null);
@@ -730,6 +737,33 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
             throw new InvalidArgumentException('non-nullable partial cannot be null');
         }
         $this->container['partial'] = $partial;
+
+        return $this;
+    }
+
+    /**
+     * Gets reconstructed
+     *
+     * @return bool|null
+     */
+    public function getReconstructed(): ?bool
+    {
+        return $this->container['reconstructed'];
+    }
+
+    /**
+     * Sets reconstructed
+     *
+     * @param bool|null $reconstructed True when the point includes reconstructed values (source is reconstructed or mixed). Charts should mark these days.
+     *
+     * @return $this
+     */
+    public function setReconstructed(?bool $reconstructed): static
+    {
+        if (is_null($reconstructed)) {
+            throw new InvalidArgumentException('non-nullable reconstructed cannot be null');
+        }
+        $this->container['reconstructed'] = $reconstructed;
 
         return $this;
     }

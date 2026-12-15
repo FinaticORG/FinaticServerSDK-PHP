@@ -62,7 +62,10 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         'as_of_date' => '\DateTime',
         'currencies' => '\Finatic\Server\Model\CurrencyAllocation[]',
         'oldest_snapshot_date' => '\DateTime',
-        'scope' => 'string'
+        'scope' => 'string',
+        'total_currency' => 'string',
+        'total_value' => 'float',
+        'total_value_by_currency' => 'array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>'
     ];
 
     /**
@@ -74,7 +77,10 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         'as_of_date' => 'date',
         'currencies' => null,
         'oldest_snapshot_date' => 'date',
-        'scope' => null
+        'scope' => null,
+        'total_currency' => null,
+        'total_value' => null,
+        'total_value_by_currency' => null
     ];
 
     /**
@@ -86,7 +92,10 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         'as_of_date' => false,
         'currencies' => false,
         'oldest_snapshot_date' => true,
-        'scope' => false
+        'scope' => false,
+        'total_currency' => true,
+        'total_value' => true,
+        'total_value_by_currency' => false
     ];
 
     /**
@@ -178,7 +187,10 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         'as_of_date' => 'asOfDate',
         'currencies' => 'currencies',
         'oldest_snapshot_date' => 'oldestSnapshotDate',
-        'scope' => 'scope'
+        'scope' => 'scope',
+        'total_currency' => 'totalCurrency',
+        'total_value' => 'totalValue',
+        'total_value_by_currency' => 'totalValueByCurrency'
     ];
 
     /**
@@ -190,7 +202,10 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         'as_of_date' => 'setAsOfDate',
         'currencies' => 'setCurrencies',
         'oldest_snapshot_date' => 'setOldestSnapshotDate',
-        'scope' => 'setScope'
+        'scope' => 'setScope',
+        'total_currency' => 'setTotalCurrency',
+        'total_value' => 'setTotalValue',
+        'total_value_by_currency' => 'setTotalValueByCurrency'
     ];
 
     /**
@@ -202,7 +217,10 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         'as_of_date' => 'getAsOfDate',
         'currencies' => 'getCurrencies',
         'oldest_snapshot_date' => 'getOldestSnapshotDate',
-        'scope' => 'getScope'
+        'scope' => 'getScope',
+        'total_currency' => 'getTotalCurrency',
+        'total_value' => 'getTotalValue',
+        'total_value_by_currency' => 'getTotalValueByCurrency'
     ];
 
     /**
@@ -284,6 +302,9 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         $this->setIfExists('currencies', $data ?? [], null);
         $this->setIfExists('oldest_snapshot_date', $data ?? [], null);
         $this->setIfExists('scope', $data ?? [], null);
+        $this->setIfExists('total_currency', $data ?? [], null);
+        $this->setIfExists('total_value', $data ?? [], null);
+        $this->setIfExists('total_value_by_currency', $data ?? [], null);
     }
 
     /**
@@ -470,6 +491,101 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
             );
         }
         $this->container['scope'] = $scope;
+
+        return $this;
+    }
+
+    /**
+     * Gets total_currency
+     *
+     * @return string|null
+     */
+    public function getTotalCurrency(): ?string
+    {
+        return $this->container['total_currency'];
+    }
+
+    /**
+     * Sets total_currency
+     *
+     * @param string|null $total_currency total_currency
+     *
+     * @return $this
+     */
+    public function setTotalCurrency(?string $total_currency): static
+    {
+        if (is_null($total_currency)) {
+            array_push($this->openAPINullablesSetToNull, 'total_currency');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('total_currency', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['total_currency'] = $total_currency;
+
+        return $this;
+    }
+
+    /**
+     * Gets total_value
+     *
+     * @return float|null
+     */
+    public function getTotalValue(): ?float
+    {
+        return $this->container['total_value'];
+    }
+
+    /**
+     * Sets total_value
+     *
+     * @param float|null $total_value total_value
+     *
+     * @return $this
+     */
+    public function setTotalValue(?float $total_value): static
+    {
+        if (is_null($total_value)) {
+            array_push($this->openAPINullablesSetToNull, 'total_value');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('total_value', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['total_value'] = $total_value;
+
+        return $this;
+    }
+
+    /**
+     * Gets total_value_by_currency
+     *
+     * @return array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>|null
+     */
+    public function getTotalValueByCurrency(): ?array
+    {
+        return $this->container['total_value_by_currency'];
+    }
+
+    /**
+     * Sets total_value_by_currency
+     *
+     * @param array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>|null $total_value_by_currency Total value per currency (key 'unknown' when the broker gave none); null for a partial currency. Never converted or added across currencies.
+     *
+     * @return $this
+     */
+    public function setTotalValueByCurrency(?array $total_value_by_currency): static
+    {
+        if (is_null($total_value_by_currency)) {
+            throw new InvalidArgumentException('non-nullable total_value_by_currency cannot be null');
+        }
+        $this->container['total_value_by_currency'] = $total_value_by_currency;
 
         return $this;
     }

@@ -50,6 +50,7 @@ src/Model/Contractmultiplier.php
 src/Model/Contractmultiplier1.php
 src/Model/Costbasis.php
 src/Model/Costbasiswithcommission.php
+src/Model/CoverageDateRange.php
 src/Model/CreateSessionRequest.php
 src/Model/CurrencyAllocation.php
 src/Model/CurrencyRealizedPnl.php
@@ -194,6 +195,7 @@ src/Model/PublicTradeCapability.php
 src/Model/Quantity.php
 src/Model/Quantity1.php
 src/Model/Quantity2.php
+src/Model/RealizedPnlCoverage.php
 src/Model/RealizedTrade.php
 src/Model/Realizedprofitloss.php
 src/Model/Realizedprofitlosspercent.php
@@ -248,12 +250,14 @@ src/Model/TokenResponseDataEnvelope.php
 src/Model/TokenResponseDataPayload.php
 src/Model/Totalcashvalue.php
 src/Model/Totalrealizedpnl.php
+src/Model/TotalvaluebycurrencyValue.php
 src/Model/TradeStats.php
 src/Model/Transactionamount.php
 src/Model/Units.php
 src/Model/Unrealizedprofitloss.php
 src/Model/Unrealizedprofitloss1.php
 src/Model/Unrealizedprofitlosspercent.php
+src/Model/UnreconciledInstrument.php
 src/Model/UserOffboardingConnectionResult.php
 src/Model/UserOffboardingResult.php
 src/Model/UserOffboardingResultEnvelope.php
