@@ -65,6 +65,8 @@ class CurrencyValueHistory implements ModelInterface, ArrayAccess, JsonSerializa
         'currency' => 'string',
         'groups' => '\Finatic\Server\Model\ValueHistoryGroup[]',
         'metrics' => '\Finatic\Server\Model\ValueHistoryMetrics',
+        'reconstructed_days' => 'int',
+        'reconstructed_until' => '\DateTime',
         'series' => '\Finatic\Server\Model\ValueHistoryPoint[]'
     ];
 
@@ -80,6 +82,8 @@ class CurrencyValueHistory implements ModelInterface, ArrayAccess, JsonSerializa
         'currency' => null,
         'groups' => null,
         'metrics' => null,
+        'reconstructed_days' => null,
+        'reconstructed_until' => 'date',
         'series' => null
     ];
 
@@ -95,6 +99,8 @@ class CurrencyValueHistory implements ModelInterface, ArrayAccess, JsonSerializa
         'currency' => true,
         'groups' => true,
         'metrics' => false,
+        'reconstructed_days' => false,
+        'reconstructed_until' => true,
         'series' => false
     ];
 
@@ -190,6 +196,8 @@ class CurrencyValueHistory implements ModelInterface, ArrayAccess, JsonSerializa
         'currency' => 'currency',
         'groups' => 'groups',
         'metrics' => 'metrics',
+        'reconstructed_days' => 'reconstructedDays',
+        'reconstructed_until' => 'reconstructedUntil',
         'series' => 'series'
     ];
 
@@ -205,6 +213,8 @@ class CurrencyValueHistory implements ModelInterface, ArrayAccess, JsonSerializa
         'currency' => 'setCurrency',
         'groups' => 'setGroups',
         'metrics' => 'setMetrics',
+        'reconstructed_days' => 'setReconstructedDays',
+        'reconstructed_until' => 'setReconstructedUntil',
         'series' => 'setSeries'
     ];
 
@@ -220,6 +230,8 @@ class CurrencyValueHistory implements ModelInterface, ArrayAccess, JsonSerializa
         'currency' => 'getCurrency',
         'groups' => 'getGroups',
         'metrics' => 'getMetrics',
+        'reconstructed_days' => 'getReconstructedDays',
+        'reconstructed_until' => 'getReconstructedUntil',
         'series' => 'getSeries'
     ];
 
@@ -285,6 +297,8 @@ class CurrencyValueHistory implements ModelInterface, ArrayAccess, JsonSerializa
         $this->setIfExists('currency', $data ?? [], null);
         $this->setIfExists('groups', $data ?? [], null);
         $this->setIfExists('metrics', $data ?? [], null);
+        $this->setIfExists('reconstructed_days', $data ?? [], 0);
+        $this->setIfExists('reconstructed_until', $data ?? [], null);
         $this->setIfExists('series', $data ?? [], null);
     }
 
@@ -520,6 +534,67 @@ class CurrencyValueHistory implements ModelInterface, ArrayAccess, JsonSerializa
             throw new InvalidArgumentException('non-nullable metrics cannot be null');
         }
         $this->container['metrics'] = $metrics;
+
+        return $this;
+    }
+
+    /**
+     * Gets reconstructed_days
+     *
+     * @return int|null
+     */
+    public function getReconstructedDays(): ?int
+    {
+        return $this->container['reconstructed_days'];
+    }
+
+    /**
+     * Sets reconstructed_days
+     *
+     * @param int|null $reconstructed_days Series days that include reconstructed values.
+     *
+     * @return $this
+     */
+    public function setReconstructedDays(?int $reconstructed_days): static
+    {
+        if (is_null($reconstructed_days)) {
+            throw new InvalidArgumentException('non-nullable reconstructed_days cannot be null');
+        }
+        $this->container['reconstructed_days'] = $reconstructed_days;
+
+        return $this;
+    }
+
+    /**
+     * Gets reconstructed_until
+     *
+     * @return \DateTime|null
+     */
+    public function getReconstructedUntil(): ?\DateTime
+    {
+        return $this->container['reconstructed_until'];
+    }
+
+    /**
+     * Sets reconstructed_until
+     *
+     * @param \DateTime|null $reconstructed_until reconstructed_until
+     *
+     * @return $this
+     */
+    public function setReconstructedUntil(?\DateTime $reconstructed_until): static
+    {
+        if (is_null($reconstructed_until)) {
+            array_push($this->openAPINullablesSetToNull, 'reconstructed_until');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('reconstructed_until', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['reconstructed_until'] = $reconstructed_until;
 
         return $this;
     }

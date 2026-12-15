@@ -3046,6 +3046,7 @@ class AccountsApi
      * Get Accounts Allocation
      *
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
      *
@@ -3055,11 +3056,12 @@ class AccountsApi
      */
     public function getAllocation(
         ?\DateTime $as_of = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAllocation'][0]
     ): \Finatic\Server\Model\AccountAllocationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
-        list($response) = $this->getAllocationWithHttpInfo($as_of, $x_finatic_environment, $contentType);
+        list($response) = $this->getAllocationWithHttpInfo($as_of, $account_mode, $x_finatic_environment, $contentType);
         return $response;
     }
 
@@ -3069,6 +3071,7 @@ class AccountsApi
      * Get Accounts Allocation
      *
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
      *
@@ -3078,11 +3081,12 @@ class AccountsApi
      */
     public function getAllocationWithHttpInfo(
         ?\DateTime $as_of = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAllocation'][0]
     ): array
     {
-        $request = $this->getAllocationRequest($as_of, $x_finatic_environment, $contentType);
+        $request = $this->getAllocationRequest($as_of, $account_mode, $x_finatic_environment, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -3282,6 +3286,7 @@ class AccountsApi
      * Get Accounts Allocation
      *
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
      *
@@ -3290,11 +3295,12 @@ class AccountsApi
      */
     public function getAllocationAsync(
         ?\DateTime $as_of = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAllocation'][0]
     ): PromiseInterface
     {
-        return $this->getAllocationAsyncWithHttpInfo($as_of, $x_finatic_environment, $contentType)
+        return $this->getAllocationAsyncWithHttpInfo($as_of, $account_mode, $x_finatic_environment, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -3308,6 +3314,7 @@ class AccountsApi
      * Get Accounts Allocation
      *
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
      *
@@ -3316,12 +3323,13 @@ class AccountsApi
      */
     public function getAllocationAsyncWithHttpInfo(
         ?\DateTime $as_of = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAllocation'][0]
     ): PromiseInterface
     {
         $returnType = '\Finatic\Server\Model\AccountAllocationEnvelope';
-        $request = $this->getAllocationRequest($as_of, $x_finatic_environment, $contentType);
+        $request = $this->getAllocationRequest($as_of, $account_mode, $x_finatic_environment, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -3363,6 +3371,7 @@ class AccountsApi
      * Create request for operation 'getAllocation'
      *
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
      *
@@ -3371,10 +3380,12 @@ class AccountsApi
      */
     public function getAllocationRequest(
         ?\DateTime $as_of = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAllocation'][0]
     ): Request
     {
+
 
 
 
@@ -3390,6 +3401,15 @@ class AccountsApi
         $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
             $as_of,
             'asOf', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $account_mode,
+            'accountMode', // param base name
             'string', // openApiType
             'form', // style
             true, // explode
@@ -4406,6 +4426,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
      *
@@ -4416,11 +4437,12 @@ class AccountsApi
     public function getRealizedPnl(
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRealizedPnl'][0]
     ): \Finatic\Server\Model\AccountRealizedPnlEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
-        list($response) = $this->getRealizedPnlWithHttpInfo($start_date, $end_date, $x_finatic_environment, $contentType);
+        list($response) = $this->getRealizedPnlWithHttpInfo($start_date, $end_date, $account_mode, $x_finatic_environment, $contentType);
         return $response;
     }
 
@@ -4431,6 +4453,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
      *
@@ -4441,11 +4464,12 @@ class AccountsApi
     public function getRealizedPnlWithHttpInfo(
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRealizedPnl'][0]
     ): array
     {
-        $request = $this->getRealizedPnlRequest($start_date, $end_date, $x_finatic_environment, $contentType);
+        $request = $this->getRealizedPnlRequest($start_date, $end_date, $account_mode, $x_finatic_environment, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -4646,6 +4670,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
      *
@@ -4655,11 +4680,12 @@ class AccountsApi
     public function getRealizedPnlAsync(
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRealizedPnl'][0]
     ): PromiseInterface
     {
-        return $this->getRealizedPnlAsyncWithHttpInfo($start_date, $end_date, $x_finatic_environment, $contentType)
+        return $this->getRealizedPnlAsyncWithHttpInfo($start_date, $end_date, $account_mode, $x_finatic_environment, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -4674,6 +4700,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
      *
@@ -4683,12 +4710,13 @@ class AccountsApi
     public function getRealizedPnlAsyncWithHttpInfo(
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRealizedPnl'][0]
     ): PromiseInterface
     {
         $returnType = '\Finatic\Server\Model\AccountRealizedPnlEnvelope';
-        $request = $this->getRealizedPnlRequest($start_date, $end_date, $x_finatic_environment, $contentType);
+        $request = $this->getRealizedPnlRequest($start_date, $end_date, $account_mode, $x_finatic_environment, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -4731,6 +4759,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
      *
@@ -4740,10 +4769,12 @@ class AccountsApi
     public function getRealizedPnlRequest(
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRealizedPnl'][0]
     ): Request
     {
+
 
 
 
@@ -4769,6 +4800,15 @@ class AccountsApi
         $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
             $end_date,
             'endDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $account_mode,
+            'accountMode', // param base name
             'string', // openApiType
             'form', // style
             true, // explode
@@ -5284,6 +5324,7 @@ class AccountsApi
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
      *
@@ -5295,11 +5336,12 @@ class AccountsApi
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
         ?string $group_by = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getValueHistory'][0]
     ): \Finatic\Server\Model\AccountValueHistoryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
-        list($response) = $this->getValueHistoryWithHttpInfo($start_date, $end_date, $group_by, $x_finatic_environment, $contentType);
+        list($response) = $this->getValueHistoryWithHttpInfo($start_date, $end_date, $group_by, $account_mode, $x_finatic_environment, $contentType);
         return $response;
     }
 
@@ -5311,6 +5353,7 @@ class AccountsApi
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
      *
@@ -5322,11 +5365,12 @@ class AccountsApi
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
         ?string $group_by = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getValueHistory'][0]
     ): array
     {
-        $request = $this->getValueHistoryRequest($start_date, $end_date, $group_by, $x_finatic_environment, $contentType);
+        $request = $this->getValueHistoryRequest($start_date, $end_date, $group_by, $account_mode, $x_finatic_environment, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -5528,6 +5572,7 @@ class AccountsApi
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
      *
@@ -5538,11 +5583,12 @@ class AccountsApi
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
         ?string $group_by = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getValueHistory'][0]
     ): PromiseInterface
     {
-        return $this->getValueHistoryAsyncWithHttpInfo($start_date, $end_date, $group_by, $x_finatic_environment, $contentType)
+        return $this->getValueHistoryAsyncWithHttpInfo($start_date, $end_date, $group_by, $account_mode, $x_finatic_environment, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -5558,6 +5604,7 @@ class AccountsApi
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
      *
@@ -5568,12 +5615,13 @@ class AccountsApi
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
         ?string $group_by = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getValueHistory'][0]
     ): PromiseInterface
     {
         $returnType = '\Finatic\Server\Model\AccountValueHistoryEnvelope';
-        $request = $this->getValueHistoryRequest($start_date, $end_date, $group_by, $x_finatic_environment, $contentType);
+        $request = $this->getValueHistoryRequest($start_date, $end_date, $group_by, $account_mode, $x_finatic_environment, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -5617,6 +5665,7 @@ class AccountsApi
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
      *
@@ -5627,10 +5676,12 @@ class AccountsApi
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
         ?string $group_by = null,
+        ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getValueHistory'][0]
     ): Request
     {
+
 
 
 
@@ -5666,6 +5717,15 @@ class AccountsApi
         $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
             $group_by,
             'groupBy', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $account_mode,
+            'accountMode', // param base name
             'string', // openApiType
             'form', // style
             true, // explode

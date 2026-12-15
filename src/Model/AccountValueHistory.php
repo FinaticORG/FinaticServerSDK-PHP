@@ -63,8 +63,11 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         'currencies' => '\Finatic\Server\Model\CurrencyValueHistory[]',
         'end_date' => '\DateTime',
         'group_by' => 'string',
+        'latest_value' => 'float',
+        'latest_value_by_currency' => 'array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>',
         'scope' => 'string',
-        'start_date' => '\DateTime'
+        'start_date' => '\DateTime',
+        'total_currency' => 'string'
     ];
 
     /**
@@ -77,8 +80,11 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         'currencies' => null,
         'end_date' => 'date',
         'group_by' => null,
+        'latest_value' => null,
+        'latest_value_by_currency' => null,
         'scope' => null,
-        'start_date' => 'date'
+        'start_date' => 'date',
+        'total_currency' => null
     ];
 
     /**
@@ -91,8 +97,11 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         'currencies' => false,
         'end_date' => true,
         'group_by' => true,
+        'latest_value' => true,
+        'latest_value_by_currency' => false,
         'scope' => false,
-        'start_date' => true
+        'start_date' => true,
+        'total_currency' => true
     ];
 
     /**
@@ -185,8 +194,11 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         'currencies' => 'currencies',
         'end_date' => 'endDate',
         'group_by' => 'groupBy',
+        'latest_value' => 'latestValue',
+        'latest_value_by_currency' => 'latestValueByCurrency',
         'scope' => 'scope',
-        'start_date' => 'startDate'
+        'start_date' => 'startDate',
+        'total_currency' => 'totalCurrency'
     ];
 
     /**
@@ -199,8 +211,11 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         'currencies' => 'setCurrencies',
         'end_date' => 'setEndDate',
         'group_by' => 'setGroupBy',
+        'latest_value' => 'setLatestValue',
+        'latest_value_by_currency' => 'setLatestValueByCurrency',
         'scope' => 'setScope',
-        'start_date' => 'setStartDate'
+        'start_date' => 'setStartDate',
+        'total_currency' => 'setTotalCurrency'
     ];
 
     /**
@@ -213,8 +228,11 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         'currencies' => 'getCurrencies',
         'end_date' => 'getEndDate',
         'group_by' => 'getGroupBy',
+        'latest_value' => 'getLatestValue',
+        'latest_value_by_currency' => 'getLatestValueByCurrency',
         'scope' => 'getScope',
-        'start_date' => 'getStartDate'
+        'start_date' => 'getStartDate',
+        'total_currency' => 'getTotalCurrency'
     ];
 
     /**
@@ -311,8 +329,11 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         $this->setIfExists('currencies', $data ?? [], null);
         $this->setIfExists('end_date', $data ?? [], null);
         $this->setIfExists('group_by', $data ?? [], null);
+        $this->setIfExists('latest_value', $data ?? [], null);
+        $this->setIfExists('latest_value_by_currency', $data ?? [], null);
         $this->setIfExists('scope', $data ?? [], null);
         $this->setIfExists('start_date', $data ?? [], null);
+        $this->setIfExists('total_currency', $data ?? [], null);
     }
 
     /**
@@ -530,6 +551,67 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
     }
 
     /**
+     * Gets latest_value
+     *
+     * @return float|null
+     */
+    public function getLatestValue(): ?float
+    {
+        return $this->container['latest_value'];
+    }
+
+    /**
+     * Sets latest_value
+     *
+     * @param float|null $latest_value latest_value
+     *
+     * @return $this
+     */
+    public function setLatestValue(?float $latest_value): static
+    {
+        if (is_null($latest_value)) {
+            array_push($this->openAPINullablesSetToNull, 'latest_value');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('latest_value', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['latest_value'] = $latest_value;
+
+        return $this;
+    }
+
+    /**
+     * Gets latest_value_by_currency
+     *
+     * @return array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>|null
+     */
+    public function getLatestValueByCurrency(): ?array
+    {
+        return $this->container['latest_value_by_currency'];
+    }
+
+    /**
+     * Sets latest_value_by_currency
+     *
+     * @param array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>|null $latest_value_by_currency Total value on the last day of each currency's series (key 'unknown' when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added.
+     *
+     * @return $this
+     */
+    public function setLatestValueByCurrency(?array $latest_value_by_currency): static
+    {
+        if (is_null($latest_value_by_currency)) {
+            throw new InvalidArgumentException('non-nullable latest_value_by_currency cannot be null');
+        }
+        $this->container['latest_value_by_currency'] = $latest_value_by_currency;
+
+        return $this;
+    }
+
+    /**
      * Gets scope
      *
      * @return string
@@ -596,6 +678,40 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
             }
         }
         $this->container['start_date'] = $start_date;
+
+        return $this;
+    }
+
+    /**
+     * Gets total_currency
+     *
+     * @return string|null
+     */
+    public function getTotalCurrency(): ?string
+    {
+        return $this->container['total_currency'];
+    }
+
+    /**
+     * Sets total_currency
+     *
+     * @param string|null $total_currency total_currency
+     *
+     * @return $this
+     */
+    public function setTotalCurrency(?string $total_currency): static
+    {
+        if (is_null($total_currency)) {
+            array_push($this->openAPINullablesSetToNull, 'total_currency');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('total_currency', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['total_currency'] = $total_currency;
 
         return $this;
     }

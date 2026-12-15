@@ -115,7 +115,7 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         'by_broker' => false,
         'by_symbol' => false,
         'by_user' => true,
-        'cash' => false,
+        'cash' => true,
         'concentration' => false,
         'currency' => true,
         'missing_account_ids' => false,
@@ -125,7 +125,7 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         'partial' => false,
         'positions_value' => false,
         'total_value' => true,
-        'unattributed_value' => false
+        'unattributed_value' => true
     ];
 
     /**
@@ -616,7 +616,7 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
      *
      * @return float
      */
-    public function getCash(): float
+    public function getCash(): ?float
     {
         return $this->container['cash'];
     }
@@ -624,14 +624,21 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets cash
      *
-     * @param float $cash Sum of cash.
+     * @param float $cash cash
      *
      * @return $this
      */
-    public function setCash(float $cash): static
+    public function setCash(?float $cash): static
     {
         if (is_null($cash)) {
-            throw new InvalidArgumentException('non-nullable cash cannot be null');
+            array_push($this->openAPINullablesSetToNull, 'cash');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('cash', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
         $this->container['cash'] = $cash;
 
@@ -900,7 +907,7 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
      *
      * @return float
      */
-    public function getUnattributedValue(): float
+    public function getUnattributedValue(): ?float
     {
         return $this->container['unattributed_value'];
     }
@@ -908,14 +915,21 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets unattributed_value
      *
-     * @param float $unattributed_value totalValue - cash - positionsValue.
+     * @param float $unattributed_value unattributed_value
      *
      * @return $this
      */
-    public function setUnattributedValue(float $unattributed_value): static
+    public function setUnattributedValue(?float $unattributed_value): static
     {
         if (is_null($unattributed_value)) {
-            throw new InvalidArgumentException('non-nullable unattributed_value cannot be null');
+            array_push($this->openAPINullablesSetToNull, 'unattributed_value');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('unattributed_value', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
         $this->container['unattributed_value'] = $unattributed_value;
 
