@@ -61,6 +61,7 @@ class SessionResponseData implements ModelInterface, ArrayAccess, JsonSerializab
     protected static array $openAPITypes = [
         'company_id' => 'string',
         'expires_at' => '\DateTime',
+        'mt_ingest_origin' => 'string',
         'portal_connection_management_pending' => 'bool',
         'provided_user_id_rejected' => 'bool',
         'session_id' => 'string',
@@ -76,6 +77,7 @@ class SessionResponseData implements ModelInterface, ArrayAccess, JsonSerializab
     protected static array $openAPIFormats = [
         'company_id' => null,
         'expires_at' => 'date-time',
+        'mt_ingest_origin' => null,
         'portal_connection_management_pending' => null,
         'provided_user_id_rejected' => null,
         'session_id' => null,
@@ -91,6 +93,7 @@ class SessionResponseData implements ModelInterface, ArrayAccess, JsonSerializab
     protected static array $openAPINullables = [
         'company_id' => false,
         'expires_at' => false,
+        'mt_ingest_origin' => true,
         'portal_connection_management_pending' => false,
         'provided_user_id_rejected' => false,
         'session_id' => false,
@@ -186,6 +189,7 @@ class SessionResponseData implements ModelInterface, ArrayAccess, JsonSerializab
     protected static array $attributeMap = [
         'company_id' => 'company_id',
         'expires_at' => 'expires_at',
+        'mt_ingest_origin' => 'mt_ingest_origin',
         'portal_connection_management_pending' => 'portal_connection_management_pending',
         'provided_user_id_rejected' => 'provided_user_id_rejected',
         'session_id' => 'session_id',
@@ -201,6 +205,7 @@ class SessionResponseData implements ModelInterface, ArrayAccess, JsonSerializab
     protected static array $setters = [
         'company_id' => 'setCompanyId',
         'expires_at' => 'setExpiresAt',
+        'mt_ingest_origin' => 'setMtIngestOrigin',
         'portal_connection_management_pending' => 'setPortalConnectionManagementPending',
         'provided_user_id_rejected' => 'setProvidedUserIdRejected',
         'session_id' => 'setSessionId',
@@ -216,6 +221,7 @@ class SessionResponseData implements ModelInterface, ArrayAccess, JsonSerializab
     protected static array $getters = [
         'company_id' => 'getCompanyId',
         'expires_at' => 'getExpiresAt',
+        'mt_ingest_origin' => 'getMtIngestOrigin',
         'portal_connection_management_pending' => 'getPortalConnectionManagementPending',
         'provided_user_id_rejected' => 'getProvidedUserIdRejected',
         'session_id' => 'getSessionId',
@@ -281,6 +287,7 @@ class SessionResponseData implements ModelInterface, ArrayAccess, JsonSerializab
     {
         $this->setIfExists('company_id', $data ?? [], null);
         $this->setIfExists('expires_at', $data ?? [], null);
+        $this->setIfExists('mt_ingest_origin', $data ?? [], null);
         $this->setIfExists('portal_connection_management_pending', $data ?? [], false);
         $this->setIfExists('provided_user_id_rejected', $data ?? [], false);
         $this->setIfExists('session_id', $data ?? [], null);
@@ -392,6 +399,40 @@ class SessionResponseData implements ModelInterface, ArrayAccess, JsonSerializab
             throw new InvalidArgumentException('non-nullable expires_at cannot be null');
         }
         $this->container['expires_at'] = $expires_at;
+
+        return $this;
+    }
+
+    /**
+     * Gets mt_ingest_origin
+     *
+     * @return string|null
+     */
+    public function getMtIngestOrigin(): ?string
+    {
+        return $this->container['mt_ingest_origin'];
+    }
+
+    /**
+     * Sets mt_ingest_origin
+     *
+     * @param string|null $mt_ingest_origin mt_ingest_origin
+     *
+     * @return $this
+     */
+    public function setMtIngestOrigin(?string $mt_ingest_origin): static
+    {
+        if (is_null($mt_ingest_origin)) {
+            array_push($this->openAPINullablesSetToNull, 'mt_ingest_origin');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('mt_ingest_origin', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['mt_ingest_origin'] = $mt_ingest_origin;
 
         return $this;
     }

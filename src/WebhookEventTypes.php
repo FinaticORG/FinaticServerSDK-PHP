@@ -26,5 +26,6 @@ final class WebhookEventTypes
         'order.filled',
         'order.rejected',
         'order.updated',
+        'user.merged',
     ];
 }

@@ -80,7 +80,19 @@ class AccountsApi
         'getAccount' => [
             'application/json',
         ],
+        'getAccountAllocation' => [
+            'application/json',
+        ],
+        'getAccountRealizedPnl' => [
+            'application/json',
+        ],
         'getAccountResource' => [
+            'application/json',
+        ],
+        'getAccountValueHistory' => [
+            'application/json',
+        ],
+        'getAllocation' => [
             'application/json',
         ],
         'getOrder' => [
@@ -89,13 +101,22 @@ class AccountsApi
         'getOrderSchemas' => [
             'application/json',
         ],
+        'getRealizedPnl' => [
+            'application/json',
+        ],
         'getRiskStatus' => [
+            'application/json',
+        ],
+        'getValueHistory' => [
             'application/json',
         ],
         'listAccounts' => [
             'application/json',
         ],
         'listBalances' => [
+            'application/json',
+        ],
+        'listFills' => [
             'application/json',
         ],
         'listOrderEvents' => [
@@ -638,6 +659,11 @@ class AccountsApi
             $headers['x-session-id'] = $apiKey;
         }
 
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
         $defaultHeaders = [];
         if ($this->config->getUserAgent()) {
             $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
@@ -670,13 +696,13 @@ class AccountsApi
      *
      * @throws ApiException on non-2xx response or if the response body is not in the expected format
      * @throws InvalidArgumentException
-     * @return \Finatic\Server\Model\ObjectEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     * @return \Finatic\Server\Model\FDXV1AccountEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
      */
     public function getAccount(
         string $account_id,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccount'][0]
-    ): \Finatic\Server\Model\ObjectEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    ): \Finatic\Server\Model\FDXV1AccountEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
         list($response) = $this->getAccountWithHttpInfo($account_id, $x_finatic_environment, $contentType);
         return $response;
@@ -693,7 +719,7 @@ class AccountsApi
      *
      * @throws ApiException on non-2xx response or if the response body is not in the expected format
      * @throws InvalidArgumentException
-     * @return array of \Finatic\Server\Model\ObjectEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     * @return array of \Finatic\Server\Model\FDXV1AccountEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
      */
     public function getAccountWithHttpInfo(
         string $account_id,
@@ -728,7 +754,7 @@ class AccountsApi
             switch($statusCode) {
                 case 200:
                     return $this->handleResponseWithDataType(
-                        '\Finatic\Server\Model\ObjectEnvelope',
+                        '\Finatic\Server\Model\FDXV1AccountEnvelope',
                         $request,
                         $response,
                     );
@@ -803,7 +829,7 @@ class AccountsApi
             }
 
             return $this->handleResponseWithDataType(
-                '\Finatic\Server\Model\ObjectEnvelope',
+                '\Finatic\Server\Model\FDXV1AccountEnvelope',
                 $request,
                 $response,
             );
@@ -812,7 +838,7 @@ class AccountsApi
                 case 200:
                     $data = ObjectSerializer::deserialize(
                         $e->getResponseBody(),
-                        '\Finatic\Server\Model\ObjectEnvelope',
+                        '\Finatic\Server\Model\FDXV1AccountEnvelope',
                         $e->getResponseHeaders()
                     );
                     $e->setResponseObject($data);
@@ -939,7 +965,7 @@ class AccountsApi
         string $contentType = self::contentTypes['getAccount'][0]
     ): PromiseInterface
     {
-        $returnType = '\Finatic\Server\Model\ObjectEnvelope';
+        $returnType = '\Finatic\Server\Model\FDXV1AccountEnvelope';
         $request = $this->getAccountRequest($account_id, $x_finatic_environment, $contentType);
 
         return $this->client
@@ -1062,6 +1088,933 @@ class AccountsApi
         $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
         if ($apiKey !== null) {
             $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation getAccountAllocation
+     *
+     * Get Account Allocation
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountAllocation'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\AccountAllocationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function getAccountAllocation(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountAllocation'][0]
+    ): \Finatic\Server\Model\AccountAllocationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->getAccountAllocationWithHttpInfo($account_id, $as_of, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getAccountAllocationWithHttpInfo
+     *
+     * Get Account Allocation
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountAllocation'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\AccountAllocationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getAccountAllocationWithHttpInfo(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountAllocation'][0]
+    ): array
+    {
+        $request = $this->getAccountAllocationRequest($account_id, $as_of, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\AccountAllocationEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\AccountAllocationEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\AccountAllocationEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getAccountAllocationAsync
+     *
+     * Get Account Allocation
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountAllocation'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getAccountAllocationAsync(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountAllocation'][0]
+    ): PromiseInterface
+    {
+        return $this->getAccountAllocationAsyncWithHttpInfo($account_id, $as_of, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getAccountAllocationAsyncWithHttpInfo
+     *
+     * Get Account Allocation
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountAllocation'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getAccountAllocationAsyncWithHttpInfo(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountAllocation'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\AccountAllocationEnvelope';
+        $request = $this->getAccountAllocationRequest($account_id, $as_of, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getAccountAllocation'
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountAllocation'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getAccountAllocationRequest(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountAllocation'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'account_id' is set
+        if ($account_id === null || (is_array($account_id) && count($account_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $account_id when calling getAccountAllocation'
+            );
+        }
+
+
+
+
+        $resourcePath = '/api/v1/accounts/{accountId}/allocation';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $as_of,
+            'asOf', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+        // path params
+        if ($account_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'accountId' . '}',
+                ObjectSerializer::toPathValue($account_id),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation getAccountRealizedPnl
+     *
+     * Get Account Realized Pnl
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRealizedPnl'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\AccountRealizedPnlEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function getAccountRealizedPnl(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountRealizedPnl'][0]
+    ): \Finatic\Server\Model\AccountRealizedPnlEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->getAccountRealizedPnlWithHttpInfo($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getAccountRealizedPnlWithHttpInfo
+     *
+     * Get Account Realized Pnl
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRealizedPnl'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\AccountRealizedPnlEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getAccountRealizedPnlWithHttpInfo(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountRealizedPnl'][0]
+    ): array
+    {
+        $request = $this->getAccountRealizedPnlRequest($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\AccountRealizedPnlEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\AccountRealizedPnlEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\AccountRealizedPnlEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getAccountRealizedPnlAsync
+     *
+     * Get Account Realized Pnl
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRealizedPnl'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getAccountRealizedPnlAsync(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountRealizedPnl'][0]
+    ): PromiseInterface
+    {
+        return $this->getAccountRealizedPnlAsyncWithHttpInfo($account_id, $start_date, $end_date, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getAccountRealizedPnlAsyncWithHttpInfo
+     *
+     * Get Account Realized Pnl
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRealizedPnl'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getAccountRealizedPnlAsyncWithHttpInfo(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountRealizedPnl'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\AccountRealizedPnlEnvelope';
+        $request = $this->getAccountRealizedPnlRequest($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getAccountRealizedPnl'
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRealizedPnl'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getAccountRealizedPnlRequest(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountRealizedPnl'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'account_id' is set
+        if ($account_id === null || (is_array($account_id) && count($account_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $account_id when calling getAccountRealizedPnl'
+            );
+        }
+
+
+
+
+
+        $resourcePath = '/api/v1/accounts/{accountId}/realized-pnl';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $start_date,
+            'startDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $end_date,
+            'endDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+        // path params
+        if ($account_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'accountId' . '}',
+                ObjectSerializer::toPathValue($account_id),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
         }
 
         $defaultHeaders = [];
@@ -1590,6 +2543,908 @@ class AccountsApi
             $headers['x-session-id'] = $apiKey;
         }
 
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation getAccountValueHistory
+     *
+     * Get Account Value History
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountValueHistory'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\AccountValueHistoryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function getAccountValueHistory(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountValueHistory'][0]
+    ): \Finatic\Server\Model\AccountValueHistoryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->getAccountValueHistoryWithHttpInfo($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getAccountValueHistoryWithHttpInfo
+     *
+     * Get Account Value History
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountValueHistory'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\AccountValueHistoryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getAccountValueHistoryWithHttpInfo(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountValueHistory'][0]
+    ): array
+    {
+        $request = $this->getAccountValueHistoryRequest($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\AccountValueHistoryEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\AccountValueHistoryEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\AccountValueHistoryEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getAccountValueHistoryAsync
+     *
+     * Get Account Value History
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountValueHistory'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getAccountValueHistoryAsync(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountValueHistory'][0]
+    ): PromiseInterface
+    {
+        return $this->getAccountValueHistoryAsyncWithHttpInfo($account_id, $start_date, $end_date, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getAccountValueHistoryAsyncWithHttpInfo
+     *
+     * Get Account Value History
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountValueHistory'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getAccountValueHistoryAsyncWithHttpInfo(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountValueHistory'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\AccountValueHistoryEnvelope';
+        $request = $this->getAccountValueHistoryRequest($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getAccountValueHistory'
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountValueHistory'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getAccountValueHistoryRequest(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountValueHistory'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'account_id' is set
+        if ($account_id === null || (is_array($account_id) && count($account_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $account_id when calling getAccountValueHistory'
+            );
+        }
+
+
+
+
+
+        $resourcePath = '/api/v1/accounts/{accountId}/history';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $start_date,
+            'startDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $end_date,
+            'endDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+        // path params
+        if ($account_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'accountId' . '}',
+                ObjectSerializer::toPathValue($account_id),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation getAllocation
+     *
+     * Get Accounts Allocation
+     *
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\AccountAllocationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function getAllocation(
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAllocation'][0]
+    ): \Finatic\Server\Model\AccountAllocationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->getAllocationWithHttpInfo($as_of, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getAllocationWithHttpInfo
+     *
+     * Get Accounts Allocation
+     *
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\AccountAllocationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getAllocationWithHttpInfo(
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAllocation'][0]
+    ): array
+    {
+        $request = $this->getAllocationRequest($as_of, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\AccountAllocationEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\AccountAllocationEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\AccountAllocationEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getAllocationAsync
+     *
+     * Get Accounts Allocation
+     *
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getAllocationAsync(
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAllocation'][0]
+    ): PromiseInterface
+    {
+        return $this->getAllocationAsyncWithHttpInfo($as_of, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getAllocationAsyncWithHttpInfo
+     *
+     * Get Accounts Allocation
+     *
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getAllocationAsyncWithHttpInfo(
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAllocation'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\AccountAllocationEnvelope';
+        $request = $this->getAllocationRequest($as_of, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getAllocation'
+     *
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getAllocationRequest(
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAllocation'][0]
+    ): Request
+    {
+
+
+
+
+        $resourcePath = '/api/v1/accounts/allocation';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $as_of,
+            'asOf', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
         $defaultHeaders = [];
         if ($this->config->getUserAgent()) {
             $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
@@ -2039,6 +3894,11 @@ class AccountsApi
         $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
         if ($apiKey !== null) {
             $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
         }
 
         $defaultHeaders = [];
@@ -2513,6 +4373,457 @@ class AccountsApi
             $headers['x-session-id'] = $apiKey;
         }
 
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation getRealizedPnl
+     *
+     * Get Accounts Realized Pnl
+     *
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\AccountRealizedPnlEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function getRealizedPnl(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getRealizedPnl'][0]
+    ): \Finatic\Server\Model\AccountRealizedPnlEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->getRealizedPnlWithHttpInfo($start_date, $end_date, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getRealizedPnlWithHttpInfo
+     *
+     * Get Accounts Realized Pnl
+     *
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\AccountRealizedPnlEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getRealizedPnlWithHttpInfo(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getRealizedPnl'][0]
+    ): array
+    {
+        $request = $this->getRealizedPnlRequest($start_date, $end_date, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\AccountRealizedPnlEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\AccountRealizedPnlEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\AccountRealizedPnlEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getRealizedPnlAsync
+     *
+     * Get Accounts Realized Pnl
+     *
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getRealizedPnlAsync(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getRealizedPnl'][0]
+    ): PromiseInterface
+    {
+        return $this->getRealizedPnlAsyncWithHttpInfo($start_date, $end_date, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getRealizedPnlAsyncWithHttpInfo
+     *
+     * Get Accounts Realized Pnl
+     *
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getRealizedPnlAsyncWithHttpInfo(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getRealizedPnl'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\AccountRealizedPnlEnvelope';
+        $request = $this->getRealizedPnlRequest($start_date, $end_date, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getRealizedPnl'
+     *
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getRealizedPnlRequest(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getRealizedPnl'][0]
+    ): Request
+    {
+
+
+
+
+
+        $resourcePath = '/api/v1/accounts/realized-pnl';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $start_date,
+            'startDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $end_date,
+            'endDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
         $defaultHeaders = [];
         if ($this->config->getUserAgent()) {
             $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
@@ -2939,6 +5250,11 @@ class AccountsApi
             $headers['x-session-id'] = $apiKey;
         }
 
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
         $defaultHeaders = [];
         if ($this->config->getUserAgent()) {
             $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
@@ -2961,44 +5277,56 @@ class AccountsApi
     }
 
     /**
-     * Operation listAccounts
+     * Operation getValueHistory
      *
-     * List Accounts
+     * Get Accounts Value History
      *
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAccounts'] to see the possible values for this operation
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
      *
      * @throws ApiException on non-2xx response or if the response body is not in the expected format
      * @throws InvalidArgumentException
-     * @return \Finatic\Server\Model\ObjectListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     * @return \Finatic\Server\Model\AccountValueHistoryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
      */
-    public function listAccounts(
+    public function getValueHistory(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $group_by = null,
         ?string $x_finatic_environment = null,
-        string $contentType = self::contentTypes['listAccounts'][0]
-    ): \Finatic\Server\Model\ObjectListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+        string $contentType = self::contentTypes['getValueHistory'][0]
+    ): \Finatic\Server\Model\AccountValueHistoryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
-        list($response) = $this->listAccountsWithHttpInfo($x_finatic_environment, $contentType);
+        list($response) = $this->getValueHistoryWithHttpInfo($start_date, $end_date, $group_by, $x_finatic_environment, $contentType);
         return $response;
     }
 
     /**
-     * Operation listAccountsWithHttpInfo
+     * Operation getValueHistoryWithHttpInfo
      *
-     * List Accounts
+     * Get Accounts Value History
      *
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
      * @param  string|null $x_finatic_environment (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAccounts'] to see the possible values for this operation
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
      *
      * @throws ApiException on non-2xx response or if the response body is not in the expected format
      * @throws InvalidArgumentException
-     * @return array of \Finatic\Server\Model\ObjectListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     * @return array of \Finatic\Server\Model\AccountValueHistoryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
      */
-    public function listAccountsWithHttpInfo(
+    public function getValueHistoryWithHttpInfo(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $group_by = null,
         ?string $x_finatic_environment = null,
-        string $contentType = self::contentTypes['listAccounts'][0]
+        string $contentType = self::contentTypes['getValueHistory'][0]
     ): array
     {
-        $request = $this->listAccountsRequest($x_finatic_environment, $contentType);
+        $request = $this->getValueHistoryRequest($start_date, $end_date, $group_by, $x_finatic_environment, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -3025,7 +5353,7 @@ class AccountsApi
             switch($statusCode) {
                 case 200:
                     return $this->handleResponseWithDataType(
-                        '\Finatic\Server\Model\ObjectListEnvelope',
+                        '\Finatic\Server\Model\AccountValueHistoryEnvelope',
                         $request,
                         $response,
                     );
@@ -3100,7 +5428,7 @@ class AccountsApi
             }
 
             return $this->handleResponseWithDataType(
-                '\Finatic\Server\Model\ObjectListEnvelope',
+                '\Finatic\Server\Model\AccountValueHistoryEnvelope',
                 $request,
                 $response,
             );
@@ -3109,7 +5437,461 @@ class AccountsApi
                 case 200:
                     $data = ObjectSerializer::deserialize(
                         $e->getResponseBody(),
-                        '\Finatic\Server\Model\ObjectListEnvelope',
+                        '\Finatic\Server\Model\AccountValueHistoryEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getValueHistoryAsync
+     *
+     * Get Accounts Value History
+     *
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getValueHistoryAsync(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $group_by = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getValueHistory'][0]
+    ): PromiseInterface
+    {
+        return $this->getValueHistoryAsyncWithHttpInfo($start_date, $end_date, $group_by, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getValueHistoryAsyncWithHttpInfo
+     *
+     * Get Accounts Value History
+     *
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getValueHistoryAsyncWithHttpInfo(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $group_by = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getValueHistory'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\AccountValueHistoryEnvelope';
+        $request = $this->getValueHistoryRequest($start_date, $end_date, $group_by, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getValueHistory'
+     *
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getValueHistoryRequest(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $group_by = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getValueHistory'][0]
+    ): Request
+    {
+
+
+
+
+
+
+        $resourcePath = '/api/v1/accounts/history';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $start_date,
+            'startDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $end_date,
+            'endDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $group_by,
+            'groupBy', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation listAccounts
+     *
+     * List Accounts
+     *
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAccounts'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\FDXV1AccountListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function listAccounts(
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listAccounts'][0]
+    ): \Finatic\Server\Model\FDXV1AccountListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->listAccountsWithHttpInfo($x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation listAccountsWithHttpInfo
+     *
+     * List Accounts
+     *
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAccounts'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\FDXV1AccountListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function listAccountsWithHttpInfo(
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listAccounts'][0]
+    ): array
+    {
+        $request = $this->listAccountsRequest($x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FDXV1AccountListEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\FDXV1AccountListEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FDXV1AccountListEnvelope',
                         $e->getResponseHeaders()
                     );
                     $e->setResponseObject($data);
@@ -3232,7 +6014,7 @@ class AccountsApi
         string $contentType = self::contentTypes['listAccounts'][0]
     ): PromiseInterface
     {
-        $returnType = '\Finatic\Server\Model\ObjectListEnvelope';
+        $returnType = '\Finatic\Server\Model\FDXV1AccountListEnvelope';
         $request = $this->listAccountsRequest($x_finatic_environment, $contentType);
 
         return $this->client
@@ -3340,6 +6122,11 @@ class AccountsApi
             $headers['x-session-id'] = $apiKey;
         }
 
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
         $defaultHeaders = [];
         if ($this->config->getUserAgent()) {
             $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
@@ -3375,7 +6162,7 @@ class AccountsApi
      *
      * @throws ApiException on non-2xx response or if the response body is not in the expected format
      * @throws InvalidArgumentException
-     * @return \Finatic\Server\Model\ObjectListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     * @return \Finatic\Server\Model\FDXV1BalanceListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
      */
     public function listBalances(
         string $account_id,
@@ -3384,7 +6171,7 @@ class AccountsApi
         ?string $page_token = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['listBalances'][0]
-    ): \Finatic\Server\Model\ObjectListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    ): \Finatic\Server\Model\FDXV1BalanceListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
         list($response) = $this->listBalancesWithHttpInfo($account_id, $limit, $offset, $page_token, $x_finatic_environment, $contentType);
         return $response;
@@ -3404,7 +6191,7 @@ class AccountsApi
      *
      * @throws ApiException on non-2xx response or if the response body is not in the expected format
      * @throws InvalidArgumentException
-     * @return array of \Finatic\Server\Model\ObjectListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     * @return array of \Finatic\Server\Model\FDXV1BalanceListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
      */
     public function listBalancesWithHttpInfo(
         string $account_id,
@@ -3442,7 +6229,7 @@ class AccountsApi
             switch($statusCode) {
                 case 200:
                     return $this->handleResponseWithDataType(
-                        '\Finatic\Server\Model\ObjectListEnvelope',
+                        '\Finatic\Server\Model\FDXV1BalanceListEnvelope',
                         $request,
                         $response,
                     );
@@ -3517,7 +6304,7 @@ class AccountsApi
             }
 
             return $this->handleResponseWithDataType(
-                '\Finatic\Server\Model\ObjectListEnvelope',
+                '\Finatic\Server\Model\FDXV1BalanceListEnvelope',
                 $request,
                 $response,
             );
@@ -3526,7 +6313,7 @@ class AccountsApi
                 case 200:
                     $data = ObjectSerializer::deserialize(
                         $e->getResponseBody(),
-                        '\Finatic\Server\Model\ObjectListEnvelope',
+                        '\Finatic\Server\Model\FDXV1BalanceListEnvelope',
                         $e->getResponseHeaders()
                     );
                     $e->setResponseObject($data);
@@ -3665,7 +6452,7 @@ class AccountsApi
         string $contentType = self::contentTypes['listBalances'][0]
     ): PromiseInterface
     {
-        $returnType = '\Finatic\Server\Model\ObjectListEnvelope';
+        $returnType = '\Finatic\Server\Model\FDXV1BalanceListEnvelope';
         $request = $this->listBalancesRequest($account_id, $limit, $offset, $page_token, $x_finatic_environment, $contentType);
 
         return $this->client
@@ -3839,6 +6626,534 @@ class AccountsApi
         $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
         if ($apiKey !== null) {
             $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation listFills
+     *
+     * List Account Fills
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Inclusive ISO-8601 lower bound on executedAt. (optional)
+     * @param  \DateTime|null $end_date Exclusive ISO-8601 upper bound on executedAt. (optional)
+     * @param  int|null $limit limit (optional, default to 100)
+     * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listFills'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\FDXBrokerOrderFillListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function listFills(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?int $limit = 100,
+        ?string $page_token = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listFills'][0]
+    ): \Finatic\Server\Model\FDXBrokerOrderFillListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->listFillsWithHttpInfo($account_id, $start_date, $end_date, $limit, $page_token, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation listFillsWithHttpInfo
+     *
+     * List Account Fills
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Inclusive ISO-8601 lower bound on executedAt. (optional)
+     * @param  \DateTime|null $end_date Exclusive ISO-8601 upper bound on executedAt. (optional)
+     * @param  int|null $limit (optional, default to 100)
+     * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listFills'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\FDXBrokerOrderFillListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function listFillsWithHttpInfo(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?int $limit = 100,
+        ?string $page_token = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listFills'][0]
+    ): array
+    {
+        $request = $this->listFillsRequest($account_id, $start_date, $end_date, $limit, $page_token, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FDXBrokerOrderFillListEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\FDXBrokerOrderFillListEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FDXBrokerOrderFillListEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation listFillsAsync
+     *
+     * List Account Fills
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Inclusive ISO-8601 lower bound on executedAt. (optional)
+     * @param  \DateTime|null $end_date Exclusive ISO-8601 upper bound on executedAt. (optional)
+     * @param  int|null $limit (optional, default to 100)
+     * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listFills'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function listFillsAsync(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?int $limit = 100,
+        ?string $page_token = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listFills'][0]
+    ): PromiseInterface
+    {
+        return $this->listFillsAsyncWithHttpInfo($account_id, $start_date, $end_date, $limit, $page_token, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation listFillsAsyncWithHttpInfo
+     *
+     * List Account Fills
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Inclusive ISO-8601 lower bound on executedAt. (optional)
+     * @param  \DateTime|null $end_date Exclusive ISO-8601 upper bound on executedAt. (optional)
+     * @param  int|null $limit (optional, default to 100)
+     * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listFills'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function listFillsAsyncWithHttpInfo(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?int $limit = 100,
+        ?string $page_token = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listFills'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\FDXBrokerOrderFillListEnvelope';
+        $request = $this->listFillsRequest($account_id, $start_date, $end_date, $limit, $page_token, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'listFills'
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Inclusive ISO-8601 lower bound on executedAt. (optional)
+     * @param  \DateTime|null $end_date Exclusive ISO-8601 upper bound on executedAt. (optional)
+     * @param  int|null $limit (optional, default to 100)
+     * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listFills'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function listFillsRequest(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?int $limit = 100,
+        ?string $page_token = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listFills'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'account_id' is set
+        if ($account_id === null || (is_array($account_id) && count($account_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $account_id when calling listFills'
+            );
+        }
+
+
+
+        if ($limit !== null && $limit > 1000) {
+            throw new InvalidArgumentException('invalid value for "$limit" when calling AccountsApi.listFills, must be smaller than or equal to 1000.');
+        }
+        if ($limit !== null && $limit < 1) {
+            throw new InvalidArgumentException('invalid value for "$limit" when calling AccountsApi.listFills, must be bigger than or equal to 1.');
+        }
+        
+        if ($page_token !== null && strlen($page_token) > 1024) {
+            throw new InvalidArgumentException('invalid length for "$page_token" when calling AccountsApi.listFills, must be smaller than or equal to 1024.');
+        }
+        if ($page_token !== null && strlen($page_token) < 1) {
+            throw new InvalidArgumentException('invalid length for "$page_token" when calling AccountsApi.listFills, must be bigger than or equal to 1.');
+        }
+        
+
+
+        $resourcePath = '/api/v1/accounts/{accountId}/fills';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $start_date,
+            'startDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $end_date,
+            'endDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $limit,
+            'limit', // param base name
+            'integer', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $page_token,
+            'pageToken', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+        // path params
+        if ($account_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'accountId' . '}',
+                ObjectSerializer::toPathValue($account_id),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
         }
 
         $defaultHeaders = [];
@@ -4290,6 +7605,11 @@ class AccountsApi
         $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
         if ($apiKey !== null) {
             $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
         }
 
         $defaultHeaders = [];
@@ -4790,6 +8110,11 @@ class AccountsApi
         $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
         if ($apiKey !== null) {
             $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
         }
 
         $defaultHeaders = [];
@@ -5362,6 +8687,11 @@ class AccountsApi
             $headers['x-session-id'] = $apiKey;
         }
 
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
         $defaultHeaders = [];
         if ($this->config->getUserAgent()) {
             $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
@@ -5863,6 +9193,11 @@ class AccountsApi
             $headers['x-session-id'] = $apiKey;
         }
 
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
         $defaultHeaders = [];
         if ($this->config->getUserAgent()) {
             $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
@@ -5900,7 +9235,7 @@ class AccountsApi
      *
      * @throws ApiException on non-2xx response or if the response body is not in the expected format
      * @throws InvalidArgumentException
-     * @return \Finatic\Server\Model\ObjectListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     * @return \Finatic\Server\Model\FDXV1TransactionListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
      */
     public function listTransactions(
         string $account_id,
@@ -5911,7 +9246,7 @@ class AccountsApi
         ?string $page_token = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['listTransactions'][0]
-    ): \Finatic\Server\Model\ObjectListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    ): \Finatic\Server\Model\FDXV1TransactionListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
         list($response) = $this->listTransactionsWithHttpInfo($account_id, $limit, $offset, $sync_batch_id, $cursor, $page_token, $x_finatic_environment, $contentType);
         return $response;
@@ -5933,7 +9268,7 @@ class AccountsApi
      *
      * @throws ApiException on non-2xx response or if the response body is not in the expected format
      * @throws InvalidArgumentException
-     * @return array of \Finatic\Server\Model\ObjectListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     * @return array of \Finatic\Server\Model\FDXV1TransactionListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
      */
     public function listTransactionsWithHttpInfo(
         string $account_id,
@@ -5973,7 +9308,7 @@ class AccountsApi
             switch($statusCode) {
                 case 200:
                     return $this->handleResponseWithDataType(
-                        '\Finatic\Server\Model\ObjectListEnvelope',
+                        '\Finatic\Server\Model\FDXV1TransactionListEnvelope',
                         $request,
                         $response,
                     );
@@ -6048,7 +9383,7 @@ class AccountsApi
             }
 
             return $this->handleResponseWithDataType(
-                '\Finatic\Server\Model\ObjectListEnvelope',
+                '\Finatic\Server\Model\FDXV1TransactionListEnvelope',
                 $request,
                 $response,
             );
@@ -6057,7 +9392,7 @@ class AccountsApi
                 case 200:
                     $data = ObjectSerializer::deserialize(
                         $e->getResponseBody(),
-                        '\Finatic\Server\Model\ObjectListEnvelope',
+                        '\Finatic\Server\Model\FDXV1TransactionListEnvelope',
                         $e->getResponseHeaders()
                     );
                     $e->setResponseObject($data);
@@ -6204,7 +9539,7 @@ class AccountsApi
         string $contentType = self::contentTypes['listTransactions'][0]
     ): PromiseInterface
     {
-        $returnType = '\Finatic\Server\Model\ObjectListEnvelope';
+        $returnType = '\Finatic\Server\Model\FDXV1TransactionListEnvelope';
         $request = $this->listTransactionsRequest($account_id, $limit, $offset, $sync_batch_id, $cursor, $page_token, $x_finatic_environment, $contentType);
 
         return $this->client
@@ -6405,6 +9740,11 @@ class AccountsApi
         $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
         if ($apiKey !== null) {
             $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
         }
 
         $defaultHeaders = [];
@@ -6903,6 +10243,11 @@ class AccountsApi
             $headers['x-session-id'] = $apiKey;
         }
 
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
         $defaultHeaders = [];
         if ($this->config->getUserAgent()) {
             $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
@@ -7372,6 +10717,11 @@ class AccountsApi
         $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
         if ($apiKey !== null) {
             $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
         }
 
         $defaultHeaders = [];

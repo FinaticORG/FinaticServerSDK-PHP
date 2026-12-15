@@ -73,6 +73,40 @@ final class FinaticServerTest extends TestCase
         self::assertSame('{"user_id":"user_1"}', (string) $this->seen[1]->getBody());
     }
 
+    public function testResolveEnvironment(): void
+    {
+        putenv('FINATIC_API_ENVIRONMENT');
+        self::assertSame('sandbox', FinaticServer::resolveEnvironment('fntc_sandbox_abc'));
+        self::assertSame('live', FinaticServer::resolveEnvironment('fntc_live_abc'));
+        self::assertSame('live', FinaticServer::resolveEnvironment('key_123'));
+        self::assertSame('live', FinaticServer::resolveEnvironment('fntc_sandbox_abc', 'live'));
+        self::assertSame('sandbox', FinaticServer::resolveEnvironment('fntc_live_abc', 'sandbox'));
+        putenv('FINATIC_API_ENVIRONMENT=sandbox');
+        try {
+            self::assertSame('sandbox', FinaticServer::resolveEnvironment('fntc_live_abc'));
+        } finally {
+            putenv('FINATIC_API_ENVIRONMENT');
+        }
+    }
+
+    public function testSandboxKeySendsSandboxHeaderAndOverrideWins(): void
+    {
+        putenv('FINATIC_API_ENVIRONMENT');
+        foreach ([[[], 'sandbox'], [['environment' => 'live'], 'live']] as [$options, $expected]) {
+            $this->seen = [];
+            $c = $this->server(self::sessionRoutes('user_1'), $options, 'fntc_sandbox_abc');
+            try {
+                $c->getToken();
+            } catch (FinaticApiException) {
+                // the fake API only accepts key_123; only the request headers matter here
+            }
+            self::assertNotEmpty($this->seen);
+            foreach ($this->seen as $r) {
+                self::assertSame($expected, $r->getHeaderLine('X-Finatic-Environment'));
+            }
+        }
+    }
+
     public function testPortalOnlySessionIsNotAuthenticated(): void
     {
         $s = $this->server(self::sessionRoutes(null))->startSession();
