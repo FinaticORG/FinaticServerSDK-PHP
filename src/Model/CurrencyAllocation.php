@@ -72,6 +72,8 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         'missing_accounts' => 'int',
         'notional_exposure' => '\Finatic\Server\Model\AllocationBucket[]',
         'observed_total_value' => 'float',
+        'open_positions' => '\Finatic\Server\Model\OpenPosition[]',
+        'open_positions_total' => 'int',
         'partial' => 'bool',
         'positions_value' => 'float',
         'total_value' => 'float',
@@ -97,6 +99,8 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         'missing_accounts' => null,
         'notional_exposure' => null,
         'observed_total_value' => null,
+        'open_positions' => null,
+        'open_positions_total' => null,
         'partial' => null,
         'positions_value' => null,
         'total_value' => null,
@@ -122,6 +126,8 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         'missing_accounts' => false,
         'notional_exposure' => false,
         'observed_total_value' => false,
+        'open_positions' => false,
+        'open_positions_total' => false,
         'partial' => false,
         'positions_value' => false,
         'total_value' => true,
@@ -227,6 +233,8 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         'missing_accounts' => 'missingAccounts',
         'notional_exposure' => 'notionalExposure',
         'observed_total_value' => 'observedTotalValue',
+        'open_positions' => 'openPositions',
+        'open_positions_total' => 'openPositionsTotal',
         'partial' => 'partial',
         'positions_value' => 'positionsValue',
         'total_value' => 'totalValue',
@@ -252,6 +260,8 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         'missing_accounts' => 'setMissingAccounts',
         'notional_exposure' => 'setNotionalExposure',
         'observed_total_value' => 'setObservedTotalValue',
+        'open_positions' => 'setOpenPositions',
+        'open_positions_total' => 'setOpenPositionsTotal',
         'partial' => 'setPartial',
         'positions_value' => 'setPositionsValue',
         'total_value' => 'setTotalValue',
@@ -277,6 +287,8 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         'missing_accounts' => 'getMissingAccounts',
         'notional_exposure' => 'getNotionalExposure',
         'observed_total_value' => 'getObservedTotalValue',
+        'open_positions' => 'getOpenPositions',
+        'open_positions_total' => 'getOpenPositionsTotal',
         'partial' => 'getPartial',
         'positions_value' => 'getPositionsValue',
         'total_value' => 'getTotalValue',
@@ -352,6 +364,8 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         $this->setIfExists('missing_accounts', $data ?? [], 0);
         $this->setIfExists('notional_exposure', $data ?? [], null);
         $this->setIfExists('observed_total_value', $data ?? [], null);
+        $this->setIfExists('open_positions', $data ?? [], null);
+        $this->setIfExists('open_positions_total', $data ?? [], 0);
         $this->setIfExists('partial', $data ?? [], false);
         $this->setIfExists('positions_value', $data ?? [], null);
         $this->setIfExists('total_value', $data ?? [], null);
@@ -810,6 +824,60 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
             throw new InvalidArgumentException('non-nullable observed_total_value cannot be null');
         }
         $this->container['observed_total_value'] = $observed_total_value;
+
+        return $this;
+    }
+
+    /**
+     * Gets open_positions
+     *
+     * @return \Finatic\Server\Model\OpenPosition[]|null
+     */
+    public function getOpenPositions(): ?array
+    {
+        return $this->container['open_positions'];
+    }
+
+    /**
+     * Sets open_positions
+     *
+     * @param \Finatic\Server\Model\OpenPosition[]|null $open_positions Every open position (up to 500): valued ones first by absolute value, then the ones without a value.
+     *
+     * @return $this
+     */
+    public function setOpenPositions(?array $open_positions): static
+    {
+        if (is_null($open_positions)) {
+            throw new InvalidArgumentException('non-nullable open_positions cannot be null');
+        }
+        $this->container['open_positions'] = $open_positions;
+
+        return $this;
+    }
+
+    /**
+     * Gets open_positions_total
+     *
+     * @return int|null
+     */
+    public function getOpenPositionsTotal(): ?int
+    {
+        return $this->container['open_positions_total'];
+    }
+
+    /**
+     * Sets open_positions_total
+     *
+     * @param int|null $open_positions_total Open positions before the row cap.
+     *
+     * @return $this
+     */
+    public function setOpenPositionsTotal(?int $open_positions_total): static
+    {
+        if (is_null($open_positions_total)) {
+            throw new InvalidArgumentException('non-nullable open_positions_total cannot be null');
+        }
+        $this->container['open_positions_total'] = $open_positions_total;
 
         return $this;
     }

@@ -60,7 +60,7 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
       */
     protected static array $openAPITypes = [
         'asset_type' => '\Finatic\Server\Model\Assettype',
-        'commission' => '\Finatic\Server\Model\Commission1',
+        'commission' => '\Finatic\Server\Model\Commission',
         'contract_multiplier' => '\Finatic\Server\Model\Contractmultiplier',
         'executed_at' => '\DateTime',
         'execution_id' => 'string',
@@ -478,9 +478,9 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets commission
      *
-     * @return \Finatic\Server\Model\Commission1|null
+     * @return \Finatic\Server\Model\Commission|null
      */
-    public function getCommission(): ?\Finatic\Server\Model\Commission1
+    public function getCommission(): ?\Finatic\Server\Model\Commission
     {
         return $this->container['commission'];
     }
@@ -488,11 +488,11 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets commission
      *
-     * @param \Finatic\Server\Model\Commission1|null $commission commission
+     * @param \Finatic\Server\Model\Commission|null $commission commission
      *
      * @return $this
      */
-    public function setCommission(?\Finatic\Server\Model\Commission1 $commission): static
+    public function setCommission(?\Finatic\Server\Model\Commission $commission): static
     {
         if (is_null($commission)) {
             array_push($this->openAPINullablesSetToNull, 'commission');

@@ -36,7 +36,7 @@ use Finatic\Server\ObjectSerializer;
 /**
  * Commission Class Doc Comment
  *
- * @description Total commission for this order (aggregated from fills)
+ * @description Commission fee (can be negative for rebates)
  * @package  Finatic\Server
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech

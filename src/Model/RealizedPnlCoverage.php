@@ -59,11 +59,15 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
+        'broker_checks' => '\Finatic\Server\Model\BrokerRealizedCheck[]',
         'coverage_ratio' => 'float',
         'date_range' => '\Finatic\Server\Model\CoverageDateRange',
+        'exclusions' => '\Finatic\Server\Model\CoverageExclusion[]',
         'fills_excluded' => 'int',
+        'fills_expired_unsettled' => 'int',
         'fills_included' => 'int',
         'fills_not_computed' => 'int',
+        'fills_without_fee' => 'int',
         'instruments_excluded' => 'int',
         'instruments_included' => 'int',
         'min_coverage_ratio' => 'float',
@@ -77,11 +81,15 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
+        'broker_checks' => null,
         'coverage_ratio' => null,
         'date_range' => null,
+        'exclusions' => null,
         'fills_excluded' => null,
+        'fills_expired_unsettled' => null,
         'fills_included' => null,
         'fills_not_computed' => null,
+        'fills_without_fee' => null,
         'instruments_excluded' => null,
         'instruments_included' => null,
         'min_coverage_ratio' => null,
@@ -95,11 +103,15 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
+        'broker_checks' => false,
         'coverage_ratio' => true,
         'date_range' => false,
+        'exclusions' => false,
         'fills_excluded' => false,
+        'fills_expired_unsettled' => false,
         'fills_included' => false,
         'fills_not_computed' => false,
+        'fills_without_fee' => false,
         'instruments_excluded' => false,
         'instruments_included' => false,
         'min_coverage_ratio' => false,
@@ -193,11 +205,15 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $attributeMap = [
+        'broker_checks' => 'brokerChecks',
         'coverage_ratio' => 'coverageRatio',
         'date_range' => 'dateRange',
+        'exclusions' => 'exclusions',
         'fills_excluded' => 'fillsExcluded',
+        'fills_expired_unsettled' => 'fillsExpiredUnsettled',
         'fills_included' => 'fillsIncluded',
         'fills_not_computed' => 'fillsNotComputed',
+        'fills_without_fee' => 'fillsWithoutFee',
         'instruments_excluded' => 'instrumentsExcluded',
         'instruments_included' => 'instrumentsIncluded',
         'min_coverage_ratio' => 'minCoverageRatio',
@@ -211,11 +227,15 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $setters = [
+        'broker_checks' => 'setBrokerChecks',
         'coverage_ratio' => 'setCoverageRatio',
         'date_range' => 'setDateRange',
+        'exclusions' => 'setExclusions',
         'fills_excluded' => 'setFillsExcluded',
+        'fills_expired_unsettled' => 'setFillsExpiredUnsettled',
         'fills_included' => 'setFillsIncluded',
         'fills_not_computed' => 'setFillsNotComputed',
+        'fills_without_fee' => 'setFillsWithoutFee',
         'instruments_excluded' => 'setInstrumentsExcluded',
         'instruments_included' => 'setInstrumentsIncluded',
         'min_coverage_ratio' => 'setMinCoverageRatio',
@@ -229,11 +249,15 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $getters = [
+        'broker_checks' => 'getBrokerChecks',
         'coverage_ratio' => 'getCoverageRatio',
         'date_range' => 'getDateRange',
+        'exclusions' => 'getExclusions',
         'fills_excluded' => 'getFillsExcluded',
+        'fills_expired_unsettled' => 'getFillsExpiredUnsettled',
         'fills_included' => 'getFillsIncluded',
         'fills_not_computed' => 'getFillsNotComputed',
+        'fills_without_fee' => 'getFillsWithoutFee',
         'instruments_excluded' => 'getInstrumentsExcluded',
         'instruments_included' => 'getInstrumentsIncluded',
         'min_coverage_ratio' => 'getMinCoverageRatio',
@@ -297,11 +321,15 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('broker_checks', $data ?? [], null);
         $this->setIfExists('coverage_ratio', $data ?? [], null);
         $this->setIfExists('date_range', $data ?? [], null);
+        $this->setIfExists('exclusions', $data ?? [], null);
         $this->setIfExists('fills_excluded', $data ?? [], null);
+        $this->setIfExists('fills_expired_unsettled', $data ?? [], 0);
         $this->setIfExists('fills_included', $data ?? [], null);
         $this->setIfExists('fills_not_computed', $data ?? [], null);
+        $this->setIfExists('fills_without_fee', $data ?? [], 0);
         $this->setIfExists('instruments_excluded', $data ?? [], null);
         $this->setIfExists('instruments_included', $data ?? [], null);
         $this->setIfExists('min_coverage_ratio', $data ?? [], null);
@@ -382,6 +410,33 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
 
 
     /**
+     * Gets broker_checks
+     *
+     * @return \Finatic\Server\Model\BrokerRealizedCheck[]|null
+     */
+    public function getBrokerChecks(): ?array
+    {
+        return $this->container['broker_checks'];
+    }
+
+    /**
+     * Sets broker_checks
+     *
+     * @param \Finatic\Server\Model\BrokerRealizedCheck[]|null $broker_checks Our P&L for the day and week the broker reports its own realized P&L for (Tradovate, NinjaTrader), next to the broker's figure. A status of differs means fills are likely missing and makes sufficient false.
+     *
+     * @return $this
+     */
+    public function setBrokerChecks(?array $broker_checks): static
+    {
+        if (is_null($broker_checks)) {
+            throw new InvalidArgumentException('non-nullable broker_checks cannot be null');
+        }
+        $this->container['broker_checks'] = $broker_checks;
+
+        return $this;
+    }
+
+    /**
      * Gets coverage_ratio
      *
      * @return float
@@ -443,6 +498,33 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
     }
 
     /**
+     * Gets exclusions
+     *
+     * @return \Finatic\Server\Model\CoverageExclusion[]|null
+     */
+    public function getExclusions(): ?array
+    {
+        return $this->container['exclusions'];
+    }
+
+    /**
+     * Sets exclusions
+     *
+     * @param \Finatic\Server\Model\CoverageExclusion[]|null $exclusions Every fill left out of the totals, grouped by reason, so a client can say why instead of implying a position mismatch.
+     *
+     * @return $this
+     */
+    public function setExclusions(?array $exclusions): static
+    {
+        if (is_null($exclusions)) {
+            throw new InvalidArgumentException('non-nullable exclusions cannot be null');
+        }
+        $this->container['exclusions'] = $exclusions;
+
+        return $this;
+    }
+
+    /**
      * Gets fills_excluded
      *
      * @return int
@@ -465,6 +547,33 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
             throw new InvalidArgumentException('non-nullable fills_excluded cannot be null');
         }
         $this->container['fills_excluded'] = $fills_excluded;
+
+        return $this;
+    }
+
+    /**
+     * Gets fills_expired_unsettled
+     *
+     * @return int|null
+     */
+    public function getFillsExpiredUnsettled(): ?int
+    {
+        return $this->container['fills_expired_unsettled'];
+    }
+
+    /**
+     * Sets fills_expired_unsettled
+     *
+     * @param int|null $fills_expired_unsettled Fills of futures contracts that expired and settled in cash without a closing fill (reason expired_no_settlement). They are not in the totals, are not counted as missing history in coverageRatio, and are not part of fillsExcluded.
+     *
+     * @return $this
+     */
+    public function setFillsExpiredUnsettled(?int $fills_expired_unsettled): static
+    {
+        if (is_null($fills_expired_unsettled)) {
+            throw new InvalidArgumentException('non-nullable fills_expired_unsettled cannot be null');
+        }
+        $this->container['fills_expired_unsettled'] = $fills_expired_unsettled;
 
         return $this;
     }
@@ -509,7 +618,7 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets fills_not_computed
      *
-     * @param int $fills_not_computed Fills of asset classes we do not compute (futures, forex, CFDs and others); they count against coverage.
+     * @param int $fills_not_computed Fills of asset classes we do not compute (forex, CFDs and others); they count against coverage (reason asset_type_not_supported).
      *
      * @return $this
      */
@@ -519,6 +628,33 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
             throw new InvalidArgumentException('non-nullable fills_not_computed cannot be null');
         }
         $this->container['fills_not_computed'] = $fills_not_computed;
+
+        return $this;
+    }
+
+    /**
+     * Gets fills_without_fee
+     *
+     * @return int|null
+     */
+    public function getFillsWithoutFee(): ?int
+    {
+        return $this->container['fills_without_fee'];
+    }
+
+    /**
+     * Sets fills_without_fee
+     *
+     * @param int|null $fills_without_fee Fills in the totals whose commission we do not hold. Their P&L is before fees, so realizedPnl is not net of fees for them (stats.feesComplete is false).
+     *
+     * @return $this
+     */
+    public function setFillsWithoutFee(?int $fills_without_fee): static
+    {
+        if (is_null($fills_without_fee)) {
+            throw new InvalidArgumentException('non-nullable fills_without_fee cannot be null');
+        }
+        $this->container['fills_without_fee'] = $fills_without_fee;
 
         return $this;
     }
@@ -617,7 +753,7 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets sufficient
      *
-     * @param bool $sufficient True when coverageRatio reaches minCoverageRatio. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available).
+     * @param bool $sufficient True when coverageRatio reaches minCoverageRatio, the expired unsettled share is small and no brokerChecks entry differs. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available).
      *
      * @return $this
      */
