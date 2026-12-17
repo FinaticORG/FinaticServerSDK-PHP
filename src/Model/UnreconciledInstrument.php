@@ -304,6 +304,8 @@ class UnreconciledInstrument implements ModelInterface, ArrayAccess, JsonSeriali
     public const REASON_COST_BASIS_MISMATCH = 'cost_basis_mismatch';
     public const REASON_BROKER_COST_BASIS_UNAVAILABLE = 'broker_cost_basis_unavailable';
     public const REASON_POSITION_WITHOUT_FILLS = 'position_without_fills';
+    public const REASON_CONTRACT_SIZE_UNKNOWN = 'contract_size_unknown';
+    public const REASON_EXPIRED_NO_SETTLEMENT = 'expired_no_settlement';
 
     /**
      * Gets allowable values of the enum
@@ -317,6 +319,8 @@ class UnreconciledInstrument implements ModelInterface, ArrayAccess, JsonSeriali
             self::REASON_COST_BASIS_MISMATCH,
             self::REASON_BROKER_COST_BASIS_UNAVAILABLE,
             self::REASON_POSITION_WITHOUT_FILLS,
+            self::REASON_CONTRACT_SIZE_UNKNOWN,
+            self::REASON_EXPIRED_NO_SETTLEMENT,
         ];
     }
 
@@ -805,7 +809,7 @@ class UnreconciledInstrument implements ModelInterface, ArrayAccess, JsonSeriali
     /**
      * Sets reason
      *
-     * @param string $reason quantity_mismatch: the quantity our fills leave open differs from the broker's position (history incomplete, or an expiry, assignment or corporate action has no fill). cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker's cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.
+     * @param string $reason quantity_mismatch: the quantity our fills leave open differs from the broker's position (history incomplete, or an assignment or corporate action has no fill). contract_size_unknown: a futures contract whose size (point value) we do not hold; no P&L is computed and this is NOT a mismatch with the broker's positions. expired_no_settlement: a futures contract past its expiry that settled in cash without a closing fill and the broker no longer holds; its final settlement P&L is not in any total and this is NOT a mismatch with the broker's positions. cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker's cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.
      *
      * @return $this
      */

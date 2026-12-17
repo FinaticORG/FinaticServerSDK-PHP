@@ -62,7 +62,7 @@ class FDXBrokerOrder implements ModelInterface, ArrayAccess, JsonSerializable
         'account_id' => 'string',
         'broker_order_id' => 'string',
         'client_order_id' => 'string',
-        'commission' => '\Finatic\Server\Model\Commission',
+        'commission' => 'float',
         'connection_id' => 'string',
         'internal_account_id' => 'string',
         'legs' => '\Finatic\Server\Model\FDXOrderLeg[]',
@@ -521,9 +521,9 @@ class FDXBrokerOrder implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets commission
      *
-     * @return \Finatic\Server\Model\Commission|null
+     * @return float|null
      */
-    public function getCommission(): ?\Finatic\Server\Model\Commission
+    public function getCommission(): ?float
     {
         return $this->container['commission'];
     }
@@ -531,11 +531,11 @@ class FDXBrokerOrder implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets commission
      *
-     * @param \Finatic\Server\Model\Commission|null $commission commission
+     * @param float|null $commission commission
      *
      * @return $this
      */
-    public function setCommission(?\Finatic\Server\Model\Commission $commission): static
+    public function setCommission(?float $commission): static
     {
         if (is_null($commission)) {
             array_push($this->openAPINullablesSetToNull, 'commission');

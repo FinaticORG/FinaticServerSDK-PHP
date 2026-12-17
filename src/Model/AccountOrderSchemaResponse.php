@@ -63,6 +63,7 @@ class AccountOrderSchemaResponse implements ModelInterface, ArrayAccess, JsonSer
         'broker_id' => 'string',
         'broker_wire_schema' => 'array<string,mixed>',
         'event_contract' => '\Finatic\Server\Model\EventContractCapabilityResponse',
+        'order_features_by_asset_class' => 'array<string,array<string,mixed>>',
         'order_schema' => 'array<string,mixed>',
         'supported_order_types_by_asset_class' => 'array<string,string[]>'
     ];
@@ -77,6 +78,7 @@ class AccountOrderSchemaResponse implements ModelInterface, ArrayAccess, JsonSer
         'broker_id' => null,
         'broker_wire_schema' => null,
         'event_contract' => null,
+        'order_features_by_asset_class' => null,
         'order_schema' => null,
         'supported_order_types_by_asset_class' => null
     ];
@@ -91,6 +93,7 @@ class AccountOrderSchemaResponse implements ModelInterface, ArrayAccess, JsonSer
         'broker_id' => false,
         'broker_wire_schema' => true,
         'event_contract' => false,
+        'order_features_by_asset_class' => false,
         'order_schema' => false,
         'supported_order_types_by_asset_class' => false
     ];
@@ -185,6 +188,7 @@ class AccountOrderSchemaResponse implements ModelInterface, ArrayAccess, JsonSer
         'broker_id' => 'brokerId',
         'broker_wire_schema' => 'brokerWireSchema',
         'event_contract' => 'eventContract',
+        'order_features_by_asset_class' => 'orderFeaturesByAssetClass',
         'order_schema' => 'orderSchema',
         'supported_order_types_by_asset_class' => 'supportedOrderTypesByAssetClass'
     ];
@@ -199,6 +203,7 @@ class AccountOrderSchemaResponse implements ModelInterface, ArrayAccess, JsonSer
         'broker_id' => 'setBrokerId',
         'broker_wire_schema' => 'setBrokerWireSchema',
         'event_contract' => 'setEventContract',
+        'order_features_by_asset_class' => 'setOrderFeaturesByAssetClass',
         'order_schema' => 'setOrderSchema',
         'supported_order_types_by_asset_class' => 'setSupportedOrderTypesByAssetClass'
     ];
@@ -213,6 +218,7 @@ class AccountOrderSchemaResponse implements ModelInterface, ArrayAccess, JsonSer
         'broker_id' => 'getBrokerId',
         'broker_wire_schema' => 'getBrokerWireSchema',
         'event_contract' => 'getEventContract',
+        'order_features_by_asset_class' => 'getOrderFeaturesByAssetClass',
         'order_schema' => 'getOrderSchema',
         'supported_order_types_by_asset_class' => 'getSupportedOrderTypesByAssetClass'
     ];
@@ -294,6 +300,7 @@ class AccountOrderSchemaResponse implements ModelInterface, ArrayAccess, JsonSer
         $this->setIfExists('broker_id', $data ?? [], null);
         $this->setIfExists('broker_wire_schema', $data ?? [], null);
         $this->setIfExists('event_contract', $data ?? [], null);
+        $this->setIfExists('order_features_by_asset_class', $data ?? [], null);
         $this->setIfExists('order_schema', $data ?? [], null);
         $this->setIfExists('supported_order_types_by_asset_class', $data ?? [], null);
     }
@@ -345,6 +352,9 @@ class AccountOrderSchemaResponse implements ModelInterface, ArrayAccess, JsonSer
         }
         if ($this->container['event_contract'] === null) {
             $invalidProperties[] = "'event_contract' can't be null";
+        }
+        if ($this->container['order_features_by_asset_class'] === null) {
+            $invalidProperties[] = "'order_features_by_asset_class' can't be null";
         }
         if ($this->container['order_schema'] === null) {
             $invalidProperties[] = "'order_schema' can't be null";
@@ -488,6 +498,33 @@ class AccountOrderSchemaResponse implements ModelInterface, ArrayAccess, JsonSer
             throw new InvalidArgumentException('non-nullable event_contract cannot be null');
         }
         $this->container['event_contract'] = $event_contract;
+
+        return $this;
+    }
+
+    /**
+     * Gets order_features_by_asset_class
+     *
+     * @return array<string,array<string,mixed>>
+     */
+    public function getOrderFeaturesByAssetClass(): array
+    {
+        return $this->container['order_features_by_asset_class'];
+    }
+
+    /**
+     * Sets order_features_by_asset_class
+     *
+     * @param array<string,array<string,mixed>> $order_features_by_asset_class Order features keyed by asset class: extendedHours, overnight24h, fractional, notional, shortSelling, tradingSessions, timeInForce (null = not verified).
+     *
+     * @return $this
+     */
+    public function setOrderFeaturesByAssetClass(array $order_features_by_asset_class): static
+    {
+        if (is_null($order_features_by_asset_class)) {
+            throw new InvalidArgumentException('non-nullable order_features_by_asset_class cannot be null');
+        }
+        $this->container['order_features_by_asset_class'] = $order_features_by_asset_class;
 
         return $this;
     }
