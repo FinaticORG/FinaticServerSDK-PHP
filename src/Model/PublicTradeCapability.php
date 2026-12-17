@@ -60,6 +60,7 @@ class PublicTradeCapability implements ModelInterface, ArrayAccess, JsonSerializ
       */
     protected static array $openAPITypes = [
         'caveats' => 'string[]',
+        'order_features' => '\Finatic\Server\Model\PublicOrderFeatures',
         'order_types' => 'string[]',
         'supports_trading' => 'bool'
     ];
@@ -71,6 +72,7 @@ class PublicTradeCapability implements ModelInterface, ArrayAccess, JsonSerializ
       */
     protected static array $openAPIFormats = [
         'caveats' => null,
+        'order_features' => null,
         'order_types' => null,
         'supports_trading' => null
     ];
@@ -82,6 +84,7 @@ class PublicTradeCapability implements ModelInterface, ArrayAccess, JsonSerializ
       */
     protected static array $openAPINullables = [
         'caveats' => false,
+        'order_features' => true,
         'order_types' => false,
         'supports_trading' => false
     ];
@@ -173,6 +176,7 @@ class PublicTradeCapability implements ModelInterface, ArrayAccess, JsonSerializ
      */
     protected static array $attributeMap = [
         'caveats' => 'caveats',
+        'order_features' => 'orderFeatures',
         'order_types' => 'orderTypes',
         'supports_trading' => 'supportsTrading'
     ];
@@ -184,6 +188,7 @@ class PublicTradeCapability implements ModelInterface, ArrayAccess, JsonSerializ
      */
     protected static array $setters = [
         'caveats' => 'setCaveats',
+        'order_features' => 'setOrderFeatures',
         'order_types' => 'setOrderTypes',
         'supports_trading' => 'setSupportsTrading'
     ];
@@ -195,6 +200,7 @@ class PublicTradeCapability implements ModelInterface, ArrayAccess, JsonSerializ
      */
     protected static array $getters = [
         'caveats' => 'getCaveats',
+        'order_features' => 'getOrderFeatures',
         'order_types' => 'getOrderTypes',
         'supports_trading' => 'getSupportsTrading'
     ];
@@ -256,6 +262,7 @@ class PublicTradeCapability implements ModelInterface, ArrayAccess, JsonSerializ
     public function __construct(?array $data = null)
     {
         $this->setIfExists('caveats', $data ?? [], null);
+        $this->setIfExists('order_features', $data ?? [], null);
         $this->setIfExists('order_types', $data ?? [], null);
         $this->setIfExists('supports_trading', $data ?? [], null);
     }
@@ -334,6 +341,40 @@ class PublicTradeCapability implements ModelInterface, ArrayAccess, JsonSerializ
             throw new InvalidArgumentException('non-nullable caveats cannot be null');
         }
         $this->container['caveats'] = $caveats;
+
+        return $this;
+    }
+
+    /**
+     * Gets order_features
+     *
+     * @return \Finatic\Server\Model\PublicOrderFeatures|null
+     */
+    public function getOrderFeatures(): ?\Finatic\Server\Model\PublicOrderFeatures
+    {
+        return $this->container['order_features'];
+    }
+
+    /**
+     * Sets order_features
+     *
+     * @param \Finatic\Server\Model\PublicOrderFeatures|null $order_features order_features
+     *
+     * @return $this
+     */
+    public function setOrderFeatures(?\Finatic\Server\Model\PublicOrderFeatures $order_features): static
+    {
+        if (is_null($order_features)) {
+            array_push($this->openAPINullablesSetToNull, 'order_features');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('order_features', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['order_features'] = $order_features;
 
         return $this;
     }

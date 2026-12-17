@@ -60,7 +60,8 @@ class NotComputed implements ModelInterface, ArrayAccess, JsonSerializable
     protected static array $openAPITypes = [
         'asset_class' => 'string',
         'fills' => 'int',
-        'reason' => 'string'
+        'reason' => 'string',
+        'reason_code' => 'string'
     ];
 
     /**
@@ -71,7 +72,8 @@ class NotComputed implements ModelInterface, ArrayAccess, JsonSerializable
     protected static array $openAPIFormats = [
         'asset_class' => null,
         'fills' => null,
-        'reason' => null
+        'reason' => null,
+        'reason_code' => null
     ];
 
     /**
@@ -82,7 +84,8 @@ class NotComputed implements ModelInterface, ArrayAccess, JsonSerializable
     protected static array $openAPINullables = [
         'asset_class' => false,
         'fills' => false,
-        'reason' => false
+        'reason' => false,
+        'reason_code' => false
     ];
 
     /**
@@ -173,7 +176,8 @@ class NotComputed implements ModelInterface, ArrayAccess, JsonSerializable
     protected static array $attributeMap = [
         'asset_class' => 'assetClass',
         'fills' => 'fills',
-        'reason' => 'reason'
+        'reason' => 'reason',
+        'reason_code' => 'reasonCode'
     ];
 
     /**
@@ -184,7 +188,8 @@ class NotComputed implements ModelInterface, ArrayAccess, JsonSerializable
     protected static array $setters = [
         'asset_class' => 'setAssetClass',
         'fills' => 'setFills',
-        'reason' => 'setReason'
+        'reason' => 'setReason',
+        'reason_code' => 'setReasonCode'
     ];
 
     /**
@@ -195,7 +200,8 @@ class NotComputed implements ModelInterface, ArrayAccess, JsonSerializable
     protected static array $getters = [
         'asset_class' => 'getAssetClass',
         'fills' => 'getFills',
-        'reason' => 'getReason'
+        'reason' => 'getReason',
+        'reason_code' => 'getReasonCode'
     ];
 
     /**
@@ -239,6 +245,21 @@ class NotComputed implements ModelInterface, ArrayAccess, JsonSerializable
         return self::$openAPIModelName;
     }
 
+    public const REASON_CODE_ASSET_TYPE_NOT_SUPPORTED = 'asset_type_not_supported';
+    public const REASON_CODE_SIDE_NOT_BUY_OR_SELL = 'side_not_buy_or_sell';
+
+    /**
+     * Gets allowable values of the enum
+     *
+     * @return string[]
+     */
+    public static function getReasonCodeAllowableValues()
+    {
+        return [
+            self::REASON_CODE_ASSET_TYPE_NOT_SUPPORTED,
+            self::REASON_CODE_SIDE_NOT_BUY_OR_SELL,
+        ];
+    }
 
     /**
      * Associative array for storing property values
@@ -257,6 +278,7 @@ class NotComputed implements ModelInterface, ArrayAccess, JsonSerializable
         $this->setIfExists('asset_class', $data ?? [], null);
         $this->setIfExists('fills', $data ?? [], null);
         $this->setIfExists('reason', $data ?? [], null);
+        $this->setIfExists('reason_code', $data ?? [], 'asset_type_not_supported');
     }
 
     /**
@@ -295,6 +317,15 @@ class NotComputed implements ModelInterface, ArrayAccess, JsonSerializable
         if ($this->container['reason'] === null) {
             $invalidProperties[] = "'reason' can't be null";
         }
+        $allowedValues = self::getReasonCodeAllowableValues();
+        if (!is_null($this->container['reason_code']) && !in_array($this->container['reason_code'], $allowedValues, true)) {
+            $invalidProperties[] = sprintf(
+                "invalid value '%s' for 'reason_code', must be one of '%s'",
+                $this->container['reason_code'],
+                implode("', '", $allowedValues)
+            );
+        }
+
         return $invalidProperties;
     }
 
@@ -387,6 +418,43 @@ class NotComputed implements ModelInterface, ArrayAccess, JsonSerializable
             throw new InvalidArgumentException('non-nullable reason cannot be null');
         }
         $this->container['reason'] = $reason;
+
+        return $this;
+    }
+
+    /**
+     * Gets reason_code
+     *
+     * @return string|null
+     */
+    public function getReasonCode(): ?string
+    {
+        return $this->container['reason_code'];
+    }
+
+    /**
+     * Sets reason_code
+     *
+     * @param string|null $reason_code reason_code
+     *
+     * @return $this
+     */
+    public function setReasonCode(?string $reason_code): static
+    {
+        if (is_null($reason_code)) {
+            throw new InvalidArgumentException('non-nullable reason_code cannot be null');
+        }
+        $allowedValues = self::getReasonCodeAllowableValues();
+        if (!in_array($reason_code, $allowedValues, true)) {
+            throw new InvalidArgumentException(
+                sprintf(
+                    "Invalid value '%s' for 'reason_code', must be one of '%s'",
+                    $reason_code,
+                    implode("', '", $allowedValues)
+                )
+            );
+        }
+        $this->container['reason_code'] = $reason_code;
 
         return $this;
     }

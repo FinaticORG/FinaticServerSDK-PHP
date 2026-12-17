@@ -1,6 +1,6 @@
 <?php
 /**
- * Limitprice
+ * CoverageExclusion
  *
  * PHP version 8.1
  *
@@ -34,15 +34,15 @@ use ReturnTypeWillChange;
 use Finatic\Server\ObjectSerializer;
 
 /**
- * Limitprice Class Doc Comment
+ * CoverageExclusion Class Doc Comment
  *
- * @description Limit price
+ * @description Fills left out of the headline, grouped by their one true reason.
  * @package  Finatic\Server
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech
  * @implements ArrayAccess<string, mixed>
  */
-class Limitprice implements ModelInterface, ArrayAccess, JsonSerializable
+class CoverageExclusion implements ModelInterface, ArrayAccess, JsonSerializable
 {
     public const DISCRIMINATOR = null;
 
@@ -51,7 +51,7 @@ class Limitprice implements ModelInterface, ArrayAccess, JsonSerializable
       *
       * @var string
       */
-    protected static string $openAPIModelName = 'Limitprice';
+    protected static string $openAPIModelName = 'CoverageExclusion';
 
     /**
       * Array of property to type mappings. Used for (de)serialization
@@ -59,7 +59,9 @@ class Limitprice implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        
+        'fills' => 'int',
+        'instruments' => 'int',
+        'reason' => 'string'
     ];
 
     /**
@@ -68,7 +70,9 @@ class Limitprice implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
-        
+        'fills' => null,
+        'instruments' => null,
+        'reason' => null
     ];
 
     /**
@@ -77,7 +81,9 @@ class Limitprice implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
-        
+        'fills' => false,
+        'instruments' => true,
+        'reason' => false
     ];
 
     /**
@@ -166,7 +172,9 @@ class Limitprice implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $attributeMap = [
-        
+        'fills' => 'fills',
+        'instruments' => 'instruments',
+        'reason' => 'reason'
     ];
 
     /**
@@ -175,7 +183,9 @@ class Limitprice implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $setters = [
-        
+        'fills' => 'setFills',
+        'instruments' => 'setInstruments',
+        'reason' => 'setReason'
     ];
 
     /**
@@ -184,7 +194,9 @@ class Limitprice implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $getters = [
-        
+        'fills' => 'getFills',
+        'instruments' => 'getInstruments',
+        'reason' => 'getReason'
     ];
 
     /**
@@ -228,6 +240,33 @@ class Limitprice implements ModelInterface, ArrayAccess, JsonSerializable
         return self::$openAPIModelName;
     }
 
+    public const REASON_QUANTITY_MISMATCH = 'quantity_mismatch';
+    public const REASON_COST_BASIS_MISMATCH = 'cost_basis_mismatch';
+    public const REASON_BROKER_COST_BASIS_UNAVAILABLE = 'broker_cost_basis_unavailable';
+    public const REASON_POSITION_WITHOUT_FILLS = 'position_without_fills';
+    public const REASON_CONTRACT_SIZE_UNKNOWN = 'contract_size_unknown';
+    public const REASON_EXPIRED_NO_SETTLEMENT = 'expired_no_settlement';
+    public const REASON_ASSET_TYPE_NOT_SUPPORTED = 'asset_type_not_supported';
+    public const REASON_SIDE_NOT_BUY_OR_SELL = 'side_not_buy_or_sell';
+
+    /**
+     * Gets allowable values of the enum
+     *
+     * @return string[]
+     */
+    public static function getReasonAllowableValues()
+    {
+        return [
+            self::REASON_QUANTITY_MISMATCH,
+            self::REASON_COST_BASIS_MISMATCH,
+            self::REASON_BROKER_COST_BASIS_UNAVAILABLE,
+            self::REASON_POSITION_WITHOUT_FILLS,
+            self::REASON_CONTRACT_SIZE_UNKNOWN,
+            self::REASON_EXPIRED_NO_SETTLEMENT,
+            self::REASON_ASSET_TYPE_NOT_SUPPORTED,
+            self::REASON_SIDE_NOT_BUY_OR_SELL,
+        ];
+    }
 
     /**
      * Associative array for storing property values
@@ -243,6 +282,9 @@ class Limitprice implements ModelInterface, ArrayAccess, JsonSerializable
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('fills', $data ?? [], null);
+        $this->setIfExists('instruments', $data ?? [], null);
+        $this->setIfExists('reason', $data ?? [], null);
     }
 
     /**
@@ -272,6 +314,24 @@ class Limitprice implements ModelInterface, ArrayAccess, JsonSerializable
     {
         $invalidProperties = [];
 
+        if ($this->container['fills'] === null) {
+            $invalidProperties[] = "'fills' can't be null";
+        }
+        if ($this->container['instruments'] === null) {
+            $invalidProperties[] = "'instruments' can't be null";
+        }
+        if ($this->container['reason'] === null) {
+            $invalidProperties[] = "'reason' can't be null";
+        }
+        $allowedValues = self::getReasonAllowableValues();
+        if (!is_null($this->container['reason']) && !in_array($this->container['reason'], $allowedValues, true)) {
+            $invalidProperties[] = sprintf(
+                "invalid value '%s' for 'reason', must be one of '%s'",
+                $this->container['reason'],
+                implode("', '", $allowedValues)
+            );
+        }
+
         return $invalidProperties;
     }
 
@@ -286,6 +346,104 @@ class Limitprice implements ModelInterface, ArrayAccess, JsonSerializable
         return count($this->listInvalidProperties()) === 0;
     }
 
+
+    /**
+     * Gets fills
+     *
+     * @return int
+     */
+    public function getFills(): int
+    {
+        return $this->container['fills'];
+    }
+
+    /**
+     * Sets fills
+     *
+     * @param int $fills fills
+     *
+     * @return $this
+     */
+    public function setFills(int $fills): static
+    {
+        if (is_null($fills)) {
+            throw new InvalidArgumentException('non-nullable fills cannot be null');
+        }
+        $this->container['fills'] = $fills;
+
+        return $this;
+    }
+
+    /**
+     * Gets instruments
+     *
+     * @return int
+     */
+    public function getInstruments(): ?int
+    {
+        return $this->container['instruments'];
+    }
+
+    /**
+     * Sets instruments
+     *
+     * @param int $instruments instruments
+     *
+     * @return $this
+     */
+    public function setInstruments(?int $instruments): static
+    {
+        if (is_null($instruments)) {
+            array_push($this->openAPINullablesSetToNull, 'instruments');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('instruments', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['instruments'] = $instruments;
+
+        return $this;
+    }
+
+    /**
+     * Gets reason
+     *
+     * @return string
+     */
+    public function getReason(): string
+    {
+        return $this->container['reason'];
+    }
+
+    /**
+     * Sets reason
+     *
+     * @param string $reason Why these fills are not in the totals. Only quantity_mismatch, cost_basis_mismatch, broker_cost_basis_unavailable and position_without_fills say our data disagrees with or lacks the broker's position; contract_size_unknown, expired_no_settlement, asset_type_not_supported and side_not_buy_or_sell do not.
+     *
+     * @return $this
+     */
+    public function setReason(string $reason): static
+    {
+        if (is_null($reason)) {
+            throw new InvalidArgumentException('non-nullable reason cannot be null');
+        }
+        $allowedValues = self::getReasonAllowableValues();
+        if (!in_array($reason, $allowedValues, true)) {
+            throw new InvalidArgumentException(
+                sprintf(
+                    "Invalid value '%s' for 'reason', must be one of '%s'",
+                    $reason,
+                    implode("', '", $allowedValues)
+                )
+            );
+        }
+        $this->container['reason'] = $reason;
+
+        return $this;
+    }
     /**
      * Returns true if offset exists. False otherwise.
      *
