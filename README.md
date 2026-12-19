@@ -137,20 +137,29 @@ echo $event->eventType, ' ', $event->eventId;
   `$request->getHeaders()`; names are matched case-insensitively.
 - **Deduplicate on `eventId`.** Delivery is at-least-once: retries and
   redeliveries send the same `eventId` and `createdAt`.
-- **Replay window.** The `Finatic-Timestamp` header is not signed, so the
-  window is measured from the signed body's `createdAt` (300 seconds by
-  default, either direction). Pass `null` (or `0`) as `$toleranceSeconds` for a manual redelivery of an old event and rely on
-  `eventId` deduplication.
+- **Signing (v2) and replay window.** Each delivery carries a signed send-time
+  timestamp: `Finatic-Signature-Timestamp` (Unix seconds of this attempt) and
+  `Finatic-Signature-V2: v2=<hex>`, an HMAC-SHA256 of `"<timestamp>.<raw body>"`.
+  The window (300 seconds by default, either direction) is checked against that
+  signed send time, never against the event time, so a late or backlog delivery
+  is still accepted. Pass `null` (or `0`) as `$toleranceSeconds` to skip it. The
+  legacy `Finatic-Signature: sha256=<hex>` header is still sent and is verified
+  when a delivery has no v2 headers (no window applies then). A delivery with
+  only one of the two v2 headers is rejected.
+- **Secret rotation.** `$secret` may be a list:
+  `Webhooks::verify($body, $headers, [$newSecret, $oldSecret])`. A delivery is
+  accepted if any listed secret matches any signature entry (during a rotation
+  Finatic sends one entry per active secret).
 - Failure reasons are stable: `missing_signature`, `invalid_signature_format`,
-  `signature_mismatch`, `invalid_payload`, `missing_timestamp`,
-  `timestamp_outside_tolerance`.
+  `signature_mismatch`, `invalid_payload`, `timestamp_outside_tolerance`.
 - An `eventType` newer than this SDK is accepted (`$event->isKnownEventType()`
   is then false); unknown fields stay in `$event->raw`, and `$event->data` is the
   decoded body data whatever its shape.
+  The summary events (`account.orders.updated`, `account.transactions.updated`) no longer exist: use the per-item `order.*` and `account.transaction.created` events, and `account.sync.succeeded` for the first sync.
 
 The tests verify deliveries signed by the Finatic webhook sender
-(`tests/fixtures/webhook-signature-fixtures.json`, shared with the Python, Node
-and Go SDKs).
+(`tests/fixtures/webhook-signature-fixtures.json`, byte-identical in all server
+SDKs).
 
 ## Errors and retries
 
@@ -211,7 +220,7 @@ $rt->onResumeGap(fn (array $gap) => reloadFromRest());
 $rt->onError(fn ($e) => error_log($e->getMessage()));
 $sub = $rt->subscribe(function (array $m) {
     echo $m['sequence'], ' ', $m['event']['eventType'], "\n"; // $m['event'] is the webhook body
-}, ['account.orders.updated'], ['acct_123']); // events and accounts are optional filters
+}, ['order.created'], ['acct_123']); // events and accounts are optional filters
 $rt->run(); // blocks; call $rt->close() from a handler to stop
 ```
 

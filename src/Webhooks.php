@@ -7,26 +7,37 @@ namespace Finatic\Server;
 /**
  * Verify Finatic webhook deliveries.
  *
- * Finatic signs each delivery with HMAC-SHA256 over the exact raw request body,
- * keyed with the endpoint signing secret (its UTF-8 bytes, used as-is), and
- * sends `Finatic-Signature: sha256=<hex>` (mirrored as X-Finatic-Signature).
- * The Finatic-Timestamp header is not signed, so the replay window is measured
- * from the signed body's createdAt. Deliveries are at-least-once: deduplicate
- * on eventId.
+ * Finatic signs each delivery two ways (both mirrored as X-Finatic-*):
+ *  - v1: `Finatic-Signature: sha256=<hex>` = HMAC-SHA256(secret, rawBody)
+ *  - v2: `Finatic-Signature-Timestamp: <unix seconds of the SEND attempt>` and
+ *        `Finatic-Signature-V2: v2=<hex>` = HMAC-SHA256(secret, "<ts>.<rawBody>")
+ * The secret is used as its UTF-8 bytes, as-is. During a secret rotation the
+ * signature headers may hold several comma-separated entries (one per active
+ * secret). The replay window is measured against the signed send time (v2)
+ * only, never the event time in the body. Deliveries are at-least-once:
+ * deduplicate on eventId.
  */
 final class Webhooks
 {
     public const DEFAULT_TOLERANCE_SECONDS = 300;
     public const SIGNATURE_HEADERS = ['finatic-signature', 'x-finatic-signature'];
+    public const TIMESTAMP_HEADERS = ['finatic-signature-timestamp', 'x-finatic-signature-timestamp'];
+    public const SIGNATURE_V2_HEADERS = ['finatic-signature-v2', 'x-finatic-signature-v2'];
 
-    /** Constant-time check of "sha256=<hex>" against HMAC-SHA256(secret, rawBody). No replay window. */
-    public static function verifySignature(string $rawBody, ?string $signatureHeader, string $secret): bool
+    /**
+     * Constant-time check of "sha256=<hex>" (comma-separated list allowed) against
+     * HMAC-SHA256(secret, rawBody). No replay window.
+     *
+     * @param string|list<string> $secret one secret, or several during a rotation
+     */
+    public static function verifySignature(string $rawBody, ?string $signatureHeader, string|array $secret): bool
     {
-        $sig = trim((string) $signatureHeader);
-        if ($secret === '' || !str_starts_with($sig, 'sha256=') || preg_match('/^[0-9a-fA-F]{64}$/', substr($sig, 7)) !== 1) {
+        $entries = self::entries((string) $signatureHeader, 'sha256=');
+        $secrets = self::secrets($secret);
+        if ($entries === null || $secrets === []) {
             return false;
         }
-        return hash_equals(hash_hmac('sha256', $rawBody, $secret), strtolower(substr($sig, 7)));
+        return self::anyMatch($secrets, $entries, static fn (string $s): string => hash_hmac('sha256', $rawBody, $s));
     }
 
     /**
@@ -35,24 +46,25 @@ final class Webhooks
      * @param string $rawBody the request body exactly as received (e.g. file_get_contents('php://input'))
      * @param array<string,string|list<string>> $headers request headers; names are case-insensitive,
      *        values may be strings or PSR-7 style lists ($request->getHeaders())
-     * @param int|null $toleranceSeconds replay window; null or a value <= 0 skips it (manual redelivery)
+     * @param string|list<string> $secret the endpoint secret, or a list while a rotation overlaps
+     * @param int|null $toleranceSeconds replay window checked against the signed send-time header;
+     *        null or a value <= 0 skips it. Deliveries with only the legacy v1 signature have no
+     *        trusted send time, so no window applies to them.
      *
      * @throws WebhookVerificationException
      */
-    public static function verify(string $rawBody, array $headers, string $secret, ?int $toleranceSeconds = self::DEFAULT_TOLERANCE_SECONDS, ?\DateTimeInterface $now = null): WebhookEvent
+    public static function verify(string $rawBody, array $headers, string|array $secret, ?int $toleranceSeconds = self::DEFAULT_TOLERANCE_SECONDS, ?\DateTimeInterface $now = null): WebhookEvent
     {
-        if ($secret === '') {
+        $secrets = self::secrets($secret);
+        if ($secrets === []) {
             throw new \InvalidArgumentException('verify() needs the endpoint signing secret');
         }
-        $signature = self::header($headers, self::SIGNATURE_HEADERS);
-        if ($signature === null) {
-            throw new WebhookVerificationException(WebhookVerificationException::MISSING_SIGNATURE, 'Finatic-Signature header is missing');
-        }
-        if (!str_starts_with($signature, 'sha256=') || preg_match('/^[0-9a-fA-F]{64}$/', substr($signature, 7)) !== 1) {
-            throw new WebhookVerificationException(WebhookVerificationException::INVALID_SIGNATURE_FORMAT, 'Finatic-Signature must be sha256=<hex>');
-        }
-        if (!self::verifySignature($rawBody, $signature, $secret)) {
-            throw new WebhookVerificationException(WebhookVerificationException::SIGNATURE_MISMATCH, 'webhook signature does not match');
+        $timestamp = self::header($headers, self::TIMESTAMP_HEADERS);
+        $v2 = self::header($headers, self::SIGNATURE_V2_HEADERS);
+        if ($timestamp === null && $v2 === null) {
+            self::verifyV1($rawBody, $headers, $secrets);
+        } else {
+            self::verifyV2($rawBody, $timestamp, $v2, $secrets, $toleranceSeconds, $now);
         }
 
         try {
@@ -63,22 +75,99 @@ final class Webhooks
         if (!is_array($event) || array_is_list($event) && $event !== []) {
             throw new WebhookVerificationException(WebhookVerificationException::INVALID_PAYLOAD, 'webhook body must be a JSON object');
         }
+        return self::validated($event, $rawBody, self::parseInstant($event['createdAt'] ?? null));
+    }
 
-        $createdAt = self::parseInstant($event['createdAt'] ?? null);
+    /**
+     * @param array<string,mixed> $headers
+     * @param list<string> $secrets
+     */
+    private static function verifyV1(string $rawBody, array $headers, array $secrets): void
+    {
+        $signature = self::header($headers, self::SIGNATURE_HEADERS);
+        if ($signature === null) {
+            throw new WebhookVerificationException(WebhookVerificationException::MISSING_SIGNATURE, 'Finatic-Signature header is missing');
+        }
+        $entries = self::entries($signature, 'sha256=');
+        if ($entries === null) {
+            throw new WebhookVerificationException(WebhookVerificationException::INVALID_SIGNATURE_FORMAT, 'Finatic-Signature must be sha256=<hex>');
+        }
+        if (!self::anyMatch($secrets, $entries, static fn (string $s): string => hash_hmac('sha256', $rawBody, $s))) {
+            throw new WebhookVerificationException(WebhookVerificationException::SIGNATURE_MISMATCH, 'webhook signature does not match');
+        }
+    }
+
+    /** @param list<string> $secrets */
+    private static function verifyV2(string $rawBody, ?string $timestamp, ?string $v2, array $secrets, ?int $toleranceSeconds, ?\DateTimeInterface $now): void
+    {
+        if ($timestamp === null || $v2 === null || preg_match('/^[0-9]{1,12}$/', $timestamp) !== 1) {
+            throw new WebhookVerificationException(
+                WebhookVerificationException::INVALID_SIGNATURE_FORMAT,
+                'Finatic-Signature-Timestamp and Finatic-Signature-V2 must both be present; the timestamp is Unix seconds'
+            );
+        }
+        $entries = self::entries($v2, 'v2=');
+        if ($entries === null) {
+            throw new WebhookVerificationException(WebhookVerificationException::INVALID_SIGNATURE_FORMAT, 'Finatic-Signature-V2 must be v2=<hex>');
+        }
+        $signed = $timestamp . '.' . $rawBody;
+        if (!self::anyMatch($secrets, $entries, static fn (string $s): string => hash_hmac('sha256', $signed, $s))) {
+            throw new WebhookVerificationException(WebhookVerificationException::SIGNATURE_MISMATCH, 'webhook signature does not match');
+        }
         if ($toleranceSeconds !== null && $toleranceSeconds > 0) {
-            if ($createdAt === null) {
-                throw new WebhookVerificationException(WebhookVerificationException::MISSING_TIMESTAMP, 'webhook body has no valid createdAt');
-            }
             $nowTs = (float) ($now ?? new \DateTimeImmutable())->format('U.u');
-            $skew = abs($nowTs - (float) $createdAt->format('U.u'));
+            $skew = abs($nowTs - (float) $timestamp);
             if ($skew > $toleranceSeconds) {
                 throw new WebhookVerificationException(
                     WebhookVerificationException::TIMESTAMP_OUTSIDE_TOLERANCE,
-                    sprintf('webhook createdAt is %.0fs from now (tolerance %ds)', $skew, $toleranceSeconds)
+                    sprintf('webhook send time is %.0fs from now (tolerance %ds)', $skew, $toleranceSeconds)
                 );
             }
         }
-        return self::validated($event, $rawBody, $createdAt);
+    }
+
+    /**
+     * @param string|list<string> $secret
+     * @return list<string>
+     */
+    private static function secrets(string|array $secret): array
+    {
+        return array_values(array_filter(is_array($secret) ? $secret : [$secret], static fn ($s): bool => is_string($s) && $s !== ''));
+    }
+
+    /** @return list<string>|null lower-case hex of every entry, or null if any entry is malformed */
+    private static function entries(string $header, string $prefix): ?array
+    {
+        $out = [];
+        foreach (explode(',', $header) as $part) {
+            $part = trim($part);
+            if (!str_starts_with($part, $prefix) || preg_match('/^[0-9a-fA-F]{64}$/', substr($part, strlen($prefix))) !== 1) {
+                return null;
+            }
+            $out[] = strtolower(substr($part, strlen($prefix)));
+        }
+        return $out;
+    }
+
+    /**
+     * Compares every secret against every entry (no early exit).
+     *
+     * @param list<string> $secrets
+     * @param list<string> $entries
+     * @param callable(string):string $mac
+     */
+    private static function anyMatch(array $secrets, array $entries, callable $mac): bool
+    {
+        $matched = false;
+        foreach ($secrets as $secret) {
+            $expected = $mac($secret);
+            foreach ($entries as $hex) {
+                if (hash_equals($expected, $hex)) {
+                    $matched = true;
+                }
+            }
+        }
+        return $matched;
     }
 
     /** @param array<string,mixed> $event */

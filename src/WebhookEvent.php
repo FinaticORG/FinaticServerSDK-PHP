@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Finatic\Server;
 
-
 /**
  * A verified webhook delivery. Core fields are validated against the
  * FDXWebhookPayload contract; an eventType newer than this SDK is accepted
