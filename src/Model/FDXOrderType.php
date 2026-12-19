@@ -46,6 +46,8 @@ enum FDXOrderType: string
     case STOP_LIMIT = 'STOP_LIMIT';
 
     case TRAILING_STOP = 'TRAILING_STOP';
+
+    case MARKET_IF_TOUCHED = 'MARKET_IF_TOUCHED';
 }
 
 
