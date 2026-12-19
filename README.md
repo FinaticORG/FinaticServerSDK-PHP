@@ -237,7 +237,7 @@ can tell which SDK versions are in use. It carries no user data.
 | `src/FinaticServer.php`, `Session.php`, `PortalUrl.php`, `RetryMiddleware.php`, `Pagination.php`, `FinaticApiException.php`, `Realtime/`, `Webhooks.php`, `WebhookEvent.php`, `Version.php` | Hand-written client, retries, iterators, webhook verification |
 | `src/Api/`, `src/Model/`, `src/Configuration.php`, `src/ObjectSerializer.php`, ... | Generated from the FinaticAPI OpenAPI contract (openapi-generator 7.18.0, `php-nextgen`) |
 | `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated server spec |
-| `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |
+| `scripts/` | `generate.sh`, `tooling.sh` (shared sdk-tooling: curate, drift, pull, version, changelog) |
 
 ## Common commands
 
@@ -245,7 +245,7 @@ can tell which SDK versions are in use. It carries no user data.
 |------|---------|
 | Test | `composer install && vendor/bin/phpunit` |
 | Regenerate | `scripts/generate.sh` (needs Docker) |
-| Drift check | `scripts/check_drift.sh` |
+| Drift check | `scripts/tooling.sh check_drift` |
 | Smoke vs mock | `mock/run.sh server && php examples/smoke.php` |
 
 ## Documentation
