@@ -62,6 +62,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         'basis' => 'string',
         'basis_notice' => 'string',
         'complete' => 'bool',
+        'converted' => '\Finatic\Server\Model\ConvertedTotal',
         'coverage' => '\Finatic\Server\Model\RealizedPnlCoverage',
         'currencies' => '\Finatic\Server\Model\CurrencyRealizedPnl[]',
         'end_date' => '\DateTime',
@@ -86,6 +87,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         'basis' => null,
         'basis_notice' => null,
         'complete' => null,
+        'converted' => null,
         'coverage' => null,
         'currencies' => null,
         'end_date' => 'date',
@@ -110,6 +112,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         'basis' => false,
         'basis_notice' => false,
         'complete' => false,
+        'converted' => true,
         'coverage' => true,
         'currencies' => false,
         'end_date' => true,
@@ -214,6 +217,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         'basis' => 'basis',
         'basis_notice' => 'basisNotice',
         'complete' => 'complete',
+        'converted' => 'converted',
         'coverage' => 'coverage',
         'currencies' => 'currencies',
         'end_date' => 'endDate',
@@ -238,6 +242,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         'basis' => 'setBasis',
         'basis_notice' => 'setBasisNotice',
         'complete' => 'setComplete',
+        'converted' => 'setConverted',
         'coverage' => 'setCoverage',
         'currencies' => 'setCurrencies',
         'end_date' => 'setEndDate',
@@ -262,6 +267,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         'basis' => 'getBasis',
         'basis_notice' => 'getBasisNotice',
         'complete' => 'getComplete',
+        'converted' => 'getConverted',
         'coverage' => 'getCoverage',
         'currencies' => 'getCurrencies',
         'end_date' => 'getEndDate',
@@ -381,6 +387,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         $this->setIfExists('basis', $data ?? [], 'estimated_from_fills');
         $this->setIfExists('basis_notice', $data ?? [], 'Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker\'s position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.');
         $this->setIfExists('complete', $data ?? [], null);
+        $this->setIfExists('converted', $data ?? [], null);
         $this->setIfExists('coverage', $data ?? [], null);
         $this->setIfExists('currencies', $data ?? [], null);
         $this->setIfExists('end_date', $data ?? [], null);
@@ -579,6 +586,40 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
             throw new InvalidArgumentException('non-nullable complete cannot be null');
         }
         $this->container['complete'] = $complete;
+
+        return $this;
+    }
+
+    /**
+     * Gets converted
+     *
+     * @return \Finatic\Server\Model\ConvertedTotal|null
+     */
+    public function getConverted(): ?\Finatic\Server\Model\ConvertedTotal
+    {
+        return $this->container['converted'];
+    }
+
+    /**
+     * Sets converted
+     *
+     * @param \Finatic\Server\Model\ConvertedTotal|null $converted converted
+     *
+     * @return $this
+     */
+    public function setConverted(?\Finatic\Server\Model\ConvertedTotal $converted): static
+    {
+        if (is_null($converted)) {
+            array_push($this->openAPINullablesSetToNull, 'converted');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('converted', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['converted'] = $converted;
 
         return $this;
     }

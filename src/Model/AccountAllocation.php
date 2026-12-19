@@ -60,6 +60,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
       */
     protected static array $openAPITypes = [
         'as_of_date' => '\DateTime',
+        'converted' => '\Finatic\Server\Model\ConvertedTotal',
         'currencies' => '\Finatic\Server\Model\CurrencyAllocation[]',
         'oldest_snapshot_date' => '\DateTime',
         'out_of_date_accounts' => '\Finatic\Server\Model\OutOfDateAccount[]',
@@ -76,6 +77,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
       */
     protected static array $openAPIFormats = [
         'as_of_date' => 'date',
+        'converted' => null,
         'currencies' => null,
         'oldest_snapshot_date' => 'date',
         'out_of_date_accounts' => null,
@@ -92,6 +94,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
       */
     protected static array $openAPINullables = [
         'as_of_date' => false,
+        'converted' => true,
         'currencies' => false,
         'oldest_snapshot_date' => true,
         'out_of_date_accounts' => false,
@@ -188,6 +191,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
      */
     protected static array $attributeMap = [
         'as_of_date' => 'asOfDate',
+        'converted' => 'converted',
         'currencies' => 'currencies',
         'oldest_snapshot_date' => 'oldestSnapshotDate',
         'out_of_date_accounts' => 'outOfDateAccounts',
@@ -204,6 +208,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
      */
     protected static array $setters = [
         'as_of_date' => 'setAsOfDate',
+        'converted' => 'setConverted',
         'currencies' => 'setCurrencies',
         'oldest_snapshot_date' => 'setOldestSnapshotDate',
         'out_of_date_accounts' => 'setOutOfDateAccounts',
@@ -220,6 +225,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
      */
     protected static array $getters = [
         'as_of_date' => 'getAsOfDate',
+        'converted' => 'getConverted',
         'currencies' => 'getCurrencies',
         'oldest_snapshot_date' => 'getOldestSnapshotDate',
         'out_of_date_accounts' => 'getOutOfDateAccounts',
@@ -305,6 +311,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
     public function __construct(?array $data = null)
     {
         $this->setIfExists('as_of_date', $data ?? [], null);
+        $this->setIfExists('converted', $data ?? [], null);
         $this->setIfExists('currencies', $data ?? [], null);
         $this->setIfExists('oldest_snapshot_date', $data ?? [], null);
         $this->setIfExists('out_of_date_accounts', $data ?? [], null);
@@ -400,6 +407,40 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
             throw new InvalidArgumentException('non-nullable as_of_date cannot be null');
         }
         $this->container['as_of_date'] = $as_of_date;
+
+        return $this;
+    }
+
+    /**
+     * Gets converted
+     *
+     * @return \Finatic\Server\Model\ConvertedTotal|null
+     */
+    public function getConverted(): ?\Finatic\Server\Model\ConvertedTotal
+    {
+        return $this->container['converted'];
+    }
+
+    /**
+     * Sets converted
+     *
+     * @param \Finatic\Server\Model\ConvertedTotal|null $converted converted
+     *
+     * @return $this
+     */
+    public function setConverted(?\Finatic\Server\Model\ConvertedTotal $converted): static
+    {
+        if (is_null($converted)) {
+            array_push($this->openAPINullablesSetToNull, 'converted');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('converted', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['converted'] = $converted;
 
         return $this;
     }

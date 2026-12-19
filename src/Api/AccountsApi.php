@@ -83,16 +83,31 @@ class AccountsApi
         'getAccountAllocation' => [
             'application/json',
         ],
+        'getAccountBehaviorAnalytics' => [
+            'application/json',
+        ],
+        'getAccountConcentrationAnalytics' => [
+            'application/json',
+        ],
         'getAccountRealizedPnl' => [
             'application/json',
         ],
         'getAccountResource' => [
             'application/json',
         ],
+        'getAccountRiskAdjustedAnalytics' => [
+            'application/json',
+        ],
         'getAccountValueHistory' => [
             'application/json',
         ],
         'getAllocation' => [
+            'application/json',
+        ],
+        'getBehaviorAnalytics' => [
+            'application/json',
+        ],
+        'getConcentrationAnalytics' => [
             'application/json',
         ],
         'getOrder' => [
@@ -104,10 +119,19 @@ class AccountsApi
         'getRealizedPnl' => [
             'application/json',
         ],
+        'getRiskAdjustedAnalytics' => [
+            'application/json',
+        ],
         'getRiskStatus' => [
             'application/json',
         ],
         'getValueHistory' => [
+            'application/json',
+        ],
+        'listAccountHoldings' => [
+            'application/json',
+        ],
+        'listAccountHoldingsChanges' => [
             'application/json',
         ],
         'listAccounts' => [
@@ -1123,6 +1147,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountAllocation'] to see the possible values for this operation
      *
@@ -1133,11 +1158,12 @@ class AccountsApi
     public function getAccountAllocation(
         string $account_id,
         ?\DateTime $as_of = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountAllocation'][0]
     ): \Finatic\Server\Model\AccountAllocationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
-        list($response) = $this->getAccountAllocationWithHttpInfo($account_id, $as_of, $x_finatic_environment, $contentType);
+        list($response) = $this->getAccountAllocationWithHttpInfo($account_id, $as_of, $base_currency, $x_finatic_environment, $contentType);
         return $response;
     }
 
@@ -1148,6 +1174,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountAllocation'] to see the possible values for this operation
      *
@@ -1158,11 +1185,12 @@ class AccountsApi
     public function getAccountAllocationWithHttpInfo(
         string $account_id,
         ?\DateTime $as_of = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountAllocation'][0]
     ): array
     {
-        $request = $this->getAccountAllocationRequest($account_id, $as_of, $x_finatic_environment, $contentType);
+        $request = $this->getAccountAllocationRequest($account_id, $as_of, $base_currency, $x_finatic_environment, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -1363,6 +1391,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountAllocation'] to see the possible values for this operation
      *
@@ -1372,11 +1401,12 @@ class AccountsApi
     public function getAccountAllocationAsync(
         string $account_id,
         ?\DateTime $as_of = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountAllocation'][0]
     ): PromiseInterface
     {
-        return $this->getAccountAllocationAsyncWithHttpInfo($account_id, $as_of, $x_finatic_environment, $contentType)
+        return $this->getAccountAllocationAsyncWithHttpInfo($account_id, $as_of, $base_currency, $x_finatic_environment, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -1391,6 +1421,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountAllocation'] to see the possible values for this operation
      *
@@ -1400,12 +1431,13 @@ class AccountsApi
     public function getAccountAllocationAsyncWithHttpInfo(
         string $account_id,
         ?\DateTime $as_of = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountAllocation'][0]
     ): PromiseInterface
     {
         $returnType = '\Finatic\Server\Model\AccountAllocationEnvelope';
-        $request = $this->getAccountAllocationRequest($account_id, $as_of, $x_finatic_environment, $contentType);
+        $request = $this->getAccountAllocationRequest($account_id, $as_of, $base_currency, $x_finatic_environment, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -1448,6 +1480,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountAllocation'] to see the possible values for this operation
      *
@@ -1457,6 +1490,7 @@ class AccountsApi
     public function getAccountAllocationRequest(
         string $account_id,
         ?\DateTime $as_of = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountAllocation'][0]
     ): Request
@@ -1468,6 +1502,7 @@ class AccountsApi
                 'Missing the required parameter $account_id when calling getAccountAllocation'
             );
         }
+
 
 
 
@@ -1484,6 +1519,963 @@ class AccountsApi
             $as_of,
             'asOf', // param base name
             'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $base_currency,
+            'baseCurrency', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+        // path params
+        if ($account_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'accountId' . '}',
+                ObjectSerializer::toPathValue($account_id),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation getAccountBehaviorAnalytics
+     *
+     * Get Account Trading Behavior
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountBehaviorAnalytics'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\TradingBehaviorEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function getAccountBehaviorAnalytics(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountBehaviorAnalytics'][0]
+    ): \Finatic\Server\Model\TradingBehaviorEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->getAccountBehaviorAnalyticsWithHttpInfo($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getAccountBehaviorAnalyticsWithHttpInfo
+     *
+     * Get Account Trading Behavior
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountBehaviorAnalytics'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\TradingBehaviorEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getAccountBehaviorAnalyticsWithHttpInfo(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountBehaviorAnalytics'][0]
+    ): array
+    {
+        $request = $this->getAccountBehaviorAnalyticsRequest($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\TradingBehaviorEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\TradingBehaviorEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\TradingBehaviorEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getAccountBehaviorAnalyticsAsync
+     *
+     * Get Account Trading Behavior
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountBehaviorAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getAccountBehaviorAnalyticsAsync(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountBehaviorAnalytics'][0]
+    ): PromiseInterface
+    {
+        return $this->getAccountBehaviorAnalyticsAsyncWithHttpInfo($account_id, $start_date, $end_date, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getAccountBehaviorAnalyticsAsyncWithHttpInfo
+     *
+     * Get Account Trading Behavior
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountBehaviorAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getAccountBehaviorAnalyticsAsyncWithHttpInfo(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountBehaviorAnalytics'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\TradingBehaviorEnvelope';
+        $request = $this->getAccountBehaviorAnalyticsRequest($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getAccountBehaviorAnalytics'
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountBehaviorAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getAccountBehaviorAnalyticsRequest(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountBehaviorAnalytics'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'account_id' is set
+        if ($account_id === null || (is_array($account_id) && count($account_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $account_id when calling getAccountBehaviorAnalytics'
+            );
+        }
+
+
+
+
+
+        $resourcePath = '/api/v1/accounts/{accountId}/analytics/behavior';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $start_date,
+            'startDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $end_date,
+            'endDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+        // path params
+        if ($account_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'accountId' . '}',
+                ObjectSerializer::toPathValue($account_id),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation getAccountConcentrationAnalytics
+     *
+     * Get Account Concentration
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  int|null $top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountConcentrationAnalytics'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\PositionConcentrationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function getAccountConcentrationAnalytics(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?int $top = 5,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountConcentrationAnalytics'][0]
+    ): \Finatic\Server\Model\PositionConcentrationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->getAccountConcentrationAnalyticsWithHttpInfo($account_id, $as_of, $top, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getAccountConcentrationAnalyticsWithHttpInfo
+     *
+     * Get Account Concentration
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  int|null $top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountConcentrationAnalytics'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\PositionConcentrationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getAccountConcentrationAnalyticsWithHttpInfo(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?int $top = 5,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountConcentrationAnalytics'][0]
+    ): array
+    {
+        $request = $this->getAccountConcentrationAnalyticsRequest($account_id, $as_of, $top, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\PositionConcentrationEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\PositionConcentrationEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\PositionConcentrationEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getAccountConcentrationAnalyticsAsync
+     *
+     * Get Account Concentration
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  int|null $top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountConcentrationAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getAccountConcentrationAnalyticsAsync(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?int $top = 5,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountConcentrationAnalytics'][0]
+    ): PromiseInterface
+    {
+        return $this->getAccountConcentrationAnalyticsAsyncWithHttpInfo($account_id, $as_of, $top, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getAccountConcentrationAnalyticsAsyncWithHttpInfo
+     *
+     * Get Account Concentration
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  int|null $top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountConcentrationAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getAccountConcentrationAnalyticsAsyncWithHttpInfo(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?int $top = 5,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountConcentrationAnalytics'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\PositionConcentrationEnvelope';
+        $request = $this->getAccountConcentrationAnalyticsRequest($account_id, $as_of, $top, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getAccountConcentrationAnalytics'
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  int|null $top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountConcentrationAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getAccountConcentrationAnalyticsRequest(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?int $top = 5,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountConcentrationAnalytics'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'account_id' is set
+        if ($account_id === null || (is_array($account_id) && count($account_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $account_id when calling getAccountConcentrationAnalytics'
+            );
+        }
+
+
+        if ($top !== null && $top > 25) {
+            throw new InvalidArgumentException('invalid value for "$top" when calling AccountsApi.getAccountConcentrationAnalytics, must be smaller than or equal to 25.');
+        }
+        if ($top !== null && $top < 1) {
+            throw new InvalidArgumentException('invalid value for "$top" when calling AccountsApi.getAccountConcentrationAnalytics, must be bigger than or equal to 1.');
+        }
+        
+
+
+        $resourcePath = '/api/v1/accounts/{accountId}/analytics/concentration';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $as_of,
+            'asOf', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $top,
+            'top', // param base name
+            'integer', // openApiType
             'form', // style
             true, // explode
             false // required
@@ -1575,6 +2567,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRealizedPnl'] to see the possible values for this operation
      *
@@ -1586,11 +2579,12 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountRealizedPnl'][0]
     ): \Finatic\Server\Model\AccountRealizedPnlEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
-        list($response) = $this->getAccountRealizedPnlWithHttpInfo($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+        list($response) = $this->getAccountRealizedPnlWithHttpInfo($account_id, $start_date, $end_date, $base_currency, $x_finatic_environment, $contentType);
         return $response;
     }
 
@@ -1602,6 +2596,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRealizedPnl'] to see the possible values for this operation
      *
@@ -1613,11 +2608,12 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountRealizedPnl'][0]
     ): array
     {
-        $request = $this->getAccountRealizedPnlRequest($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+        $request = $this->getAccountRealizedPnlRequest($account_id, $start_date, $end_date, $base_currency, $x_finatic_environment, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -1819,6 +2815,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRealizedPnl'] to see the possible values for this operation
      *
@@ -1829,11 +2826,12 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountRealizedPnl'][0]
     ): PromiseInterface
     {
-        return $this->getAccountRealizedPnlAsyncWithHttpInfo($account_id, $start_date, $end_date, $x_finatic_environment, $contentType)
+        return $this->getAccountRealizedPnlAsyncWithHttpInfo($account_id, $start_date, $end_date, $base_currency, $x_finatic_environment, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -1849,6 +2847,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRealizedPnl'] to see the possible values for this operation
      *
@@ -1859,12 +2858,13 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountRealizedPnl'][0]
     ): PromiseInterface
     {
         $returnType = '\Finatic\Server\Model\AccountRealizedPnlEnvelope';
-        $request = $this->getAccountRealizedPnlRequest($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+        $request = $this->getAccountRealizedPnlRequest($account_id, $start_date, $end_date, $base_currency, $x_finatic_environment, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -1908,6 +2908,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRealizedPnl'] to see the possible values for this operation
      *
@@ -1918,6 +2919,7 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountRealizedPnl'][0]
     ): Request
@@ -1929,6 +2931,7 @@ class AccountsApi
                 'Missing the required parameter $account_id when calling getAccountRealizedPnl'
             );
         }
+
 
 
 
@@ -1954,6 +2957,15 @@ class AccountsApi
         $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
             $end_date,
             'endDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $base_currency,
+            'baseCurrency', // param base name
             'string', // openApiType
             'form', // style
             true, // explode
@@ -2570,6 +3582,503 @@ class AccountsApi
     }
 
     /**
+     * Operation getAccountRiskAdjustedAnalytics
+     *
+     * Get Account Risk Adjusted Returns
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRiskAdjustedAnalytics'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\RiskAdjustedReturnsEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function getAccountRiskAdjustedAnalytics(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?float $risk_free_rate = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountRiskAdjustedAnalytics'][0]
+    ): \Finatic\Server\Model\RiskAdjustedReturnsEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->getAccountRiskAdjustedAnalyticsWithHttpInfo($account_id, $start_date, $end_date, $risk_free_rate, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getAccountRiskAdjustedAnalyticsWithHttpInfo
+     *
+     * Get Account Risk Adjusted Returns
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRiskAdjustedAnalytics'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\RiskAdjustedReturnsEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getAccountRiskAdjustedAnalyticsWithHttpInfo(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?float $risk_free_rate = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountRiskAdjustedAnalytics'][0]
+    ): array
+    {
+        $request = $this->getAccountRiskAdjustedAnalyticsRequest($account_id, $start_date, $end_date, $risk_free_rate, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\RiskAdjustedReturnsEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\RiskAdjustedReturnsEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\RiskAdjustedReturnsEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getAccountRiskAdjustedAnalyticsAsync
+     *
+     * Get Account Risk Adjusted Returns
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRiskAdjustedAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getAccountRiskAdjustedAnalyticsAsync(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?float $risk_free_rate = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountRiskAdjustedAnalytics'][0]
+    ): PromiseInterface
+    {
+        return $this->getAccountRiskAdjustedAnalyticsAsyncWithHttpInfo($account_id, $start_date, $end_date, $risk_free_rate, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getAccountRiskAdjustedAnalyticsAsyncWithHttpInfo
+     *
+     * Get Account Risk Adjusted Returns
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRiskAdjustedAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getAccountRiskAdjustedAnalyticsAsyncWithHttpInfo(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?float $risk_free_rate = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountRiskAdjustedAnalytics'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\RiskAdjustedReturnsEnvelope';
+        $request = $this->getAccountRiskAdjustedAnalyticsRequest($account_id, $start_date, $end_date, $risk_free_rate, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getAccountRiskAdjustedAnalytics'
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRiskAdjustedAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getAccountRiskAdjustedAnalyticsRequest(
+        string $account_id,
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?float $risk_free_rate = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getAccountRiskAdjustedAnalytics'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'account_id' is set
+        if ($account_id === null || (is_array($account_id) && count($account_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $account_id when calling getAccountRiskAdjustedAnalytics'
+            );
+        }
+
+
+
+        if ($risk_free_rate !== null && $risk_free_rate > 1) {
+            throw new InvalidArgumentException('invalid value for "$risk_free_rate" when calling AccountsApi.getAccountRiskAdjustedAnalytics, must be smaller than or equal to 1.');
+        }
+        if ($risk_free_rate !== null && $risk_free_rate < 0) {
+            throw new InvalidArgumentException('invalid value for "$risk_free_rate" when calling AccountsApi.getAccountRiskAdjustedAnalytics, must be bigger than or equal to 0.');
+        }
+        
+
+
+        $resourcePath = '/api/v1/accounts/{accountId}/analytics/risk-adjusted';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $start_date,
+            'startDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $end_date,
+            'endDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $risk_free_rate,
+            'riskFreeRate', // param base name
+            'number', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+        // path params
+        if ($account_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'accountId' . '}',
+                ObjectSerializer::toPathValue($account_id),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
      * Operation getAccountValueHistory
      *
      * Get Account Value History
@@ -2577,6 +4086,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountValueHistory'] to see the possible values for this operation
      *
@@ -2588,11 +4098,12 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountValueHistory'][0]
     ): \Finatic\Server\Model\AccountValueHistoryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
-        list($response) = $this->getAccountValueHistoryWithHttpInfo($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+        list($response) = $this->getAccountValueHistoryWithHttpInfo($account_id, $start_date, $end_date, $base_currency, $x_finatic_environment, $contentType);
         return $response;
     }
 
@@ -2604,6 +4115,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountValueHistory'] to see the possible values for this operation
      *
@@ -2615,11 +4127,12 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountValueHistory'][0]
     ): array
     {
-        $request = $this->getAccountValueHistoryRequest($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+        $request = $this->getAccountValueHistoryRequest($account_id, $start_date, $end_date, $base_currency, $x_finatic_environment, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -2821,6 +4334,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountValueHistory'] to see the possible values for this operation
      *
@@ -2831,11 +4345,12 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountValueHistory'][0]
     ): PromiseInterface
     {
-        return $this->getAccountValueHistoryAsyncWithHttpInfo($account_id, $start_date, $end_date, $x_finatic_environment, $contentType)
+        return $this->getAccountValueHistoryAsyncWithHttpInfo($account_id, $start_date, $end_date, $base_currency, $x_finatic_environment, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -2851,6 +4366,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountValueHistory'] to see the possible values for this operation
      *
@@ -2861,12 +4377,13 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountValueHistory'][0]
     ): PromiseInterface
     {
         $returnType = '\Finatic\Server\Model\AccountValueHistoryEnvelope';
-        $request = $this->getAccountValueHistoryRequest($account_id, $start_date, $end_date, $x_finatic_environment, $contentType);
+        $request = $this->getAccountValueHistoryRequest($account_id, $start_date, $end_date, $base_currency, $x_finatic_environment, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -2910,6 +4427,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountValueHistory'] to see the possible values for this operation
      *
@@ -2920,6 +4438,7 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountValueHistory'][0]
     ): Request
@@ -2931,6 +4450,7 @@ class AccountsApi
                 'Missing the required parameter $account_id when calling getAccountValueHistory'
             );
         }
+
 
 
 
@@ -2956,6 +4476,15 @@ class AccountsApi
         $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
             $end_date,
             'endDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $base_currency,
+            'baseCurrency', // param base name
             'string', // openApiType
             'form', // style
             true, // explode
@@ -3047,6 +4576,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
      *
@@ -3057,11 +4587,12 @@ class AccountsApi
     public function getAllocation(
         ?\DateTime $as_of = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAllocation'][0]
     ): \Finatic\Server\Model\AccountAllocationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
-        list($response) = $this->getAllocationWithHttpInfo($as_of, $account_mode, $x_finatic_environment, $contentType);
+        list($response) = $this->getAllocationWithHttpInfo($as_of, $account_mode, $base_currency, $x_finatic_environment, $contentType);
         return $response;
     }
 
@@ -3072,6 +4603,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
      *
@@ -3082,11 +4614,12 @@ class AccountsApi
     public function getAllocationWithHttpInfo(
         ?\DateTime $as_of = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAllocation'][0]
     ): array
     {
-        $request = $this->getAllocationRequest($as_of, $account_mode, $x_finatic_environment, $contentType);
+        $request = $this->getAllocationRequest($as_of, $account_mode, $base_currency, $x_finatic_environment, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -3287,6 +4820,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
      *
@@ -3296,11 +4830,12 @@ class AccountsApi
     public function getAllocationAsync(
         ?\DateTime $as_of = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAllocation'][0]
     ): PromiseInterface
     {
-        return $this->getAllocationAsyncWithHttpInfo($as_of, $account_mode, $x_finatic_environment, $contentType)
+        return $this->getAllocationAsyncWithHttpInfo($as_of, $account_mode, $base_currency, $x_finatic_environment, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -3315,6 +4850,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
      *
@@ -3324,12 +4860,13 @@ class AccountsApi
     public function getAllocationAsyncWithHttpInfo(
         ?\DateTime $as_of = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAllocation'][0]
     ): PromiseInterface
     {
         $returnType = '\Finatic\Server\Model\AccountAllocationEnvelope';
-        $request = $this->getAllocationRequest($as_of, $account_mode, $x_finatic_environment, $contentType);
+        $request = $this->getAllocationRequest($as_of, $account_mode, $base_currency, $x_finatic_environment, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -3372,6 +4909,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAllocation'] to see the possible values for this operation
      *
@@ -3381,10 +4919,12 @@ class AccountsApi
     public function getAllocationRequest(
         ?\DateTime $as_of = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAllocation'][0]
     ): Request
     {
+
 
 
 
@@ -3402,6 +4942,953 @@ class AccountsApi
             $as_of,
             'asOf', // param base name
             'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $account_mode,
+            'accountMode', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $base_currency,
+            'baseCurrency', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation getBehaviorAnalytics
+     *
+     * Get Accounts Trading Behavior
+     *
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getBehaviorAnalytics'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\TradingBehaviorEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function getBehaviorAnalytics(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getBehaviorAnalytics'][0]
+    ): \Finatic\Server\Model\TradingBehaviorEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->getBehaviorAnalyticsWithHttpInfo($start_date, $end_date, $account_mode, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getBehaviorAnalyticsWithHttpInfo
+     *
+     * Get Accounts Trading Behavior
+     *
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getBehaviorAnalytics'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\TradingBehaviorEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getBehaviorAnalyticsWithHttpInfo(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getBehaviorAnalytics'][0]
+    ): array
+    {
+        $request = $this->getBehaviorAnalyticsRequest($start_date, $end_date, $account_mode, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\TradingBehaviorEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\TradingBehaviorEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\TradingBehaviorEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getBehaviorAnalyticsAsync
+     *
+     * Get Accounts Trading Behavior
+     *
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getBehaviorAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getBehaviorAnalyticsAsync(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getBehaviorAnalytics'][0]
+    ): PromiseInterface
+    {
+        return $this->getBehaviorAnalyticsAsyncWithHttpInfo($start_date, $end_date, $account_mode, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getBehaviorAnalyticsAsyncWithHttpInfo
+     *
+     * Get Accounts Trading Behavior
+     *
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getBehaviorAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getBehaviorAnalyticsAsyncWithHttpInfo(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getBehaviorAnalytics'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\TradingBehaviorEnvelope';
+        $request = $this->getBehaviorAnalyticsRequest($start_date, $end_date, $account_mode, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getBehaviorAnalytics'
+     *
+     * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getBehaviorAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getBehaviorAnalyticsRequest(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getBehaviorAnalytics'][0]
+    ): Request
+    {
+
+
+
+
+
+
+        $resourcePath = '/api/v1/accounts/analytics/behavior';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $start_date,
+            'startDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $end_date,
+            'endDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $account_mode,
+            'accountMode', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation getConcentrationAnalytics
+     *
+     * Get Accounts Concentration
+     *
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  int|null $top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getConcentrationAnalytics'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\PositionConcentrationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function getConcentrationAnalytics(
+        ?\DateTime $as_of = null,
+        ?int $top = 5,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getConcentrationAnalytics'][0]
+    ): \Finatic\Server\Model\PositionConcentrationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->getConcentrationAnalyticsWithHttpInfo($as_of, $top, $account_mode, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getConcentrationAnalyticsWithHttpInfo
+     *
+     * Get Accounts Concentration
+     *
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  int|null $top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getConcentrationAnalytics'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\PositionConcentrationEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getConcentrationAnalyticsWithHttpInfo(
+        ?\DateTime $as_of = null,
+        ?int $top = 5,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getConcentrationAnalytics'][0]
+    ): array
+    {
+        $request = $this->getConcentrationAnalyticsRequest($as_of, $top, $account_mode, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\PositionConcentrationEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\PositionConcentrationEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\PositionConcentrationEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getConcentrationAnalyticsAsync
+     *
+     * Get Accounts Concentration
+     *
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  int|null $top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getConcentrationAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getConcentrationAnalyticsAsync(
+        ?\DateTime $as_of = null,
+        ?int $top = 5,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getConcentrationAnalytics'][0]
+    ): PromiseInterface
+    {
+        return $this->getConcentrationAnalyticsAsyncWithHttpInfo($as_of, $top, $account_mode, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getConcentrationAnalyticsAsyncWithHttpInfo
+     *
+     * Get Accounts Concentration
+     *
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  int|null $top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getConcentrationAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getConcentrationAnalyticsAsyncWithHttpInfo(
+        ?\DateTime $as_of = null,
+        ?int $top = 5,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getConcentrationAnalytics'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\PositionConcentrationEnvelope';
+        $request = $this->getConcentrationAnalyticsRequest($as_of, $top, $account_mode, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getConcentrationAnalytics'
+     *
+     * @param  \DateTime|null $as_of Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     * @param  int|null $top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getConcentrationAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getConcentrationAnalyticsRequest(
+        ?\DateTime $as_of = null,
+        ?int $top = 5,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getConcentrationAnalytics'][0]
+    ): Request
+    {
+
+
+        if ($top !== null && $top > 25) {
+            throw new InvalidArgumentException('invalid value for "$top" when calling AccountsApi.getConcentrationAnalytics, must be smaller than or equal to 25.');
+        }
+        if ($top !== null && $top < 1) {
+            throw new InvalidArgumentException('invalid value for "$top" when calling AccountsApi.getConcentrationAnalytics, must be bigger than or equal to 1.');
+        }
+        
+
+
+
+        $resourcePath = '/api/v1/accounts/analytics/concentration';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $as_of,
+            'asOf', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $top,
+            'top', // param base name
+            'integer', // openApiType
             'form', // style
             true, // explode
             false // required
@@ -4427,6 +6914,7 @@ class AccountsApi
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
      *
@@ -4438,11 +6926,12 @@ class AccountsApi
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRealizedPnl'][0]
     ): \Finatic\Server\Model\AccountRealizedPnlEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
-        list($response) = $this->getRealizedPnlWithHttpInfo($start_date, $end_date, $account_mode, $x_finatic_environment, $contentType);
+        list($response) = $this->getRealizedPnlWithHttpInfo($start_date, $end_date, $account_mode, $base_currency, $x_finatic_environment, $contentType);
         return $response;
     }
 
@@ -4454,6 +6943,7 @@ class AccountsApi
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
      *
@@ -4465,11 +6955,12 @@ class AccountsApi
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRealizedPnl'][0]
     ): array
     {
-        $request = $this->getRealizedPnlRequest($start_date, $end_date, $account_mode, $x_finatic_environment, $contentType);
+        $request = $this->getRealizedPnlRequest($start_date, $end_date, $account_mode, $base_currency, $x_finatic_environment, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -4671,6 +7162,7 @@ class AccountsApi
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
      *
@@ -4681,11 +7173,12 @@ class AccountsApi
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRealizedPnl'][0]
     ): PromiseInterface
     {
-        return $this->getRealizedPnlAsyncWithHttpInfo($start_date, $end_date, $account_mode, $x_finatic_environment, $contentType)
+        return $this->getRealizedPnlAsyncWithHttpInfo($start_date, $end_date, $account_mode, $base_currency, $x_finatic_environment, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -4701,6 +7194,7 @@ class AccountsApi
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
      *
@@ -4711,12 +7205,13 @@ class AccountsApi
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRealizedPnl'][0]
     ): PromiseInterface
     {
         $returnType = '\Finatic\Server\Model\AccountRealizedPnlEnvelope';
-        $request = $this->getRealizedPnlRequest($start_date, $end_date, $account_mode, $x_finatic_environment, $contentType);
+        $request = $this->getRealizedPnlRequest($start_date, $end_date, $account_mode, $base_currency, $x_finatic_environment, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -4760,6 +7255,7 @@ class AccountsApi
      * @param  \DateTime|null $start_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  \DateTime|null $end_date Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRealizedPnl'] to see the possible values for this operation
      *
@@ -4770,10 +7266,12 @@ class AccountsApi
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRealizedPnl'][0]
     ): Request
     {
+
 
 
 
@@ -4801,6 +7299,507 @@ class AccountsApi
             $end_date,
             'endDate', // param base name
             'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $account_mode,
+            'accountMode', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $base_currency,
+            'baseCurrency', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation getRiskAdjustedAnalytics
+     *
+     * Get Accounts Risk Adjusted Returns
+     *
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRiskAdjustedAnalytics'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\RiskAdjustedReturnsEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function getRiskAdjustedAnalytics(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?float $risk_free_rate = null,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getRiskAdjustedAnalytics'][0]
+    ): \Finatic\Server\Model\RiskAdjustedReturnsEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->getRiskAdjustedAnalyticsWithHttpInfo($start_date, $end_date, $risk_free_rate, $account_mode, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getRiskAdjustedAnalyticsWithHttpInfo
+     *
+     * Get Accounts Risk Adjusted Returns
+     *
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRiskAdjustedAnalytics'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\RiskAdjustedReturnsEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getRiskAdjustedAnalyticsWithHttpInfo(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?float $risk_free_rate = null,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getRiskAdjustedAnalytics'][0]
+    ): array
+    {
+        $request = $this->getRiskAdjustedAnalyticsRequest($start_date, $end_date, $risk_free_rate, $account_mode, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\RiskAdjustedReturnsEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\RiskAdjustedReturnsEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\RiskAdjustedReturnsEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getRiskAdjustedAnalyticsAsync
+     *
+     * Get Accounts Risk Adjusted Returns
+     *
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRiskAdjustedAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getRiskAdjustedAnalyticsAsync(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?float $risk_free_rate = null,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getRiskAdjustedAnalytics'][0]
+    ): PromiseInterface
+    {
+        return $this->getRiskAdjustedAnalyticsAsyncWithHttpInfo($start_date, $end_date, $risk_free_rate, $account_mode, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getRiskAdjustedAnalyticsAsyncWithHttpInfo
+     *
+     * Get Accounts Risk Adjusted Returns
+     *
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRiskAdjustedAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getRiskAdjustedAnalyticsAsyncWithHttpInfo(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?float $risk_free_rate = null,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getRiskAdjustedAnalytics'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\RiskAdjustedReturnsEnvelope';
+        $request = $this->getRiskAdjustedAnalyticsRequest($start_date, $end_date, $risk_free_rate, $account_mode, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getRiskAdjustedAnalytics'
+     *
+     * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRiskAdjustedAnalytics'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getRiskAdjustedAnalyticsRequest(
+        ?\DateTime $start_date = null,
+        ?\DateTime $end_date = null,
+        ?float $risk_free_rate = null,
+        ?string $account_mode = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getRiskAdjustedAnalytics'][0]
+    ): Request
+    {
+
+
+
+        if ($risk_free_rate !== null && $risk_free_rate > 1) {
+            throw new InvalidArgumentException('invalid value for "$risk_free_rate" when calling AccountsApi.getRiskAdjustedAnalytics, must be smaller than or equal to 1.');
+        }
+        if ($risk_free_rate !== null && $risk_free_rate < 0) {
+            throw new InvalidArgumentException('invalid value for "$risk_free_rate" when calling AccountsApi.getRiskAdjustedAnalytics, must be bigger than or equal to 0.');
+        }
+        
+
+
+
+        $resourcePath = '/api/v1/accounts/analytics/risk-adjusted';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $start_date,
+            'startDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $end_date,
+            'endDate', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $risk_free_rate,
+            'riskFreeRate', // param base name
+            'number', // openApiType
             'form', // style
             true, // explode
             false // required
@@ -5325,6 +8324,7 @@ class AccountsApi
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
      *
@@ -5337,11 +8337,12 @@ class AccountsApi
         ?\DateTime $end_date = null,
         ?string $group_by = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getValueHistory'][0]
     ): \Finatic\Server\Model\AccountValueHistoryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
-        list($response) = $this->getValueHistoryWithHttpInfo($start_date, $end_date, $group_by, $account_mode, $x_finatic_environment, $contentType);
+        list($response) = $this->getValueHistoryWithHttpInfo($start_date, $end_date, $group_by, $account_mode, $base_currency, $x_finatic_environment, $contentType);
         return $response;
     }
 
@@ -5354,6 +8355,7 @@ class AccountsApi
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
      *
@@ -5366,11 +8368,12 @@ class AccountsApi
         ?\DateTime $end_date = null,
         ?string $group_by = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getValueHistory'][0]
     ): array
     {
-        $request = $this->getValueHistoryRequest($start_date, $end_date, $group_by, $account_mode, $x_finatic_environment, $contentType);
+        $request = $this->getValueHistoryRequest($start_date, $end_date, $group_by, $account_mode, $base_currency, $x_finatic_environment, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -5573,6 +8576,7 @@ class AccountsApi
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
      *
@@ -5584,11 +8588,12 @@ class AccountsApi
         ?\DateTime $end_date = null,
         ?string $group_by = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getValueHistory'][0]
     ): PromiseInterface
     {
-        return $this->getValueHistoryAsyncWithHttpInfo($start_date, $end_date, $group_by, $account_mode, $x_finatic_environment, $contentType)
+        return $this->getValueHistoryAsyncWithHttpInfo($start_date, $end_date, $group_by, $account_mode, $base_currency, $x_finatic_environment, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -5605,6 +8610,7 @@ class AccountsApi
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
      *
@@ -5616,12 +8622,13 @@ class AccountsApi
         ?\DateTime $end_date = null,
         ?string $group_by = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getValueHistory'][0]
     ): PromiseInterface
     {
         $returnType = '\Finatic\Server\Model\AccountValueHistoryEnvelope';
-        $request = $this->getValueHistoryRequest($start_date, $end_date, $group_by, $account_mode, $x_finatic_environment, $contentType);
+        $request = $this->getValueHistoryRequest($start_date, $end_date, $group_by, $account_mode, $base_currency, $x_finatic_environment, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -5666,6 +8673,7 @@ class AccountsApi
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      * @param  string|null $group_by Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     * @param  string|null $base_currency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getValueHistory'] to see the possible values for this operation
      *
@@ -5677,10 +8685,12 @@ class AccountsApi
         ?\DateTime $end_date = null,
         ?string $group_by = null,
         ?string $account_mode = null,
+        ?string $base_currency = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getValueHistory'][0]
     ): Request
     {
+
 
 
 
@@ -5731,12 +8741,949 @@ class AccountsApi
             true, // explode
             false // required
         ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $base_currency,
+            'baseCurrency', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
 
         // header params
         if ($x_finatic_environment !== null) {
             $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
         }
 
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation listAccountHoldings
+     *
+     * Get Account Holdings As Of
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAccountHoldings'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\HoldingsAsOfEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function listAccountHoldings(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listAccountHoldings'][0]
+    ): \Finatic\Server\Model\HoldingsAsOfEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->listAccountHoldingsWithHttpInfo($account_id, $as_of, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation listAccountHoldingsWithHttpInfo
+     *
+     * Get Account Holdings As Of
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAccountHoldings'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\HoldingsAsOfEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function listAccountHoldingsWithHttpInfo(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listAccountHoldings'][0]
+    ): array
+    {
+        $request = $this->listAccountHoldingsRequest($account_id, $as_of, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\HoldingsAsOfEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\HoldingsAsOfEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\HoldingsAsOfEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation listAccountHoldingsAsync
+     *
+     * Get Account Holdings As Of
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAccountHoldings'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function listAccountHoldingsAsync(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listAccountHoldings'][0]
+    ): PromiseInterface
+    {
+        return $this->listAccountHoldingsAsyncWithHttpInfo($account_id, $as_of, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation listAccountHoldingsAsyncWithHttpInfo
+     *
+     * Get Account Holdings As Of
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAccountHoldings'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function listAccountHoldingsAsyncWithHttpInfo(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listAccountHoldings'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\HoldingsAsOfEnvelope';
+        $request = $this->listAccountHoldingsRequest($account_id, $as_of, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'listAccountHoldings'
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime|null $as_of Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAccountHoldings'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function listAccountHoldingsRequest(
+        string $account_id,
+        ?\DateTime $as_of = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listAccountHoldings'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'account_id' is set
+        if ($account_id === null || (is_array($account_id) && count($account_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $account_id when calling listAccountHoldings'
+            );
+        }
+
+
+
+
+        $resourcePath = '/api/v1/accounts/{accountId}/holdings';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $as_of,
+            'asOf', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+        // path params
+        if ($account_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'accountId' . '}',
+                ObjectSerializer::toPathValue($account_id),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation listAccountHoldingsChanges
+     *
+     * Get Account Holding Changes
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime $from Start of the span (exclusive). (required)
+     * @param  \DateTime|null $to End of the span (inclusive); defaults to now. (optional)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAccountHoldingsChanges'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\HoldingChangesEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function listAccountHoldingsChanges(
+        string $account_id,
+        \DateTime $from,
+        ?\DateTime $to = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listAccountHoldingsChanges'][0]
+    ): \Finatic\Server\Model\HoldingChangesEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->listAccountHoldingsChangesWithHttpInfo($account_id, $from, $to, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation listAccountHoldingsChangesWithHttpInfo
+     *
+     * Get Account Holding Changes
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime $from Start of the span (exclusive). (required)
+     * @param  \DateTime|null $to End of the span (inclusive); defaults to now. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAccountHoldingsChanges'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\HoldingChangesEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function listAccountHoldingsChangesWithHttpInfo(
+        string $account_id,
+        \DateTime $from,
+        ?\DateTime $to = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listAccountHoldingsChanges'][0]
+    ): array
+    {
+        $request = $this->listAccountHoldingsChangesRequest($account_id, $from, $to, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\HoldingChangesEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\HoldingChangesEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\HoldingChangesEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation listAccountHoldingsChangesAsync
+     *
+     * Get Account Holding Changes
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime $from Start of the span (exclusive). (required)
+     * @param  \DateTime|null $to End of the span (inclusive); defaults to now. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAccountHoldingsChanges'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function listAccountHoldingsChangesAsync(
+        string $account_id,
+        \DateTime $from,
+        ?\DateTime $to = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listAccountHoldingsChanges'][0]
+    ): PromiseInterface
+    {
+        return $this->listAccountHoldingsChangesAsyncWithHttpInfo($account_id, $from, $to, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation listAccountHoldingsChangesAsyncWithHttpInfo
+     *
+     * Get Account Holding Changes
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime $from Start of the span (exclusive). (required)
+     * @param  \DateTime|null $to End of the span (inclusive); defaults to now. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAccountHoldingsChanges'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function listAccountHoldingsChangesAsyncWithHttpInfo(
+        string $account_id,
+        \DateTime $from,
+        ?\DateTime $to = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listAccountHoldingsChanges'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\HoldingChangesEnvelope';
+        $request = $this->listAccountHoldingsChangesRequest($account_id, $from, $to, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'listAccountHoldingsChanges'
+     *
+     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+     * @param  \DateTime $from Start of the span (exclusive). (required)
+     * @param  \DateTime|null $to End of the span (inclusive); defaults to now. (optional)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAccountHoldingsChanges'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function listAccountHoldingsChangesRequest(
+        string $account_id,
+        \DateTime $from,
+        ?\DateTime $to = null,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listAccountHoldingsChanges'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'account_id' is set
+        if ($account_id === null || (is_array($account_id) && count($account_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $account_id when calling listAccountHoldingsChanges'
+            );
+        }
+
+        // verify the required parameter 'from' is set
+        if ($from === null || (is_array($from) && count($from) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $from when calling listAccountHoldingsChanges'
+            );
+        }
+
+
+
+
+        $resourcePath = '/api/v1/accounts/{accountId}/holdings/changes';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $from,
+            'from', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            true // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $to,
+            'to', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+        // path params
+        if ($account_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'accountId' . '}',
+                ObjectSerializer::toPathValue($account_id),
+                $resourcePath
+            );
+        }
 
 
         $headers = $this->headerSelector->selectHeaders(
