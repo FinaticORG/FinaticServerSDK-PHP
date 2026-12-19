@@ -58,3 +58,9 @@ Locally: `GH_TOKEN=... scripts/pull_spec.sh main && scripts/generate.sh`.
 
 Versions follow semver; Composer reads them from the git tags, so
 `composer.json` carries no `version` field.
+
+## Sources of truth
+
+The API surface of this SDK has one owner: the published Finatic API contract (OpenAPI), pulled into `spec/` by `scripts/pull_spec.sh`. Files generated from it (`scripts/generate.sh`) must not be edited by hand; `scripts/check_drift.sh` (the CI gate) fails when the committed generated code is not reproducible from `spec/`. If an operation, field or enum value is wrong, fix the contract in the API and regenerate here.
+
+Webhook event names, signature verification rules and error codes also come from the API contract and documentation, not from this repository.
