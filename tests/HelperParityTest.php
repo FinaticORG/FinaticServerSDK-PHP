@@ -63,7 +63,8 @@ final class HelperParityTest extends TestCase
             $err = \Finatic\Server\FinaticApiException::fromApiException($e);
             self::assertSame(429, $err->statusCode);
             self::assertSame(120.0, $err->retryAfter);
-            self::assertSame('rate_limit', $err->category);
+            self::assertSame('RATE_LIMITED', $err->category);
+            self::assertTrue($err->retryable);
             self::assertSame('t9', $err->traceId);
         }
         self::assertCount(1, $this->seen);
