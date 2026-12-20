@@ -34,6 +34,10 @@ final class RealtimeClient
     public const BACKOFF_BASE_SECONDS = 0.5;
     public const BACKOFF_MAX_SECONDS = 30.0;
     public const DEDUPE_CAPACITY = 1000;
+    /** Frames per second the server accepts when its ready frame carries no limit. */
+    public const DEFAULT_MESSAGES_PER_SECOND = 10;
+    /** Extra wait (seconds) past the one-second window, so clock skew cannot put a frame inside it. */
+    public const PACING_MARGIN_SECONDS = 0.05;
     private const FATAL_TICKET_STATUSES = [400, 401, 403, 404, 422];
 
     /** @var array<string,array{events:?list<string>,accounts:?list<string>,handler:callable}> */
@@ -50,6 +54,11 @@ final class RealtimeClient
     private ?RealtimeError $lastError = null;
     private ?RealtimeSocket $socket = null;
     private bool $ready = false;
+    /** @var list<string> frames waiting for room in the one-second window (in order) */
+    private array $outbox = [];
+    /** @var list<float> times of the last `rateLimit` sends on this socket */
+    private array $sentAt = [];
+    private int $rateLimit = self::DEFAULT_MESSAGES_PER_SECOND;
     private int $attempt = 0;
     private int $nextSubscriptionId = 1;
     private ?int $lastSequence = null;
@@ -62,6 +71,7 @@ final class RealtimeClient
     private $getTicket;
     /** @var callable(string):RealtimeSocket */
     private $socketFactory;
+    private string $websocketClass;
     /** @var callable(float):void */
     private $sleep;
     /** @var callable():float */
@@ -72,6 +82,7 @@ final class RealtimeClient
     /**
      * Options:
      *  - socket_factory (callable(string $url): RealtimeSocket): default uses textalk/websocket
+     *  - websocket_class (string): client class of the default transport (default textalk's \WebSocket\Client)
      *  - heartbeat_seconds (float, default 30; the server's ready frame may override it)
      *  - sleep (callable(float)), random (callable(): float in [0,1)), now (callable(): float): injectable for tests
      *
@@ -100,6 +111,7 @@ final class RealtimeClient
     {
         $this->getTicket = $getTicket;
         $this->socketFactory = $options['socket_factory'] ?? null; // resolved on first connect so realtime() works without the websocket package
+        $this->websocketClass = (string) ($options['websocket_class'] ?? TextalkSocket::CLIENT_CLASS);
         $this->heartbeat = (float) ($options['heartbeat_seconds'] ?? self::PING_INTERVAL_SECONDS);
         $this->sleep = $options['sleep'] ?? static function (float $seconds): void {
             usleep((int) round($seconds * 1_000_000));
@@ -170,7 +182,9 @@ final class RealtimeClient
     /**
      * Missed events cannot be replayed: reload state through REST.
      *
-     * @param callable(array{action:string,fromSequence:int,earliestSequence:int,latestSequence:int}):void $listener
+     * `earliestSequence` is null when the server has nothing buffered.
+     *
+     * @param callable(array{action:string,fromSequence:int,earliestSequence:?int,latestSequence:int}):void $listener
      * @return \Closure():void
      */
     public function onResumeGap(callable $listener): \Closure
@@ -202,16 +216,23 @@ final class RealtimeClient
                 $this->connect();
                 continue;
             }
-            $timeout = max(0.01, $this->nextPingAt - ($this->now)());
-            $message = $this->socket->receive($timeout);
+            $this->flushOutbox();
+            $wakeAt = $this->nextPingAt;
+            if ($this->outbox !== []) {
+                $wakeAt = min($wakeAt, ($this->now)() + $this->windowWait());
+            }
+            $message = $this->socket->receive(max(0.01, $wakeAt - ($this->now)()));
             if (is_string($message)) {
                 $this->handleMessage($message);
             } elseif (is_int($message)) {
                 $this->socket = null;
                 $this->handleClose($message);
             }
-            if (!$this->stopped && $this->socket !== null && $this->ready && ($this->now)() >= $this->nextPingAt) {
-                $this->ping();
+            if (!$this->stopped && $this->socket !== null) {
+                $this->flushOutbox();
+                if ($this->ready && ($this->now)() >= $this->nextPingAt) {
+                    $this->ping();
+                }
             }
         }
     }
@@ -268,7 +289,7 @@ final class RealtimeClient
         $base = $ticket['url'];
         $url = $base . (str_contains($base, '?') ? '&' : '?') . 'ticket=' . rawurlencode($ticket['ticket']);
         try {
-            $this->socketFactory ??= self::defaultSocketFactory();
+            $this->socketFactory ??= self::defaultSocketFactory($this->websocketClass);
         } catch (\LogicException $e) {
             $this->fail(new RealtimeError($e->getMessage(), 'no_websocket', null, $e));
             return;
@@ -282,6 +303,8 @@ final class RealtimeClient
         // Until the ready frame arrives, wake at least every heartbeat.
         $this->nextPingAt = ($this->now)() + $this->heartbeat;
         $this->pendingPings = 0;
+        $this->outbox = [];
+        $this->sentAt = [];
     }
 
     private function handleClose(int $code): void
@@ -314,6 +337,8 @@ final class RealtimeClient
     private function dropSocket(): void
     {
         $this->ready = false;
+        $this->outbox = [];
+        $this->sentAt = [];
         $socket = $this->socket;
         $this->socket = null;
         if ($socket !== null) {
@@ -378,6 +403,9 @@ final class RealtimeClient
     {
         $this->ready = true;
         $this->attempt = 0;
+        $limits = $frame['limits'] ?? null;
+        $perSecond = is_array($limits) ? ($limits['maxMessagesPerSecond'] ?? null) : null;
+        $this->rateLimit = is_int($perSecond) && $perSecond > 0 ? $perSecond : self::DEFAULT_MESSAGES_PER_SECOND;
         foreach (array_keys($this->subscriptions) as $id) {
             $this->sendSubscribe($id);
         }
@@ -386,8 +414,9 @@ final class RealtimeClient
         } else {
             $this->send(['type' => 'resume', 'fromSequence' => $this->lastSequence]);
         }
-        if (is_int($frame['heartbeatSeconds'] ?? null) || is_float($frame['heartbeatSeconds'] ?? null)) {
-            $this->heartbeat = (float) $frame['heartbeatSeconds'];
+        $heartbeat = $frame['heartbeatSeconds'] ?? null;
+        if ((is_int($heartbeat) || is_float($heartbeat)) && $heartbeat > 0) {
+            $this->heartbeat = (float) $heartbeat;
         }
         $this->pendingPings = 0;
         $this->nextPingAt = ($this->now)() + $this->heartbeat;
@@ -397,12 +426,17 @@ final class RealtimeClient
     /** @param array<string,mixed> $frame */
     private function handleEvent(array $frame): void
     {
-        $sequence = is_int($frame['sequence'] ?? null) ? $frame['sequence'] : 0;
-        $subscriptionId = is_string($frame['subscriptionId'] ?? null) ? $frame['subscriptionId'] : '';
-        $event = is_array($frame['event'] ?? null) ? $frame['event'] : [];
+        $sequence = $frame['sequence'] ?? null;
+        $subscriptionId = $frame['subscriptionId'] ?? null;
+        $event = $frame['event'] ?? null;
+        // A malformed frame is ignored whole: it must not move the resume position.
+        if (!is_int($sequence) || $sequence < 0 || !is_string($subscriptionId) || !is_array($event) || ($event !== [] && array_is_list($event))) {
+            return;
+        }
         $this->lastSequence = max($this->lastSequence ?? 0, $sequence);
         $subscription = $this->subscriptions[$subscriptionId] ?? null;
-        if ($subscription === null || $this->isDuplicate($subscriptionId, (string) ($event['eventId'] ?? ''))) {
+        $eventId = $event['eventId'] ?? '';
+        if ($subscription === null || $this->isDuplicate($subscriptionId, is_scalar($eventId) ? (string) $eventId : '')) {
             return;
         }
         try {
@@ -429,12 +463,18 @@ final class RealtimeClient
     /** @param array<string,mixed> $frame */
     private function handleResumeGap(array $frame): void
     {
-        $int = static fn (string $k): int => is_int($frame[$k] ?? null) ? $frame[$k] : 0;
+        $from = $frame['fromSequence'] ?? null;
+        $earliest = $frame['earliestSequence'] ?? null;
+        $latest = $frame['latestSequence'] ?? null;
+        // Ignored whole unless valid; earliestSequence is null when nothing is buffered.
+        if (!is_int($from) || $from < 0 || !is_int($latest) || $latest < 0 || ($earliest !== null && (!is_int($earliest) || $earliest < 0))) {
+            return;
+        }
         $gap = [
             'action' => 'refresh_via_rest',
-            'fromSequence' => $int('fromSequence'),
-            'earliestSequence' => $int('earliestSequence'),
-            'latestSequence' => $int('latestSequence'),
+            'fromSequence' => $from,
+            'earliestSequence' => $earliest,
+            'latestSequence' => $latest,
         ];
         // The app reloads state now; later resumes start from the live position.
         $this->lastSequence = max($this->lastSequence ?? 0, $gap['latestSequence']);
@@ -446,7 +486,7 @@ final class RealtimeClient
     /** @param array<string,mixed> $frame */
     private function handleServerError(array $frame): void
     {
-        $code = (string) ($frame['code'] ?? '');
+        $code = is_scalar($frame['code'] ?? null) ? (string) $frame['code'] : '';
         $requestId = is_string($frame['requestId'] ?? null) ? $frame['requestId'] : null;
         $rejected = $requestId !== null && isset($this->subscriptions[$requestId]);
         $this->emitError(new RealtimeError(is_string($frame['message'] ?? null) ? $frame['message'] : $code, $code, $requestId));
@@ -476,9 +516,42 @@ final class RealtimeClient
         $this->send($frame);
     }
 
-    /** @param array<string,mixed> $message */
+    /**
+     * Send now when the one-second window has room, else queue (in order) behind it: the server
+     * drops frames past ready.limits.maxMessagesPerSecond.
+     *
+     * @param array<string,mixed> $message
+     */
     private function send(array $message): void
     {
-        $this->socket?->send((string) json_encode($message));
+        if ($this->socket === null) {
+            return;
+        }
+        $this->outbox[] = (string) json_encode($message);
+        $this->flushOutbox();
+    }
+
+    /** Seconds until one more frame may be sent without exceeding the per-second limit. */
+    private function windowWait(): float
+    {
+        if (count($this->sentAt) < $this->rateLimit) {
+            return 0.0;
+        }
+        $oldest = $this->sentAt[count($this->sentAt) - $this->rateLimit];
+        return max(0.0, $oldest + 1.0 + self::PACING_MARGIN_SECONDS - ($this->now)());
+    }
+
+    private function flushOutbox(): void
+    {
+        while ($this->outbox !== [] && $this->socket !== null && $this->windowWait() === 0.0) {
+            $frame = array_shift($this->outbox);
+            $this->sentAt[] = ($this->now)();
+            $this->sentAt = array_slice($this->sentAt, -$this->rateLimit);
+            try {
+                $this->socket->send($frame);
+            } catch (\Throwable) {
+                // The read side reports the close.
+            }
+        }
     }
 }
