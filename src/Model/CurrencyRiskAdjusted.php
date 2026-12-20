@@ -59,17 +59,17 @@ class CurrencyRiskAdjusted implements ModelInterface, ArrayAccess, JsonSerializa
       */
     protected static array $openAPITypes = [
         'account_ids' => 'string[]',
-        'annualized_return' => 'float',
-        'annualized_volatility' => 'float',
+        'annualized_return' => 'string',
+        'annualized_volatility' => 'string',
         'consistency' => '\Finatic\Server\Model\Consistency',
         'coverage' => '\Finatic\Server\Model\RiskAdjustedCoverage',
         'currency' => 'string',
         'daily_values' => '\Finatic\Server\Model\DailyValue[]',
         'drawdown' => '\Finatic\Server\Model\DrawdownRecovery',
-        'observations_per_year' => 'float',
+        'observations_per_year' => 'string',
         'reason' => 'string',
-        'sharpe' => 'float',
-        'sortino' => 'float'
+        'sharpe' => 'string',
+        'sortino' => 'string'
     ];
 
     /**
@@ -456,9 +456,9 @@ class CurrencyRiskAdjusted implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Gets annualized_return
      *
-     * @return float
+     * @return string
      */
-    public function getAnnualizedReturn(): ?float
+    public function getAnnualizedReturn(): ?string
     {
         return $this->container['annualized_return'];
     }
@@ -466,11 +466,11 @@ class CurrencyRiskAdjusted implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Sets annualized_return
      *
-     * @param float $annualized_return annualized_return
+     * @param string $annualized_return annualized_return
      *
      * @return $this
      */
-    public function setAnnualizedReturn(?float $annualized_return): static
+    public function setAnnualizedReturn(?string $annualized_return): static
     {
         if (is_null($annualized_return)) {
             array_push($this->openAPINullablesSetToNull, 'annualized_return');
@@ -490,9 +490,9 @@ class CurrencyRiskAdjusted implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Gets annualized_volatility
      *
-     * @return float
+     * @return string
      */
-    public function getAnnualizedVolatility(): ?float
+    public function getAnnualizedVolatility(): ?string
     {
         return $this->container['annualized_volatility'];
     }
@@ -500,11 +500,11 @@ class CurrencyRiskAdjusted implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Sets annualized_volatility
      *
-     * @param float $annualized_volatility annualized_volatility
+     * @param string $annualized_volatility annualized_volatility
      *
      * @return $this
      */
-    public function setAnnualizedVolatility(?float $annualized_volatility): static
+    public function setAnnualizedVolatility(?string $annualized_volatility): static
     {
         if (is_null($annualized_volatility)) {
             array_push($this->openAPINullablesSetToNull, 'annualized_volatility');
@@ -666,9 +666,9 @@ class CurrencyRiskAdjusted implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Gets observations_per_year
      *
-     * @return float
+     * @return string
      */
-    public function getObservationsPerYear(): ?float
+    public function getObservationsPerYear(): ?string
     {
         return $this->container['observations_per_year'];
     }
@@ -676,11 +676,11 @@ class CurrencyRiskAdjusted implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Sets observations_per_year
      *
-     * @param float $observations_per_year observations_per_year
+     * @param string $observations_per_year observations_per_year
      *
      * @return $this
      */
-    public function setObservationsPerYear(?float $observations_per_year): static
+    public function setObservationsPerYear(?string $observations_per_year): static
     {
         if (is_null($observations_per_year)) {
             array_push($this->openAPINullablesSetToNull, 'observations_per_year');
@@ -744,9 +744,9 @@ class CurrencyRiskAdjusted implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Gets sharpe
      *
-     * @return float
+     * @return string
      */
-    public function getSharpe(): ?float
+    public function getSharpe(): ?string
     {
         return $this->container['sharpe'];
     }
@@ -754,11 +754,11 @@ class CurrencyRiskAdjusted implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Sets sharpe
      *
-     * @param float $sharpe sharpe
+     * @param string $sharpe sharpe
      *
      * @return $this
      */
-    public function setSharpe(?float $sharpe): static
+    public function setSharpe(?string $sharpe): static
     {
         if (is_null($sharpe)) {
             array_push($this->openAPINullablesSetToNull, 'sharpe');
@@ -778,9 +778,9 @@ class CurrencyRiskAdjusted implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Gets sortino
      *
-     * @return float
+     * @return string
      */
-    public function getSortino(): ?float
+    public function getSortino(): ?string
     {
         return $this->container['sortino'];
     }
@@ -788,11 +788,11 @@ class CurrencyRiskAdjusted implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Sets sortino
      *
-     * @param float $sortino sortino
+     * @param string $sortino sortino
      *
      * @return $this
      */
-    public function setSortino(?float $sortino): static
+    public function setSortino(?string $sortino): static
     {
         if (is_null($sortino)) {
             array_push($this->openAPINullablesSetToNull, 'sortino');

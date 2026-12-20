@@ -59,11 +59,11 @@ class HoldingTime implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'average_hours' => 'float',
-        'average_loss_hours' => 'float',
-        'average_win_hours' => 'float',
+        'average_hours' => 'string',
+        'average_loss_hours' => 'string',
+        'average_win_hours' => 'string',
         'buckets' => '\Finatic\Server\Model\HoldingBucket[]',
-        'median_hours' => 'float'
+        'median_hours' => 'string'
     ];
 
     /**
@@ -334,9 +334,9 @@ class HoldingTime implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets average_hours
      *
-     * @return float
+     * @return string
      */
-    public function getAverageHours(): ?float
+    public function getAverageHours(): ?string
     {
         return $this->container['average_hours'];
     }
@@ -344,11 +344,11 @@ class HoldingTime implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets average_hours
      *
-     * @param float $average_hours average_hours
+     * @param string $average_hours average_hours
      *
      * @return $this
      */
-    public function setAverageHours(?float $average_hours): static
+    public function setAverageHours(?string $average_hours): static
     {
         if (is_null($average_hours)) {
             array_push($this->openAPINullablesSetToNull, 'average_hours');
@@ -368,9 +368,9 @@ class HoldingTime implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets average_loss_hours
      *
-     * @return float
+     * @return string
      */
-    public function getAverageLossHours(): ?float
+    public function getAverageLossHours(): ?string
     {
         return $this->container['average_loss_hours'];
     }
@@ -378,11 +378,11 @@ class HoldingTime implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets average_loss_hours
      *
-     * @param float $average_loss_hours average_loss_hours
+     * @param string $average_loss_hours average_loss_hours
      *
      * @return $this
      */
-    public function setAverageLossHours(?float $average_loss_hours): static
+    public function setAverageLossHours(?string $average_loss_hours): static
     {
         if (is_null($average_loss_hours)) {
             array_push($this->openAPINullablesSetToNull, 'average_loss_hours');
@@ -402,9 +402,9 @@ class HoldingTime implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets average_win_hours
      *
-     * @return float
+     * @return string
      */
-    public function getAverageWinHours(): ?float
+    public function getAverageWinHours(): ?string
     {
         return $this->container['average_win_hours'];
     }
@@ -412,11 +412,11 @@ class HoldingTime implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets average_win_hours
      *
-     * @param float $average_win_hours average_win_hours
+     * @param string $average_win_hours average_win_hours
      *
      * @return $this
      */
-    public function setAverageWinHours(?float $average_win_hours): static
+    public function setAverageWinHours(?string $average_win_hours): static
     {
         if (is_null($average_win_hours)) {
             array_push($this->openAPINullablesSetToNull, 'average_win_hours');
@@ -463,9 +463,9 @@ class HoldingTime implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets median_hours
      *
-     * @return float
+     * @return string
      */
-    public function getMedianHours(): ?float
+    public function getMedianHours(): ?string
     {
         return $this->container['median_hours'];
     }
@@ -473,11 +473,11 @@ class HoldingTime implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets median_hours
      *
-     * @param float $median_hours median_hours
+     * @param string $median_hours median_hours
      *
      * @return $this
      */
-    public function setMedianHours(?float $median_hours): static
+    public function setMedianHours(?string $median_hours): static
     {
         if (is_null($median_hours)) {
             array_push($this->openAPINullablesSetToNull, 'median_hours');

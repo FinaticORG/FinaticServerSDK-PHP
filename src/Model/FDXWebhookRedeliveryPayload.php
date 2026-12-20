@@ -1,6 +1,6 @@
 <?php
 /**
- * Contractmultiplier
+ * FDXWebhookRedeliveryPayload
  *
  * PHP version 8.1
  *
@@ -34,15 +34,14 @@ use ReturnTypeWillChange;
 use Finatic\Server\ObjectSerializer;
 
 /**
- * Contractmultiplier Class Doc Comment
+ * FDXWebhookRedeliveryPayload Class Doc Comment
  *
- * @description Units of the instrument per 1.0 of quantity, as stated by the broker (e.g. TradeLocker lotSize: 100 for an index CFD, 100000 for an FX lot). quantity stays in the broker&#39;s unit (lots); P&amp;L in quoteCurrency &#x3D; quantity * contractMultiplier * price change. Null when the broker did not state it. Taken from the fill&#39;s order leg.
  * @package  Finatic\Server
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech
  * @implements ArrayAccess<string, mixed>
  */
-class Contractmultiplier implements ModelInterface, ArrayAccess, JsonSerializable
+class FDXWebhookRedeliveryPayload implements ModelInterface, ArrayAccess, JsonSerializable
 {
     public const DISCRIMINATOR = null;
 
@@ -51,7 +50,7 @@ class Contractmultiplier implements ModelInterface, ArrayAccess, JsonSerializabl
       *
       * @var string
       */
-    protected static string $openAPIModelName = 'Contractmultiplier';
+    protected static string $openAPIModelName = 'FDXWebhookRedeliveryPayload';
 
     /**
       * Array of property to type mappings. Used for (de)serialization
@@ -59,7 +58,8 @@ class Contractmultiplier implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        
+        'data' => '\Finatic\Server\Model\FDXWebhookRedelivery',
+        'meta' => 'array<string,mixed>'
     ];
 
     /**
@@ -68,7 +68,8 @@ class Contractmultiplier implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
-        
+        'data' => null,
+        'meta' => null
     ];
 
     /**
@@ -77,7 +78,8 @@ class Contractmultiplier implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
-        
+        'data' => true,
+        'meta' => true
     ];
 
     /**
@@ -166,7 +168,8 @@ class Contractmultiplier implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $attributeMap = [
-        
+        'data' => 'data',
+        'meta' => 'meta'
     ];
 
     /**
@@ -175,7 +178,8 @@ class Contractmultiplier implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $setters = [
-        
+        'data' => 'setData',
+        'meta' => 'setMeta'
     ];
 
     /**
@@ -184,7 +188,8 @@ class Contractmultiplier implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $getters = [
-        
+        'data' => 'getData',
+        'meta' => 'getMeta'
     ];
 
     /**
@@ -243,6 +248,8 @@ class Contractmultiplier implements ModelInterface, ArrayAccess, JsonSerializabl
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('data', $data ?? [], null);
+        $this->setIfExists('meta', $data ?? [], null);
     }
 
     /**
@@ -286,6 +293,74 @@ class Contractmultiplier implements ModelInterface, ArrayAccess, JsonSerializabl
         return count($this->listInvalidProperties()) === 0;
     }
 
+
+    /**
+     * Gets data
+     *
+     * @return \Finatic\Server\Model\FDXWebhookRedelivery|null
+     */
+    public function getData(): ?\Finatic\Server\Model\FDXWebhookRedelivery
+    {
+        return $this->container['data'];
+    }
+
+    /**
+     * Sets data
+     *
+     * @param \Finatic\Server\Model\FDXWebhookRedelivery|null $data data
+     *
+     * @return $this
+     */
+    public function setData(?\Finatic\Server\Model\FDXWebhookRedelivery $data): static
+    {
+        if (is_null($data)) {
+            array_push($this->openAPINullablesSetToNull, 'data');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('data', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['data'] = $data;
+
+        return $this;
+    }
+
+    /**
+     * Gets meta
+     *
+     * @return array<string,mixed>|null
+     */
+    public function getMeta(): ?array
+    {
+        return $this->container['meta'];
+    }
+
+    /**
+     * Sets meta
+     *
+     * @param array<string,mixed>|null $meta meta
+     *
+     * @return $this
+     */
+    public function setMeta(?array $meta): static
+    {
+        if (is_null($meta)) {
+            array_push($this->openAPINullablesSetToNull, 'meta');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('meta', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['meta'] = $meta;
+
+        return $this;
+    }
     /**
      * Returns true if offset exists. False otherwise.
      *

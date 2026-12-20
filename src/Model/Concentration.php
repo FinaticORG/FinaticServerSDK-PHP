@@ -59,11 +59,11 @@ class Concentration implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'herfindahl' => 'float',
+        'herfindahl' => 'string',
         'largest_position_symbol' => 'string',
-        'largest_position_weight' => 'float',
+        'largest_position_weight' => 'string',
         'positions' => 'int',
-        'top5_weight' => 'float',
+        'top5_weight' => 'string',
         'unvalued_positions' => 'int'
     ];
 
@@ -344,9 +344,9 @@ class Concentration implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets herfindahl
      *
-     * @return float
+     * @return string
      */
-    public function getHerfindahl(): ?float
+    public function getHerfindahl(): ?string
     {
         return $this->container['herfindahl'];
     }
@@ -354,11 +354,11 @@ class Concentration implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets herfindahl
      *
-     * @param float $herfindahl herfindahl
+     * @param string $herfindahl herfindahl
      *
      * @return $this
      */
-    public function setHerfindahl(?float $herfindahl): static
+    public function setHerfindahl(?string $herfindahl): static
     {
         if (is_null($herfindahl)) {
             array_push($this->openAPINullablesSetToNull, 'herfindahl');
@@ -412,9 +412,9 @@ class Concentration implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets largest_position_weight
      *
-     * @return float
+     * @return string
      */
-    public function getLargestPositionWeight(): ?float
+    public function getLargestPositionWeight(): ?string
     {
         return $this->container['largest_position_weight'];
     }
@@ -422,11 +422,11 @@ class Concentration implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets largest_position_weight
      *
-     * @param float $largest_position_weight largest_position_weight
+     * @param string $largest_position_weight largest_position_weight
      *
      * @return $this
      */
-    public function setLargestPositionWeight(?float $largest_position_weight): static
+    public function setLargestPositionWeight(?string $largest_position_weight): static
     {
         if (is_null($largest_position_weight)) {
             array_push($this->openAPINullablesSetToNull, 'largest_position_weight');
@@ -473,9 +473,9 @@ class Concentration implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets top5_weight
      *
-     * @return float
+     * @return string
      */
-    public function getTop5Weight(): ?float
+    public function getTop5Weight(): ?string
     {
         return $this->container['top5_weight'];
     }
@@ -483,11 +483,11 @@ class Concentration implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets top5_weight
      *
-     * @param float $top5_weight top5_weight
+     * @param string $top5_weight top5_weight
      *
      * @return $this
      */
-    public function setTop5Weight(?float $top5_weight): static
+    public function setTop5Weight(?string $top5_weight): static
     {
         if (is_null($top5_weight)) {
             array_push($this->openAPINullablesSetToNull, 'top5_weight');

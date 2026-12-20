@@ -63,7 +63,7 @@ class ValueHistoryGroup implements ModelInterface, ArrayAccess, JsonSerializable
         'coverage_end' => '\DateTime',
         'coverage_start' => '\DateTime',
         'key' => 'string',
-        'latest_value' => 'float',
+        'latest_value' => 'string',
         'metrics' => '\Finatic\Server\Model\ValueHistoryMetrics'
     ];
 
@@ -452,9 +452,9 @@ class ValueHistoryGroup implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets latest_value
      *
-     * @return float
+     * @return string
      */
-    public function getLatestValue(): ?float
+    public function getLatestValue(): ?string
     {
         return $this->container['latest_value'];
     }
@@ -462,11 +462,11 @@ class ValueHistoryGroup implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets latest_value
      *
-     * @param float $latest_value latest_value
+     * @param string $latest_value latest_value
      *
      * @return $this
      */
-    public function setLatestValue(?float $latest_value): static
+    public function setLatestValue(?string $latest_value): static
     {
         if (is_null($latest_value)) {
             array_push($this->openAPINullablesSetToNull, 'latest_value');

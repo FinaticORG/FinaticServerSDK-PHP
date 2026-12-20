@@ -59,13 +59,13 @@ class BehaviorBucket implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'average_pnl' => 'float',
+        'average_pnl' => 'string',
         'breakeven' => 'int',
         'key' => 'string',
         'losses' => 'int',
-        'net_pnl' => 'float',
+        'net_pnl' => 'string',
         'trades' => 'int',
-        'win_rate' => 'float',
+        'win_rate' => 'string',
         'wins' => 'int'
     ];
 
@@ -364,9 +364,9 @@ class BehaviorBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets average_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getAveragePnl(): ?float
+    public function getAveragePnl(): ?string
     {
         return $this->container['average_pnl'];
     }
@@ -374,11 +374,11 @@ class BehaviorBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets average_pnl
      *
-     * @param float $average_pnl average_pnl
+     * @param string $average_pnl average_pnl
      *
      * @return $this
      */
-    public function setAveragePnl(?float $average_pnl): static
+    public function setAveragePnl(?string $average_pnl): static
     {
         if (is_null($average_pnl)) {
             array_push($this->openAPINullablesSetToNull, 'average_pnl');
@@ -479,9 +479,9 @@ class BehaviorBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets net_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getNetPnl(): ?float
+    public function getNetPnl(): ?string
     {
         return $this->container['net_pnl'];
     }
@@ -489,11 +489,11 @@ class BehaviorBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets net_pnl
      *
-     * @param float $net_pnl net_pnl
+     * @param string $net_pnl net_pnl
      *
      * @return $this
      */
-    public function setNetPnl(?float $net_pnl): static
+    public function setNetPnl(?string $net_pnl): static
     {
         if (is_null($net_pnl)) {
             array_push($this->openAPINullablesSetToNull, 'net_pnl');
@@ -540,9 +540,9 @@ class BehaviorBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets win_rate
      *
-     * @return float
+     * @return string
      */
-    public function getWinRate(): ?float
+    public function getWinRate(): ?string
     {
         return $this->container['win_rate'];
     }
@@ -550,11 +550,11 @@ class BehaviorBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets win_rate
      *
-     * @param float $win_rate win_rate
+     * @param string $win_rate win_rate
      *
      * @return $this
      */
-    public function setWinRate(?float $win_rate): static
+    public function setWinRate(?string $win_rate): static
     {
         if (is_null($win_rate)) {
             array_push($this->openAPINullablesSetToNull, 'win_rate');

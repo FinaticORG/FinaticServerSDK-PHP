@@ -1,6 +1,6 @@
 <?php
 /**
- * Ordertype
+ * FDXWebhookSecretRotate
  *
  * PHP version 8.1
  *
@@ -34,15 +34,15 @@ use ReturnTypeWillChange;
 use Finatic\Server\ObjectSerializer;
 
 /**
- * Ordertype Class Doc Comment
+ * FDXWebhookSecretRotate Class Doc Comment
  *
- * @description Order type (MARKET, LIMIT, STOP, etc.)
+ * @description Rotate a webhook endpoint&#39;s signing secret.
  * @package  Finatic\Server
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech
  * @implements ArrayAccess<string, mixed>
  */
-class Ordertype implements ModelInterface, ArrayAccess, JsonSerializable
+class FDXWebhookSecretRotate implements ModelInterface, ArrayAccess, JsonSerializable
 {
     public const DISCRIMINATOR = null;
 
@@ -51,7 +51,7 @@ class Ordertype implements ModelInterface, ArrayAccess, JsonSerializable
       *
       * @var string
       */
-    protected static string $openAPIModelName = 'Ordertype';
+    protected static string $openAPIModelName = 'FDXWebhookSecretRotate';
 
     /**
       * Array of property to type mappings. Used for (de)serialization
@@ -59,7 +59,7 @@ class Ordertype implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        
+        'overlap_hours' => 'int'
     ];
 
     /**
@@ -68,7 +68,7 @@ class Ordertype implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
-        
+        'overlap_hours' => null
     ];
 
     /**
@@ -77,7 +77,7 @@ class Ordertype implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
-        
+        'overlap_hours' => false
     ];
 
     /**
@@ -166,7 +166,7 @@ class Ordertype implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $attributeMap = [
-        
+        'overlap_hours' => 'overlapHours'
     ];
 
     /**
@@ -175,7 +175,7 @@ class Ordertype implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $setters = [
-        
+        'overlap_hours' => 'setOverlapHours'
     ];
 
     /**
@@ -184,7 +184,7 @@ class Ordertype implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $getters = [
-        
+        'overlap_hours' => 'getOverlapHours'
     ];
 
     /**
@@ -243,6 +243,7 @@ class Ordertype implements ModelInterface, ArrayAccess, JsonSerializable
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('overlap_hours', $data ?? [], 24);
     }
 
     /**
@@ -272,6 +273,14 @@ class Ordertype implements ModelInterface, ArrayAccess, JsonSerializable
     {
         $invalidProperties = [];
 
+        if (!is_null($this->container['overlap_hours']) && ($this->container['overlap_hours'] > 168)) {
+            $invalidProperties[] = "invalid value for 'overlap_hours', must be smaller than or equal to 168.";
+        }
+
+        if (!is_null($this->container['overlap_hours']) && ($this->container['overlap_hours'] < 0)) {
+            $invalidProperties[] = "invalid value for 'overlap_hours', must be bigger than or equal to 0.";
+        }
+
         return $invalidProperties;
     }
 
@@ -286,6 +295,41 @@ class Ordertype implements ModelInterface, ArrayAccess, JsonSerializable
         return count($this->listInvalidProperties()) === 0;
     }
 
+
+    /**
+     * Gets overlap_hours
+     *
+     * @return int|null
+     */
+    public function getOverlapHours(): ?int
+    {
+        return $this->container['overlap_hours'];
+    }
+
+    /**
+     * Sets overlap_hours
+     *
+     * @param int|null $overlap_hours Hours the previous secret stays valid. During the overlap each delivery carries `Finatic-Signature` (new secret) and `Finatic-Signature-Previous` (previous secret). 0 replaces the secret at once.
+     *
+     * @return $this
+     */
+    public function setOverlapHours(?int $overlap_hours): static
+    {
+        if (is_null($overlap_hours)) {
+            throw new InvalidArgumentException('non-nullable overlap_hours cannot be null');
+        }
+
+        if (($overlap_hours > 168)) {
+            throw new InvalidArgumentException('invalid value for $overlap_hours when calling FDXWebhookSecretRotate., must be smaller than or equal to 168.');
+        }
+        if (($overlap_hours < 0)) {
+            throw new InvalidArgumentException('invalid value for $overlap_hours when calling FDXWebhookSecretRotate., must be bigger than or equal to 0.');
+        }
+
+        $this->container['overlap_hours'] = $overlap_hours;
+
+        return $this;
+    }
     /**
      * Returns true if offset exists. False otherwise.
      *

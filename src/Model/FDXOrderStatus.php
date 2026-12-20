@@ -60,6 +60,12 @@ enum FDXOrderStatus: string
     case REJECTED = 'REJECTED';
 
     case EXPIRED = 'EXPIRED';
+
+    case ASSIGNED = 'ASSIGNED';
+
+    case EXERCISED = 'EXERCISED';
+
+    case CORRECTED = 'CORRECTED';
 }
 
 

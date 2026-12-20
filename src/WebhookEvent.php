@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Finatic\Server;
 
-use Finatic\Server\Model\FDXSyncSummaryData;
 
 /**
  * A verified webhook delivery. Core fields are validated against the
@@ -31,8 +30,6 @@ final class WebhookEvent
         public readonly ?string $schemaVersion,
         public readonly array $raw,
         public readonly string $rawBody,
-        /** Decoded data of grouped-sync events (account.orders.updated / account.transactions.updated). */
-        public readonly ?FDXSyncSummaryData $syncSummary = null,
     ) {
     }
 

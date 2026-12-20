@@ -60,21 +60,21 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
       */
     protected static array $openAPITypes = [
         'accounts' => 'int',
-        'buying_power' => 'float',
+        'buying_power' => 'string',
         'carried_accounts' => 'int',
-        'cash' => 'float',
+        'cash' => 'string',
         'date' => '\DateTime',
         'missing_account_ids' => 'string[]',
         'missing_accounts' => 'int',
-        'net_external_flows' => 'float',
-        'observed_total_value' => 'float',
+        'net_external_flows' => 'string',
+        'observed_total_value' => 'string',
         'partial' => 'bool',
         'reconstructed' => 'bool',
         'removed_accounts' => 'int',
-        'removed_value' => 'float',
+        'removed_value' => 'string',
         'source' => 'string',
         'source_synced_at' => '\DateTime',
-        'total_value' => 'float'
+        'total_value' => 'string'
     ];
 
     /**
@@ -473,9 +473,9 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets buying_power
      *
-     * @return float
+     * @return string
      */
-    public function getBuyingPower(): ?float
+    public function getBuyingPower(): ?string
     {
         return $this->container['buying_power'];
     }
@@ -483,11 +483,11 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets buying_power
      *
-     * @param float $buying_power buying_power
+     * @param string $buying_power buying_power
      *
      * @return $this
      */
-    public function setBuyingPower(?float $buying_power): static
+    public function setBuyingPower(?string $buying_power): static
     {
         if (is_null($buying_power)) {
             array_push($this->openAPINullablesSetToNull, 'buying_power');
@@ -534,9 +534,9 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets cash
      *
-     * @return float
+     * @return string
      */
-    public function getCash(): ?float
+    public function getCash(): ?string
     {
         return $this->container['cash'];
     }
@@ -544,11 +544,11 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets cash
      *
-     * @param float $cash cash
+     * @param string $cash cash
      *
      * @return $this
      */
-    public function setCash(?float $cash): static
+    public function setCash(?string $cash): static
     {
         if (is_null($cash)) {
             array_push($this->openAPINullablesSetToNull, 'cash');
@@ -649,9 +649,9 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets net_external_flows
      *
-     * @return float
+     * @return string
      */
-    public function getNetExternalFlows(): ?float
+    public function getNetExternalFlows(): ?string
     {
         return $this->container['net_external_flows'];
     }
@@ -659,11 +659,11 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets net_external_flows
      *
-     * @param float $net_external_flows net_external_flows
+     * @param string $net_external_flows net_external_flows
      *
      * @return $this
      */
-    public function setNetExternalFlows(?float $net_external_flows): static
+    public function setNetExternalFlows(?string $net_external_flows): static
     {
         if (is_null($net_external_flows)) {
             array_push($this->openAPINullablesSetToNull, 'net_external_flows');
@@ -683,9 +683,9 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets observed_total_value
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getObservedTotalValue(): ?float
+    public function getObservedTotalValue(): ?string
     {
         return $this->container['observed_total_value'];
     }
@@ -693,11 +693,11 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets observed_total_value
      *
-     * @param float|null $observed_total_value observed_total_value
+     * @param string|null $observed_total_value observed_total_value
      *
      * @return $this
      */
-    public function setObservedTotalValue(?float $observed_total_value): static
+    public function setObservedTotalValue(?string $observed_total_value): static
     {
         if (is_null($observed_total_value)) {
             array_push($this->openAPINullablesSetToNull, 'observed_total_value');
@@ -798,9 +798,9 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets removed_value
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getRemovedValue(): ?float
+    public function getRemovedValue(): ?string
     {
         return $this->container['removed_value'];
     }
@@ -808,11 +808,11 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets removed_value
      *
-     * @param float|null $removed_value removed_value
+     * @param string|null $removed_value removed_value
      *
      * @return $this
      */
-    public function setRemovedValue(?float $removed_value): static
+    public function setRemovedValue(?string $removed_value): static
     {
         if (is_null($removed_value)) {
             array_push($this->openAPINullablesSetToNull, 'removed_value');
@@ -910,9 +910,9 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets total_value
      *
-     * @return float
+     * @return string
      */
-    public function getTotalValue(): ?float
+    public function getTotalValue(): ?string
     {
         return $this->container['total_value'];
     }
@@ -920,11 +920,11 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets total_value
      *
-     * @param float $total_value total_value
+     * @param string $total_value total_value
      *
      * @return $this
      */
-    public function setTotalValue(?float $total_value): static
+    public function setTotalValue(?string $total_value): static
     {
         if (is_null($total_value)) {
             array_push($this->openAPINullablesSetToNull, 'total_value');

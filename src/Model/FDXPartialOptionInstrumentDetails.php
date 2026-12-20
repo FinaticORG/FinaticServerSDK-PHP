@@ -62,7 +62,7 @@ class FDXPartialOptionInstrumentDetails implements ModelInterface, ArrayAccess, 
         'contract_multiplier' => 'int',
         'expiration_date' => '\DateTime',
         'option_type' => 'string',
-        'strike_price' => '\Finatic\Server\Model\Strikeprice'
+        'strike_price' => 'string'
     ];
 
     /**
@@ -439,9 +439,9 @@ class FDXPartialOptionInstrumentDetails implements ModelInterface, ArrayAccess, 
     /**
      * Gets strike_price
      *
-     * @return \Finatic\Server\Model\Strikeprice
+     * @return string
      */
-    public function getStrikePrice(): \Finatic\Server\Model\Strikeprice
+    public function getStrikePrice(): string
     {
         return $this->container['strike_price'];
     }
@@ -449,11 +449,11 @@ class FDXPartialOptionInstrumentDetails implements ModelInterface, ArrayAccess, 
     /**
      * Sets strike_price
      *
-     * @param \Finatic\Server\Model\Strikeprice $strike_price strike_price
+     * @param string $strike_price strike_price
      *
      * @return $this
      */
-    public function setStrikePrice(\Finatic\Server\Model\Strikeprice $strike_price): static
+    public function setStrikePrice(string $strike_price): static
     {
         if (is_null($strike_price)) {
             throw new InvalidArgumentException('non-nullable strike_price cannot be null');

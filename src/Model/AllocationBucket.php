@@ -64,9 +64,9 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         'instrument_id' => 'string',
         'key' => 'string',
         'positions' => 'int',
-        'value' => 'float',
+        'value' => 'string',
         'value_source' => 'string',
-        'weight' => 'float'
+        'weight' => 'string'
     ];
 
     /**
@@ -532,9 +532,9 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets value
      *
-     * @return float
+     * @return string
      */
-    public function getValue(): float
+    public function getValue(): string
     {
         return $this->container['value'];
     }
@@ -542,11 +542,11 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets value
      *
-     * @param float $value Broker-reported value of the slice.
+     * @param string $value Broker-reported value of the slice.
      *
      * @return $this
      */
-    public function setValue(float $value): static
+    public function setValue(string $value): static
     {
         if (is_null($value)) {
             throw new InvalidArgumentException('non-nullable value cannot be null');
@@ -603,9 +603,9 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets weight
      *
-     * @return float
+     * @return string
      */
-    public function getWeight(): ?float
+    public function getWeight(): ?string
     {
         return $this->container['weight'];
     }
@@ -613,11 +613,11 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets weight
      *
-     * @param float $weight weight
+     * @param string $weight weight
      *
      * @return $this
      */
-    public function setWeight(?float $weight): static
+    public function setWeight(?string $weight): static
     {
         if (is_null($weight)) {
             array_push($this->openAPINullablesSetToNull, 'weight');

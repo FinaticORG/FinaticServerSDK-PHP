@@ -74,6 +74,9 @@ class WebhooksApi
 
     /** @var string[] $contentTypes **/
     public const contentTypes = [
+        'createWebhookRedelivery' => [
+            'application/json',
+        ],
         'createWebhookSubscription' => [
             'application/json',
         ],
@@ -83,10 +86,22 @@ class WebhooksApi
         'getWebhookPayloadSchema' => [
             'application/json',
         ],
+        'getWebhookRedelivery' => [
+            'application/json',
+        ],
+        'listWebhookRedeliveries' => [
+            'application/json',
+        ],
         'listWebhookSubscriptions' => [
             'application/json',
         ],
+        'resumeWebhookSubscription' => [
+            'application/json',
+        ],
         'revokeWebhookSubscription' => [
+            'application/json',
+        ],
+        'rotateWebhookSecret' => [
             'application/json',
         ],
         'updateWebhookSubscription' => [
@@ -138,6 +153,461 @@ class WebhooksApi
     public function getConfig(): Configuration
     {
         return $this->config;
+    }
+
+    /**
+     * Operation createWebhookRedelivery
+     *
+     * Create Webhook Redelivery
+     *
+     * @param  string $subscription_id subscription_id (required)
+     * @param  \Finatic\Server\Model\FDXWebhookRedeliveryCreate $fdx_webhook_redelivery_create fdx_webhook_redelivery_create (required)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createWebhookRedelivery'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\FDXWebhookRedeliveryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function createWebhookRedelivery(
+        string $subscription_id,
+        \Finatic\Server\Model\FDXWebhookRedeliveryCreate $fdx_webhook_redelivery_create,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['createWebhookRedelivery'][0]
+    ): \Finatic\Server\Model\FDXWebhookRedeliveryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->createWebhookRedeliveryWithHttpInfo($subscription_id, $fdx_webhook_redelivery_create, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation createWebhookRedeliveryWithHttpInfo
+     *
+     * Create Webhook Redelivery
+     *
+     * @param  string $subscription_id (required)
+     * @param  \Finatic\Server\Model\FDXWebhookRedeliveryCreate $fdx_webhook_redelivery_create (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createWebhookRedelivery'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\FDXWebhookRedeliveryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function createWebhookRedeliveryWithHttpInfo(
+        string $subscription_id,
+        \Finatic\Server\Model\FDXWebhookRedeliveryCreate $fdx_webhook_redelivery_create,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['createWebhookRedelivery'][0]
+    ): array
+    {
+        $request = $this->createWebhookRedeliveryRequest($subscription_id, $fdx_webhook_redelivery_create, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FDXWebhookRedeliveryEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\FDXWebhookRedeliveryEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FDXWebhookRedeliveryEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation createWebhookRedeliveryAsync
+     *
+     * Create Webhook Redelivery
+     *
+     * @param  string $subscription_id (required)
+     * @param  \Finatic\Server\Model\FDXWebhookRedeliveryCreate $fdx_webhook_redelivery_create (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createWebhookRedelivery'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function createWebhookRedeliveryAsync(
+        string $subscription_id,
+        \Finatic\Server\Model\FDXWebhookRedeliveryCreate $fdx_webhook_redelivery_create,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['createWebhookRedelivery'][0]
+    ): PromiseInterface
+    {
+        return $this->createWebhookRedeliveryAsyncWithHttpInfo($subscription_id, $fdx_webhook_redelivery_create, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation createWebhookRedeliveryAsyncWithHttpInfo
+     *
+     * Create Webhook Redelivery
+     *
+     * @param  string $subscription_id (required)
+     * @param  \Finatic\Server\Model\FDXWebhookRedeliveryCreate $fdx_webhook_redelivery_create (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createWebhookRedelivery'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function createWebhookRedeliveryAsyncWithHttpInfo(
+        string $subscription_id,
+        \Finatic\Server\Model\FDXWebhookRedeliveryCreate $fdx_webhook_redelivery_create,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['createWebhookRedelivery'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\FDXWebhookRedeliveryEnvelope';
+        $request = $this->createWebhookRedeliveryRequest($subscription_id, $fdx_webhook_redelivery_create, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'createWebhookRedelivery'
+     *
+     * @param  string $subscription_id (required)
+     * @param  \Finatic\Server\Model\FDXWebhookRedeliveryCreate $fdx_webhook_redelivery_create (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createWebhookRedelivery'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function createWebhookRedeliveryRequest(
+        string $subscription_id,
+        \Finatic\Server\Model\FDXWebhookRedeliveryCreate $fdx_webhook_redelivery_create,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['createWebhookRedelivery'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'subscription_id' is set
+        if ($subscription_id === null || (is_array($subscription_id) && count($subscription_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $subscription_id when calling createWebhookRedelivery'
+            );
+        }
+
+        // verify the required parameter 'fdx_webhook_redelivery_create' is set
+        if ($fdx_webhook_redelivery_create === null || (is_array($fdx_webhook_redelivery_create) && count($fdx_webhook_redelivery_create) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $fdx_webhook_redelivery_create when calling createWebhookRedelivery'
+            );
+        }
+
+
+
+        $resourcePath = '/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+        // path params
+        if ($subscription_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'subscriptionId' . '}',
+                ObjectSerializer::toPathValue($subscription_id),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (isset($fdx_webhook_redelivery_create)) {
+            if (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the body
+                $httpBody = \GuzzleHttp\Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($fdx_webhook_redelivery_create));
+            } else {
+                $httpBody = $fdx_webhook_redelivery_create;
+            }
+        } elseif (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'POST',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
     }
 
     /**
@@ -1361,6 +1831,893 @@ class WebhooksApi
     }
 
     /**
+     * Operation getWebhookRedelivery
+     *
+     * Get Webhook Redelivery
+     *
+     * @param  string $subscription_id subscription_id (required)
+     * @param  string $redelivery_id redelivery_id (required)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getWebhookRedelivery'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\FDXWebhookRedeliveryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function getWebhookRedelivery(
+        string $subscription_id,
+        string $redelivery_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getWebhookRedelivery'][0]
+    ): \Finatic\Server\Model\FDXWebhookRedeliveryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->getWebhookRedeliveryWithHttpInfo($subscription_id, $redelivery_id, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getWebhookRedeliveryWithHttpInfo
+     *
+     * Get Webhook Redelivery
+     *
+     * @param  string $subscription_id (required)
+     * @param  string $redelivery_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getWebhookRedelivery'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\FDXWebhookRedeliveryEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getWebhookRedeliveryWithHttpInfo(
+        string $subscription_id,
+        string $redelivery_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getWebhookRedelivery'][0]
+    ): array
+    {
+        $request = $this->getWebhookRedeliveryRequest($subscription_id, $redelivery_id, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FDXWebhookRedeliveryEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\FDXWebhookRedeliveryEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FDXWebhookRedeliveryEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getWebhookRedeliveryAsync
+     *
+     * Get Webhook Redelivery
+     *
+     * @param  string $subscription_id (required)
+     * @param  string $redelivery_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getWebhookRedelivery'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getWebhookRedeliveryAsync(
+        string $subscription_id,
+        string $redelivery_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getWebhookRedelivery'][0]
+    ): PromiseInterface
+    {
+        return $this->getWebhookRedeliveryAsyncWithHttpInfo($subscription_id, $redelivery_id, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getWebhookRedeliveryAsyncWithHttpInfo
+     *
+     * Get Webhook Redelivery
+     *
+     * @param  string $subscription_id (required)
+     * @param  string $redelivery_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getWebhookRedelivery'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function getWebhookRedeliveryAsyncWithHttpInfo(
+        string $subscription_id,
+        string $redelivery_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getWebhookRedelivery'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\FDXWebhookRedeliveryEnvelope';
+        $request = $this->getWebhookRedeliveryRequest($subscription_id, $redelivery_id, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getWebhookRedelivery'
+     *
+     * @param  string $subscription_id (required)
+     * @param  string $redelivery_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getWebhookRedelivery'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getWebhookRedeliveryRequest(
+        string $subscription_id,
+        string $redelivery_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['getWebhookRedelivery'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'subscription_id' is set
+        if ($subscription_id === null || (is_array($subscription_id) && count($subscription_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $subscription_id when calling getWebhookRedelivery'
+            );
+        }
+
+        // verify the required parameter 'redelivery_id' is set
+        if ($redelivery_id === null || (is_array($redelivery_id) && count($redelivery_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $redelivery_id when calling getWebhookRedelivery'
+            );
+        }
+
+
+
+        $resourcePath = '/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries/{redelivery_id}';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+        // path params
+        if ($subscription_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'subscriptionId' . '}',
+                ObjectSerializer::toPathValue($subscription_id),
+                $resourcePath
+            );
+        }
+        // path params
+        if ($redelivery_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'redelivery_id' . '}',
+                ObjectSerializer::toPathValue($redelivery_id),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation listWebhookRedeliveries
+     *
+     * List Webhook Redeliveries
+     *
+     * @param  string $subscription_id subscription_id (required)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listWebhookRedeliveries'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\FDXWebhookRedeliveryListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function listWebhookRedeliveries(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listWebhookRedeliveries'][0]
+    ): \Finatic\Server\Model\FDXWebhookRedeliveryListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->listWebhookRedeliveriesWithHttpInfo($subscription_id, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation listWebhookRedeliveriesWithHttpInfo
+     *
+     * List Webhook Redeliveries
+     *
+     * @param  string $subscription_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listWebhookRedeliveries'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\FDXWebhookRedeliveryListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function listWebhookRedeliveriesWithHttpInfo(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listWebhookRedeliveries'][0]
+    ): array
+    {
+        $request = $this->listWebhookRedeliveriesRequest($subscription_id, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FDXWebhookRedeliveryListEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\FDXWebhookRedeliveryListEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FDXWebhookRedeliveryListEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation listWebhookRedeliveriesAsync
+     *
+     * List Webhook Redeliveries
+     *
+     * @param  string $subscription_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listWebhookRedeliveries'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function listWebhookRedeliveriesAsync(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listWebhookRedeliveries'][0]
+    ): PromiseInterface
+    {
+        return $this->listWebhookRedeliveriesAsyncWithHttpInfo($subscription_id, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation listWebhookRedeliveriesAsyncWithHttpInfo
+     *
+     * List Webhook Redeliveries
+     *
+     * @param  string $subscription_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listWebhookRedeliveries'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function listWebhookRedeliveriesAsyncWithHttpInfo(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listWebhookRedeliveries'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\FDXWebhookRedeliveryListEnvelope';
+        $request = $this->listWebhookRedeliveriesRequest($subscription_id, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'listWebhookRedeliveries'
+     *
+     * @param  string $subscription_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listWebhookRedeliveries'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function listWebhookRedeliveriesRequest(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['listWebhookRedeliveries'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'subscription_id' is set
+        if ($subscription_id === null || (is_array($subscription_id) && count($subscription_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $subscription_id when calling listWebhookRedeliveries'
+            );
+        }
+
+
+
+        $resourcePath = '/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+        // path params
+        if ($subscription_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'subscriptionId' . '}',
+                ObjectSerializer::toPathValue($subscription_id),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
      * Operation listWebhookSubscriptions
      *
      * List Webhook Subscriptions
@@ -1767,6 +3124,437 @@ class WebhooksApi
     }
 
     /**
+     * Operation resumeWebhookSubscription
+     *
+     * Resume Webhook Subscription
+     *
+     * @param  string $subscription_id subscription_id (required)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['resumeWebhookSubscription'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\FDXWebhookSubscriptionEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function resumeWebhookSubscription(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['resumeWebhookSubscription'][0]
+    ): \Finatic\Server\Model\FDXWebhookSubscriptionEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->resumeWebhookSubscriptionWithHttpInfo($subscription_id, $x_finatic_environment, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation resumeWebhookSubscriptionWithHttpInfo
+     *
+     * Resume Webhook Subscription
+     *
+     * @param  string $subscription_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['resumeWebhookSubscription'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\FDXWebhookSubscriptionEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function resumeWebhookSubscriptionWithHttpInfo(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['resumeWebhookSubscription'][0]
+    ): array
+    {
+        $request = $this->resumeWebhookSubscriptionRequest($subscription_id, $x_finatic_environment, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FDXWebhookSubscriptionEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\FDXWebhookSubscriptionEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FDXWebhookSubscriptionEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation resumeWebhookSubscriptionAsync
+     *
+     * Resume Webhook Subscription
+     *
+     * @param  string $subscription_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['resumeWebhookSubscription'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function resumeWebhookSubscriptionAsync(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['resumeWebhookSubscription'][0]
+    ): PromiseInterface
+    {
+        return $this->resumeWebhookSubscriptionAsyncWithHttpInfo($subscription_id, $x_finatic_environment, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation resumeWebhookSubscriptionAsyncWithHttpInfo
+     *
+     * Resume Webhook Subscription
+     *
+     * @param  string $subscription_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['resumeWebhookSubscription'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function resumeWebhookSubscriptionAsyncWithHttpInfo(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['resumeWebhookSubscription'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\FDXWebhookSubscriptionEnvelope';
+        $request = $this->resumeWebhookSubscriptionRequest($subscription_id, $x_finatic_environment, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'resumeWebhookSubscription'
+     *
+     * @param  string $subscription_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['resumeWebhookSubscription'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function resumeWebhookSubscriptionRequest(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        string $contentType = self::contentTypes['resumeWebhookSubscription'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'subscription_id' is set
+        if ($subscription_id === null || (is_array($subscription_id) && count($subscription_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $subscription_id when calling resumeWebhookSubscription'
+            );
+        }
+
+
+
+        $resourcePath = '/api/v1/webhooks/subscriptions/{subscriptionId}/resume';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+        // path params
+        if ($subscription_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'subscriptionId' . '}',
+                ObjectSerializer::toPathValue($subscription_id),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'POST',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
      * Operation revokeWebhookSubscription
      *
      * Revoke Webhook Subscription
@@ -2142,6 +3930,455 @@ class WebhooksApi
 
         // for model (json/xml)
         if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
+        if ($apiKey !== null) {
+            $headers['x-session-id'] = $apiKey;
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'POST',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation rotateWebhookSecret
+     *
+     * Rotate Webhook Subscription Secret
+     *
+     * @param  string $subscription_id subscription_id (required)
+     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
+     * @param  \Finatic\Server\Model\FDXWebhookSecretRotate|null $fdx_webhook_secret_rotate fdx_webhook_secret_rotate (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['rotateWebhookSecret'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return \Finatic\Server\Model\FDXWebhookSubscriptionEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+     */
+    public function rotateWebhookSecret(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        ?\Finatic\Server\Model\FDXWebhookSecretRotate $fdx_webhook_secret_rotate = null,
+        string $contentType = self::contentTypes['rotateWebhookSecret'][0]
+    ): \Finatic\Server\Model\FDXWebhookSubscriptionEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
+    {
+        list($response) = $this->rotateWebhookSecretWithHttpInfo($subscription_id, $x_finatic_environment, $fdx_webhook_secret_rotate, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation rotateWebhookSecretWithHttpInfo
+     *
+     * Rotate Webhook Subscription Secret
+     *
+     * @param  string $subscription_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  \Finatic\Server\Model\FDXWebhookSecretRotate|null $fdx_webhook_secret_rotate (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['rotateWebhookSecret'] to see the possible values for this operation
+     *
+     * @throws ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws InvalidArgumentException
+     * @return array of \Finatic\Server\Model\FDXWebhookSubscriptionEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function rotateWebhookSecretWithHttpInfo(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        ?\Finatic\Server\Model\FDXWebhookSecretRotate $fdx_webhook_secret_rotate = null,
+        string $contentType = self::contentTypes['rotateWebhookSecret'][0]
+    ): array
+    {
+        $request = $this->rotateWebhookSecretRequest($subscription_id, $x_finatic_environment, $fdx_webhook_secret_rotate, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FDXWebhookSubscriptionEnvelope',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Finatic\Server\Model\FDXWebhookSubscriptionEnvelope',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FDXWebhookSubscriptionEnvelope',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation rotateWebhookSecretAsync
+     *
+     * Rotate Webhook Subscription Secret
+     *
+     * @param  string $subscription_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  \Finatic\Server\Model\FDXWebhookSecretRotate|null $fdx_webhook_secret_rotate (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['rotateWebhookSecret'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function rotateWebhookSecretAsync(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        ?\Finatic\Server\Model\FDXWebhookSecretRotate $fdx_webhook_secret_rotate = null,
+        string $contentType = self::contentTypes['rotateWebhookSecret'][0]
+    ): PromiseInterface
+    {
+        return $this->rotateWebhookSecretAsyncWithHttpInfo($subscription_id, $x_finatic_environment, $fdx_webhook_secret_rotate, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation rotateWebhookSecretAsyncWithHttpInfo
+     *
+     * Rotate Webhook Subscription Secret
+     *
+     * @param  string $subscription_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  \Finatic\Server\Model\FDXWebhookSecretRotate|null $fdx_webhook_secret_rotate (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['rotateWebhookSecret'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return PromiseInterface
+     */
+    public function rotateWebhookSecretAsyncWithHttpInfo(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        ?\Finatic\Server\Model\FDXWebhookSecretRotate $fdx_webhook_secret_rotate = null,
+        string $contentType = self::contentTypes['rotateWebhookSecret'][0]
+    ): PromiseInterface
+    {
+        $returnType = '\Finatic\Server\Model\FDXWebhookSubscriptionEnvelope';
+        $request = $this->rotateWebhookSecretRequest($subscription_id, $x_finatic_environment, $fdx_webhook_secret_rotate, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'rotateWebhookSecret'
+     *
+     * @param  string $subscription_id (required)
+     * @param  string|null $x_finatic_environment (optional)
+     * @param  \Finatic\Server\Model\FDXWebhookSecretRotate|null $fdx_webhook_secret_rotate (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['rotateWebhookSecret'] to see the possible values for this operation
+     *
+     * @throws InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function rotateWebhookSecretRequest(
+        string $subscription_id,
+        ?string $x_finatic_environment = null,
+        ?\Finatic\Server\Model\FDXWebhookSecretRotate $fdx_webhook_secret_rotate = null,
+        string $contentType = self::contentTypes['rotateWebhookSecret'][0]
+    ): Request
+    {
+
+        // verify the required parameter 'subscription_id' is set
+        if ($subscription_id === null || (is_array($subscription_id) && count($subscription_id) === 0)) {
+            throw new InvalidArgumentException(
+                'Missing the required parameter $subscription_id when calling rotateWebhookSecret'
+            );
+        }
+
+
+
+
+        $resourcePath = '/api/v1/webhooks/subscriptions/{subscriptionId}/rotate-secret';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+
+        // header params
+        if ($x_finatic_environment !== null) {
+            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
+        }
+
+        // path params
+        if ($subscription_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'subscriptionId' . '}',
+                ObjectSerializer::toPathValue($subscription_id),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (isset($fdx_webhook_secret_rotate)) {
+            if (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the body
+                $httpBody = \GuzzleHttp\Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($fdx_webhook_secret_rotate));
+            } else {
+                $httpBody = $fdx_webhook_secret_rotate;
+            }
+        } elseif (count($formParams) > 0) {
             if ($multipart) {
                 $multipartContents = [];
                 foreach ($formParams as $formParamName => $formParamValue) {

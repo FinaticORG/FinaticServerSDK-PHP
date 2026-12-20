@@ -63,10 +63,10 @@ class RealizedTrade implements ModelInterface, ArrayAccess, JsonSerializable
         'asset_class' => 'string',
         'closed_at' => '\DateTime',
         'direction' => 'string',
-        'fees' => 'float',
-        'holding_hours' => 'float',
-        'quantity' => 'float',
-        'realized_pnl' => 'float',
+        'fees' => 'string',
+        'holding_hours' => 'string',
+        'quantity' => 'string',
+        'realized_pnl' => 'string',
         'reconciled' => 'bool',
         'symbol' => 'string'
     ];
@@ -526,9 +526,9 @@ class RealizedTrade implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets fees
      *
-     * @return float
+     * @return string
      */
-    public function getFees(): float
+    public function getFees(): string
     {
         return $this->container['fees'];
     }
@@ -536,11 +536,11 @@ class RealizedTrade implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets fees
      *
-     * @param float $fees fees
+     * @param string $fees fees
      *
      * @return $this
      */
-    public function setFees(float $fees): static
+    public function setFees(string $fees): static
     {
         if (is_null($fees)) {
             throw new InvalidArgumentException('non-nullable fees cannot be null');
@@ -553,9 +553,9 @@ class RealizedTrade implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets holding_hours
      *
-     * @return float
+     * @return string
      */
-    public function getHoldingHours(): float
+    public function getHoldingHours(): string
     {
         return $this->container['holding_hours'];
     }
@@ -563,11 +563,11 @@ class RealizedTrade implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets holding_hours
      *
-     * @param float $holding_hours Quantity-weighted time the closed lots were held.
+     * @param string $holding_hours Quantity-weighted time the closed lots were held.
      *
      * @return $this
      */
-    public function setHoldingHours(float $holding_hours): static
+    public function setHoldingHours(string $holding_hours): static
     {
         if (is_null($holding_hours)) {
             throw new InvalidArgumentException('non-nullable holding_hours cannot be null');
@@ -580,9 +580,9 @@ class RealizedTrade implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets quantity
      *
-     * @return float
+     * @return string
      */
-    public function getQuantity(): float
+    public function getQuantity(): string
     {
         return $this->container['quantity'];
     }
@@ -590,11 +590,11 @@ class RealizedTrade implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets quantity
      *
-     * @param float $quantity quantity
+     * @param string $quantity quantity
      *
      * @return $this
      */
-    public function setQuantity(float $quantity): static
+    public function setQuantity(string $quantity): static
     {
         if (is_null($quantity)) {
             throw new InvalidArgumentException('non-nullable quantity cannot be null');
@@ -607,9 +607,9 @@ class RealizedTrade implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets realized_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getRealizedPnl(): float
+    public function getRealizedPnl(): string
     {
         return $this->container['realized_pnl'];
     }
@@ -617,11 +617,11 @@ class RealizedTrade implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets realized_pnl
      *
-     * @param float $realized_pnl Gross P&L minus fees.
+     * @param string $realized_pnl Gross P&L minus fees.
      *
      * @return $this
      */
-    public function setRealizedPnl(float $realized_pnl): static
+    public function setRealizedPnl(string $realized_pnl): static
     {
         if (is_null($realized_pnl)) {
             throw new InvalidArgumentException('non-nullable realized_pnl cannot be null');

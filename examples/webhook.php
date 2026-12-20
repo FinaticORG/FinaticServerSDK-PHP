@@ -27,7 +27,4 @@ if (file_exists($seenFile)) {
 touch($seenFile);
 
 error_log("{$event->eventType} {$event->eventId}");
-if ($event->syncSummary !== null) {
-    error_log('  batch ' . $event->syncSummary->getBatchId() . ' -> ' . $event->syncSummary->getResult()->getResourceUrl());
-}
 http_response_code(200);

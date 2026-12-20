@@ -145,10 +145,8 @@ echo $event->eventType, ' ', $event->eventId;
   `signature_mismatch`, `invalid_payload`, `missing_timestamp`,
   `timestamp_outside_tolerance`.
 - An `eventType` newer than this SDK is accepted (`$event->isKnownEventType()`
-  is then false); unknown fields stay in `$event->raw`. Grouped-sync events
-  (`account.orders.updated`, `account.transactions.updated`) carry the decoded
-  `FDXSyncSummaryData` in `$event->syncSummary`; `Webhooks::decodeGroupedSync()`
-  decodes an already-parsed body.
+  is then false); unknown fields stay in `$event->raw`, and `$event->data` is the
+  decoded body data whatever its shape.
 
 The tests verify deliveries signed by the Finatic webhook sender
 (`tests/fixtures/webhook-signature-fixtures.json`, shared with the Python, Node
@@ -192,8 +190,8 @@ foreach (Pagination::paginate(fn (?string $token) => $api->listOrders('acct_123'
 ```
 
 Errors surface as `FinaticApiException`. The ready-made
-`iterateOrders`, `iteratePositions`, `iterateBalances`, `iterateTransactions`
-and `iterateAccountResource` are generators that follow
+`iterateOrders`, `iteratePositions`, `iterateBalances` and `iterateTransactions`
+are generators that follow
 `meta.next_page_token`; `iterateOrderFills` follows `meta.next_offset`.
 Iteration stops on a repeated token or a non-advancing offset.
 

@@ -247,10 +247,8 @@ final class FinaticServerTest extends TestCase
         $c = $this->server([
             'GET /api/v1/accounts/acct_1/positions' => fn () => [403, '{"error":{"message":"no grant","code":"forbidden"},"trace_id":"t"}'],
             'GET /api/v1/accounts/acct_1/balances' => fn () => [200, self::envelope([['a' => '1'], ['a' => '2']], ['has_more' => false])],
-            'GET /api/v1/accounts/acct_1/lots' => fn () => [200, self::envelope([['l' => '1']], null)],
         ]);
         self::assertCount(2, iterator_to_array($c->iterateBalances('acct_1'), false));
-        self::assertCount(1, iterator_to_array($c->iterateAccountResource('acct_1', 'lots'), false));
         try {
             iterator_to_array($c->iteratePositions('acct_1'));
             self::fail('expected an exception');

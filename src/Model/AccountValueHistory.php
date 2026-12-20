@@ -64,7 +64,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         'currencies' => '\Finatic\Server\Model\CurrencyValueHistory[]',
         'end_date' => '\DateTime',
         'group_by' => 'string',
-        'latest_value' => 'float',
+        'latest_value' => 'string',
         'latest_value_by_currency' => 'array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>',
         'scope' => 'string',
         'start_date' => '\DateTime',
@@ -594,9 +594,9 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets latest_value
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getLatestValue(): ?float
+    public function getLatestValue(): ?string
     {
         return $this->container['latest_value'];
     }
@@ -604,11 +604,11 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets latest_value
      *
-     * @param float|null $latest_value latest_value
+     * @param string|null $latest_value latest_value
      *
      * @return $this
      */
-    public function setLatestValue(?float $latest_value): static
+    public function setLatestValue(?string $latest_value): static
     {
         if (is_null($latest_value)) {
             array_push($this->openAPINullablesSetToNull, 'latest_value');

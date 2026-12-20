@@ -60,7 +60,7 @@ class DailyValue implements ModelInterface, ArrayAccess, JsonSerializable
     protected static array $openAPITypes = [
         'basis' => 'string',
         'date' => '\DateTime',
-        'value' => 'float'
+        'value' => 'string'
     ];
 
     /**
@@ -401,9 +401,9 @@ class DailyValue implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets value
      *
-     * @return float
+     * @return string
      */
-    public function getValue(): float
+    public function getValue(): string
     {
         return $this->container['value'];
     }
@@ -411,11 +411,11 @@ class DailyValue implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets value
      *
-     * @param float $value Account value in the currency.
+     * @param string $value Account value in the currency.
      *
      * @return $this
      */
-    public function setValue(float $value): static
+    public function setValue(string $value): static
     {
         if (is_null($value)) {
             throw new InvalidArgumentException('non-nullable value cannot be null');

@@ -29,3 +29,25 @@ for path in pathlib.Path("src/Model").glob("*.php"):
     if changed:
         path.write_text("\n".join(out))
 PY
+# A JSON number in a string-typed field (money: quantity, price, commission...) becomes its plain decimal
+# text, not settype()'s precision-14 / exponent form.
+python3 - <<'PY'
+import pathlib
+path = pathlib.Path("src/ObjectSerializer.php")
+text = path.read_text()
+old = """            settype($data, $class);
+            return $data;
+        }
+"""
+new = """            if ($class === 'string' && (is_int($data) || is_float($data))) {
+                return \\Finatic\\Server\\DecimalText::fromNumber($data);
+            }
+            settype($data, $class);
+            return $data;
+        }
+"""
+if "DecimalText::fromNumber" not in text:
+    if text.count(old) != 1:
+        raise SystemExit("post_generate: ObjectSerializer primitive branch not found")
+    path.write_text(text.replace(old, new))
+PY

@@ -59,14 +59,14 @@ class SymbolBehavior implements ModelInterface, ArrayAccess, JsonSerializable
       */
     protected static array $openAPITypes = [
         'asset_class' => 'string',
-        'average_holding_hours' => 'float',
-        'fees' => 'float',
-        'gross_pnl' => 'float',
+        'average_holding_hours' => 'string',
+        'fees' => 'string',
+        'gross_pnl' => 'string',
         'losses' => 'int',
-        'net_pnl' => 'float',
+        'net_pnl' => 'string',
         'symbol' => 'string',
         'trades' => 'int',
-        'win_rate' => 'float',
+        'win_rate' => 'string',
         'wins' => 'int'
     ];
 
@@ -410,9 +410,9 @@ class SymbolBehavior implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets average_holding_hours
      *
-     * @return float
+     * @return string
      */
-    public function getAverageHoldingHours(): ?float
+    public function getAverageHoldingHours(): ?string
     {
         return $this->container['average_holding_hours'];
     }
@@ -420,11 +420,11 @@ class SymbolBehavior implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets average_holding_hours
      *
-     * @param float $average_holding_hours average_holding_hours
+     * @param string $average_holding_hours average_holding_hours
      *
      * @return $this
      */
-    public function setAverageHoldingHours(?float $average_holding_hours): static
+    public function setAverageHoldingHours(?string $average_holding_hours): static
     {
         if (is_null($average_holding_hours)) {
             array_push($this->openAPINullablesSetToNull, 'average_holding_hours');
@@ -444,9 +444,9 @@ class SymbolBehavior implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets fees
      *
-     * @return float
+     * @return string
      */
-    public function getFees(): float
+    public function getFees(): string
     {
         return $this->container['fees'];
     }
@@ -454,11 +454,11 @@ class SymbolBehavior implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets fees
      *
-     * @param float $fees fees
+     * @param string $fees fees
      *
      * @return $this
      */
-    public function setFees(float $fees): static
+    public function setFees(string $fees): static
     {
         if (is_null($fees)) {
             throw new InvalidArgumentException('non-nullable fees cannot be null');
@@ -471,9 +471,9 @@ class SymbolBehavior implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets gross_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getGrossPnl(): float
+    public function getGrossPnl(): string
     {
         return $this->container['gross_pnl'];
     }
@@ -481,11 +481,11 @@ class SymbolBehavior implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets gross_pnl
      *
-     * @param float $gross_pnl gross_pnl
+     * @param string $gross_pnl gross_pnl
      *
      * @return $this
      */
-    public function setGrossPnl(float $gross_pnl): static
+    public function setGrossPnl(string $gross_pnl): static
     {
         if (is_null($gross_pnl)) {
             throw new InvalidArgumentException('non-nullable gross_pnl cannot be null');
@@ -525,9 +525,9 @@ class SymbolBehavior implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets net_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getNetPnl(): float
+    public function getNetPnl(): string
     {
         return $this->container['net_pnl'];
     }
@@ -535,11 +535,11 @@ class SymbolBehavior implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets net_pnl
      *
-     * @param float $net_pnl net_pnl
+     * @param string $net_pnl net_pnl
      *
      * @return $this
      */
-    public function setNetPnl(float $net_pnl): static
+    public function setNetPnl(string $net_pnl): static
     {
         if (is_null($net_pnl)) {
             throw new InvalidArgumentException('non-nullable net_pnl cannot be null');
@@ -606,9 +606,9 @@ class SymbolBehavior implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets win_rate
      *
-     * @return float
+     * @return string
      */
-    public function getWinRate(): ?float
+    public function getWinRate(): ?string
     {
         return $this->container['win_rate'];
     }
@@ -616,11 +616,11 @@ class SymbolBehavior implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets win_rate
      *
-     * @param float $win_rate win_rate
+     * @param string $win_rate win_rate
      *
      * @return $this
      */
-    public function setWinRate(?float $win_rate): static
+    public function setWinRate(?string $win_rate): static
     {
         if (is_null($win_rate)) {
             array_push($this->openAPINullablesSetToNull, 'win_rate');

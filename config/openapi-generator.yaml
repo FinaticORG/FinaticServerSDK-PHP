@@ -11,3 +11,9 @@ additionalProperties:
   licenseName: Apache-2.0
   hideGenerationTimestamp: true
   disallowAdditionalPropertiesIfNotPresent: false
+# Money is never a binary float (COV15-04): every JSON number field is a decimal string
+# (a number on the wire is read as its decimal text by ObjectSerializer, see post_generate.sh).
+typeMappings:
+  number: string
+  float: string
+  double: string

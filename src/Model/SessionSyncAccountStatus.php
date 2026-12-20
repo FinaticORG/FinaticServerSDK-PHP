@@ -62,7 +62,7 @@ class SessionSyncAccountStatus implements ModelInterface, ArrayAccess, JsonSeria
         'account_id' => 'string',
         'available_resources' => 'string[]',
         'broker_id' => 'string',
-        'last_synced_at' => '\Finatic\Server\Model\Lastsyncedat',
+        'last_synced_at' => 'string',
         'provider_health' => 'string',
         'sync_error' => 'string',
         'sync_status' => 'string',
@@ -469,9 +469,9 @@ class SessionSyncAccountStatus implements ModelInterface, ArrayAccess, JsonSeria
     /**
      * Gets last_synced_at
      *
-     * @return \Finatic\Server\Model\Lastsyncedat|null
+     * @return string|null
      */
-    public function getLastSyncedAt(): ?\Finatic\Server\Model\Lastsyncedat
+    public function getLastSyncedAt(): ?string
     {
         return $this->container['last_synced_at'];
     }
@@ -479,11 +479,11 @@ class SessionSyncAccountStatus implements ModelInterface, ArrayAccess, JsonSeria
     /**
      * Sets last_synced_at
      *
-     * @param \Finatic\Server\Model\Lastsyncedat|null $last_synced_at last_synced_at
+     * @param string|null $last_synced_at last_synced_at
      *
      * @return $this
      */
-    public function setLastSyncedAt(?\Finatic\Server\Model\Lastsyncedat $last_synced_at): static
+    public function setLastSyncedAt(?string $last_synced_at): static
     {
         if (is_null($last_synced_at)) {
             array_push($this->openAPINullablesSetToNull, 'last_synced_at');

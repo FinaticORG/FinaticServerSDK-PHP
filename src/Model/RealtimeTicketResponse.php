@@ -351,7 +351,7 @@ class RealtimeTicketResponse implements ModelInterface, ArrayAccess, JsonSeriali
     /**
      * Sets ticket
      *
-     * @param string $ticket Signed one-time ticket. Valid for 30 seconds and for one connection. Pass it as the `ticket` query parameter of `url`.
+     * @param string $ticket Signed one-time ticket. Valid for 30 seconds and for one connection. Send it as an `Authorization: Bearer <ticket>` header when opening `url`, or, where headers cannot be set (browsers), as the first message `{\"type\": \"auth\", \"ticket\": \"<ticket>\"}`. The `?ticket=` query parameter still works for one more release and is logged as deprecated.
      *
      * @return $this
      */
@@ -378,7 +378,7 @@ class RealtimeTicketResponse implements ModelInterface, ArrayAccess, JsonSeriali
     /**
      * Sets url
      *
-     * @param string $url WebSocket URL to open with `?ticket=<ticket>`.
+     * @param string $url WebSocket URL to open. Do not put the ticket in the URL.
      *
      * @return $this
      */

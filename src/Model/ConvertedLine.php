@@ -59,10 +59,10 @@ class ConvertedLine implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'amount' => 'float',
-        'converted_amount' => 'float',
+        'amount' => 'string',
+        'converted_amount' => 'string',
         'currency' => 'string',
-        'rate' => 'float',
+        'rate' => 'string',
         'rate_date' => '\DateTime',
         'status' => 'string'
     ];
@@ -363,9 +363,9 @@ class ConvertedLine implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets amount
      *
-     * @return float
+     * @return string
      */
-    public function getAmount(): ?float
+    public function getAmount(): ?string
     {
         return $this->container['amount'];
     }
@@ -373,11 +373,11 @@ class ConvertedLine implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets amount
      *
-     * @param float $amount amount
+     * @param string $amount amount
      *
      * @return $this
      */
-    public function setAmount(?float $amount): static
+    public function setAmount(?string $amount): static
     {
         if (is_null($amount)) {
             array_push($this->openAPINullablesSetToNull, 'amount');
@@ -397,9 +397,9 @@ class ConvertedLine implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets converted_amount
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getConvertedAmount(): ?float
+    public function getConvertedAmount(): ?string
     {
         return $this->container['converted_amount'];
     }
@@ -407,11 +407,11 @@ class ConvertedLine implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets converted_amount
      *
-     * @param float|null $converted_amount converted_amount
+     * @param string|null $converted_amount converted_amount
      *
      * @return $this
      */
-    public function setConvertedAmount(?float $converted_amount): static
+    public function setConvertedAmount(?string $converted_amount): static
     {
         if (is_null($converted_amount)) {
             array_push($this->openAPINullablesSetToNull, 'converted_amount');
@@ -458,9 +458,9 @@ class ConvertedLine implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets rate
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getRate(): ?float
+    public function getRate(): ?string
     {
         return $this->container['rate'];
     }
@@ -468,11 +468,11 @@ class ConvertedLine implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets rate
      *
-     * @param float|null $rate rate
+     * @param string|null $rate rate
      *
      * @return $this
      */
-    public function setRate(?float $rate): static
+    public function setRate(?string $rate): static
     {
         if (is_null($rate)) {
             array_push($this->openAPINullablesSetToNull, 'rate');

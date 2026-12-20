@@ -63,13 +63,13 @@ class OpenPosition implements ModelInterface, ArrayAccess, JsonSerializable
         'account_mode' => 'string',
         'asset_class' => 'string',
         'notional' => 'bool',
-        'price' => 'float',
-        'quantity' => 'float',
+        'price' => 'string',
+        'quantity' => 'string',
         'side' => 'string',
         'symbol' => 'string',
-        'unrealized_pl' => 'float',
+        'unrealized_pl' => 'string',
         'unrealized_pl_source' => 'string',
-        'value' => 'float',
+        'value' => 'string',
         'value_source' => 'string'
     ];
 
@@ -601,9 +601,9 @@ class OpenPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets price
      *
-     * @return float
+     * @return string
      */
-    public function getPrice(): ?float
+    public function getPrice(): ?string
     {
         return $this->container['price'];
     }
@@ -611,11 +611,11 @@ class OpenPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets price
      *
-     * @param float $price price
+     * @param string $price price
      *
      * @return $this
      */
-    public function setPrice(?float $price): static
+    public function setPrice(?string $price): static
     {
         if (is_null($price)) {
             array_push($this->openAPINullablesSetToNull, 'price');
@@ -635,9 +635,9 @@ class OpenPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets quantity
      *
-     * @return float
+     * @return string
      */
-    public function getQuantity(): ?float
+    public function getQuantity(): ?string
     {
         return $this->container['quantity'];
     }
@@ -645,11 +645,11 @@ class OpenPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets quantity
      *
-     * @param float $quantity quantity
+     * @param string $quantity quantity
      *
      * @return $this
      */
-    public function setQuantity(?float $quantity): static
+    public function setQuantity(?string $quantity): static
     {
         if (is_null($quantity)) {
             array_push($this->openAPINullablesSetToNull, 'quantity');
@@ -730,9 +730,9 @@ class OpenPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets unrealized_pl
      *
-     * @return float
+     * @return string
      */
-    public function getUnrealizedPl(): ?float
+    public function getUnrealizedPl(): ?string
     {
         return $this->container['unrealized_pl'];
     }
@@ -740,11 +740,11 @@ class OpenPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets unrealized_pl
      *
-     * @param float $unrealized_pl unrealized_pl
+     * @param string $unrealized_pl unrealized_pl
      *
      * @return $this
      */
-    public function setUnrealizedPl(?float $unrealized_pl): static
+    public function setUnrealizedPl(?string $unrealized_pl): static
     {
         if (is_null($unrealized_pl)) {
             array_push($this->openAPINullablesSetToNull, 'unrealized_pl');
@@ -808,9 +808,9 @@ class OpenPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets value
      *
-     * @return float
+     * @return string
      */
-    public function getValue(): ?float
+    public function getValue(): ?string
     {
         return $this->container['value'];
     }
@@ -818,11 +818,11 @@ class OpenPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets value
      *
-     * @param float $value value
+     * @param string $value value
      *
      * @return $this
      */
-    public function setValue(?float $value): static
+    public function setValue(?string $value): static
     {
         if (is_null($value)) {
             array_push($this->openAPINullablesSetToNull, 'value');

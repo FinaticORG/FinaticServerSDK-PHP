@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Finatic\Server\Tests;
 
-use Finatic\Server\Model\FDXSyncSummaryData;
 use Finatic\Server\WebhookVerificationException as E;
 use Finatic\Server\Webhooks;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -52,12 +51,7 @@ final class WebhooksTest extends TestCase
         $secret = self::fixtures()['secret'];
         $event = Webhooks::verify($fx['body'], $fx['headers'], $secret, 300, self::at($fx['createdAt']));
         self::assertNotSame('', $event->eventId);
-        self::assertTrue($event->isKnownEventType());
         self::assertSame($fx['body'], $event->rawBody);
-        if (isset(Webhooks::GROUPED_SYNC_EVENT_RESOURCES[$event->eventType])) {
-            self::assertInstanceOf(FDXSyncSummaryData::class, $event->syncSummary);
-            self::assertNotSame('', $event->syncSummary->getBatchId());
-        }
         self::assertTrue(Webhooks::verifySignature($fx['body'], $fx['headers']['Finatic-Signature'], $secret));
     }
 
@@ -127,14 +121,16 @@ final class WebhooksTest extends TestCase
         Webhooks::verify('{}', [], '');
     }
 
-    public function testGroupedSyncCountVariant(): void
+    public function testValidlySignedEventOfAnUnknownShapeIsAccepted(): void
     {
+        // A retired or newer event type with a data shape this SDK does not model still verifies:
+        // the signature is checked, the body is decoded leniently (COV15-07).
         $secret = 'whsec_test';
-        $body = '{"companyAccountId":"c","createdAt":"2026-12-12T15:04:05Z","environment":"live","eventId":"evt_1","eventType":"account.orders.updated","resource":{"accountId":"a","grantId":"g","resourceId":"r","resourceType":"orders"},"data":{"batchId":"b","origin":"poll","completedAt":"2026-12-12T15:04:05Z","changeCounts":{"created":1,"updated":0,"deleted":0,"unchanged":0},"result":{"resourceUrl":"/api/v1/accounts/a/orders","cursor":"c"}}}';
-        self::assertSame(E::INVALID_PAYLOAD, self::reason(fn () => Webhooks::verify($body, ['Finatic-Signature' => self::sign($secret, $body)], $secret, null)));
-        $tx = str_replace(['account.orders.updated', '"resourceType":"orders"'], ['account.transactions.updated', '"resourceType":"transactions"'], $body);
-        $event = Webhooks::verify($tx, ['Finatic-Signature' => self::sign($secret, $tx)], $secret, null);
-        self::assertSame('b', $event->syncSummary?->getBatchId());
+        $body = '{"companyAccountId":"c","createdAt":"2026-12-12T15:04:05Z","environment":"live","eventId":"evt_1","eventType":"account.orders.updated","resource":{"accountId":"a","grantId":"g","resourceId":"r","resourceType":"orders"},"data":{"origin":"stream","changeCounts":{"created":1},"accountId":null}}';
+        $event = Webhooks::verify($body, ['Finatic-Signature' => self::sign($secret, $body)], $secret, null);
+        self::assertSame('account.orders.updated', $event->eventType);
+        self::assertFalse($event->isKnownEventType());
+        self::assertSame('stream', $event->data['origin'] ?? null);
     }
 
     public function testVerifySignatureRejectsGarbage(): void

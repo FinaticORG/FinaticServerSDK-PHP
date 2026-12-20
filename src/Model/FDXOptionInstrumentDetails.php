@@ -62,7 +62,7 @@ class FDXOptionInstrumentDetails implements ModelInterface, ArrayAccess, JsonSer
         'contract_multiplier' => 'int',
         'expiration_date' => '\DateTime',
         'option_type' => 'string',
-        'strike_price' => '\Finatic\Server\Model\Strikeprice',
+        'strike_price' => 'string',
         'underlying_finatic_instrument_id' => 'string',
         'underlying_symbol' => 'string'
     ];
@@ -459,9 +459,9 @@ class FDXOptionInstrumentDetails implements ModelInterface, ArrayAccess, JsonSer
     /**
      * Gets strike_price
      *
-     * @return \Finatic\Server\Model\Strikeprice
+     * @return string
      */
-    public function getStrikePrice(): \Finatic\Server\Model\Strikeprice
+    public function getStrikePrice(): string
     {
         return $this->container['strike_price'];
     }
@@ -469,11 +469,11 @@ class FDXOptionInstrumentDetails implements ModelInterface, ArrayAccess, JsonSer
     /**
      * Sets strike_price
      *
-     * @param \Finatic\Server\Model\Strikeprice $strike_price strike_price
+     * @param string $strike_price strike_price
      *
      * @return $this
      */
-    public function setStrikePrice(\Finatic\Server\Model\Strikeprice $strike_price): static
+    public function setStrikePrice(string $strike_price): static
     {
         if (is_null($strike_price)) {
             throw new InvalidArgumentException('non-nullable strike_price cannot be null');

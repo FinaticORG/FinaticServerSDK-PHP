@@ -66,7 +66,7 @@ class FDXV1Transaction implements ModelInterface, ArrayAccess, JsonSerializable
         'memo' => 'string',
         'posted_date' => '\DateTime',
         'status' => 'string',
-        'transaction_amount' => '\Finatic\Server\Model\Transactionamount',
+        'transaction_amount' => 'string',
         'transaction_date' => '\DateTime',
         'transaction_id' => 'string',
         'transaction_type' => 'string',
@@ -106,7 +106,7 @@ class FDXV1Transaction implements ModelInterface, ArrayAccess, JsonSerializable
         'memo' => true,
         'posted_date' => true,
         'status' => false,
-        'transaction_amount' => false,
+        'transaction_amount' => true,
         'transaction_date' => false,
         'transaction_id' => true,
         'transaction_type' => false,
@@ -359,9 +359,6 @@ class FDXV1Transaction implements ModelInterface, ArrayAccess, JsonSerializable
         if ($this->container['status'] === null) {
             $invalidProperties[] = "'status' can't be null";
         }
-        if ($this->container['transaction_amount'] === null) {
-            $invalidProperties[] = "'transaction_amount' can't be null";
-        }
         if ($this->container['transaction_date'] === null) {
             $invalidProperties[] = "'transaction_date' can't be null";
         }
@@ -606,9 +603,9 @@ class FDXV1Transaction implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets transaction_amount
      *
-     * @return \Finatic\Server\Model\Transactionamount
+     * @return string|null
      */
-    public function getTransactionAmount(): \Finatic\Server\Model\Transactionamount
+    public function getTransactionAmount(): ?string
     {
         return $this->container['transaction_amount'];
     }
@@ -616,14 +613,21 @@ class FDXV1Transaction implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets transaction_amount
      *
-     * @param \Finatic\Server\Model\Transactionamount $transaction_amount transaction_amount
+     * @param string|null $transaction_amount transaction_amount
      *
      * @return $this
      */
-    public function setTransactionAmount(\Finatic\Server\Model\Transactionamount $transaction_amount): static
+    public function setTransactionAmount(?string $transaction_amount): static
     {
         if (is_null($transaction_amount)) {
-            throw new InvalidArgumentException('non-nullable transaction_amount cannot be null');
+            array_push($this->openAPINullablesSetToNull, 'transaction_amount');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('transaction_amount', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
         $this->container['transaction_amount'] = $transaction_amount;
 

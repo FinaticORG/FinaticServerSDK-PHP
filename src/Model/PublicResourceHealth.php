@@ -66,11 +66,11 @@ class PublicResourceHealth implements ModelInterface, ArrayAccess, JsonSerializa
         'measured_at' => '\DateTime',
         'observation_window_end' => '\DateTime',
         'observation_window_start' => '\DateTime',
-        'p50_latency_ms' => 'float',
+        'p50_latency_ms' => 'string',
         'status' => '\Finatic\Server\Model\HealthStatus',
         'status_label' => 'string',
-        'success_rate' => 'float',
-        'success_rate24h' => 'float'
+        'success_rate' => 'string',
+        'success_rate24h' => 'string'
     ];
 
     /**
@@ -628,9 +628,9 @@ class PublicResourceHealth implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Gets p50_latency_ms
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getP50LatencyMs(): ?float
+    public function getP50LatencyMs(): ?string
     {
         return $this->container['p50_latency_ms'];
     }
@@ -638,11 +638,11 @@ class PublicResourceHealth implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Sets p50_latency_ms
      *
-     * @param float|null $p50_latency_ms p50_latency_ms
+     * @param string|null $p50_latency_ms p50_latency_ms
      *
      * @return $this
      */
-    public function setP50LatencyMs(?float $p50_latency_ms): static
+    public function setP50LatencyMs(?string $p50_latency_ms): static
     {
         if (is_null($p50_latency_ms)) {
             array_push($this->openAPINullablesSetToNull, 'p50_latency_ms');
@@ -721,9 +721,9 @@ class PublicResourceHealth implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Gets success_rate
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getSuccessRate(): ?float
+    public function getSuccessRate(): ?string
     {
         return $this->container['success_rate'];
     }
@@ -731,11 +731,11 @@ class PublicResourceHealth implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Sets success_rate
      *
-     * @param float|null $success_rate success_rate
+     * @param string|null $success_rate success_rate
      *
      * @return $this
      */
-    public function setSuccessRate(?float $success_rate): static
+    public function setSuccessRate(?string $success_rate): static
     {
         if (is_null($success_rate)) {
             array_push($this->openAPINullablesSetToNull, 'success_rate');
@@ -763,9 +763,9 @@ class PublicResourceHealth implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Gets success_rate24h
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getSuccessRate24h(): ?float
+    public function getSuccessRate24h(): ?string
     {
         return $this->container['success_rate24h'];
     }
@@ -773,11 +773,11 @@ class PublicResourceHealth implements ModelInterface, ArrayAccess, JsonSerializa
     /**
      * Sets success_rate24h
      *
-     * @param float|null $success_rate24h success_rate24h
+     * @param string|null $success_rate24h success_rate24h
      *
      * @return $this
      */
-    public function setSuccessRate24h(?float $success_rate24h): static
+    public function setSuccessRate24h(?string $success_rate24h): static
     {
         if (is_null($success_rate24h)) {
             array_push($this->openAPINullablesSetToNull, 'success_rate24h');

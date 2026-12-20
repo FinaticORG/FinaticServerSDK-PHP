@@ -1,6 +1,6 @@
 <?php
 /**
- * FDXSyncSummaryData
+ * FDXWebhookRedeliveryCreate
  *
  * PHP version 8.1
  *
@@ -34,15 +34,15 @@ use ReturnTypeWillChange;
 use Finatic\Server\ObjectSerializer;
 
 /**
- * FDXSyncSummaryData Class Doc Comment
+ * FDXWebhookRedeliveryCreate Class Doc Comment
  *
- * @description Typed data contract for account resource grouped-sync events.
+ * @description Re-send stored events to one endpoint (by event id or time range).
  * @package  Finatic\Server
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech
  * @implements ArrayAccess<string, mixed>
  */
-class FDXSyncSummaryData implements ModelInterface, ArrayAccess, JsonSerializable
+class FDXWebhookRedeliveryCreate implements ModelInterface, ArrayAccess, JsonSerializable
 {
     public const DISCRIMINATOR = null;
 
@@ -51,7 +51,7 @@ class FDXSyncSummaryData implements ModelInterface, ArrayAccess, JsonSerializabl
       *
       * @var string
       */
-    protected static string $openAPIModelName = 'FDXSyncSummaryData';
+    protected static string $openAPIModelName = 'FDXWebhookRedeliveryCreate';
 
     /**
       * Array of property to type mappings. Used for (de)serialization
@@ -59,13 +59,12 @@ class FDXSyncSummaryData implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'batch_id' => 'string',
-        'change_counts' => '\Finatic\Server\Model\Changecounts',
-        'completed_at' => '\DateTime',
-        'completion_evidence' => '\Finatic\Server\Model\FDXSyncCompletionEvidence',
-        'contract_version' => 'string',
-        'origin' => 'string',
-        'result' => '\Finatic\Server\Model\FDXSyncSummaryResult'
+        'environment' => 'string',
+        'event_ids' => 'string[]',
+        'event_types' => 'string[]',
+        'from' => '\DateTime',
+        'only_undelivered' => 'bool',
+        'to' => '\DateTime'
     ];
 
     /**
@@ -74,13 +73,12 @@ class FDXSyncSummaryData implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
-        'batch_id' => 'uuid',
-        'change_counts' => null,
-        'completed_at' => 'date-time',
-        'completion_evidence' => null,
-        'contract_version' => null,
-        'origin' => null,
-        'result' => null
+        'environment' => null,
+        'event_ids' => null,
+        'event_types' => null,
+        'from' => 'date-time',
+        'only_undelivered' => null,
+        'to' => 'date-time'
     ];
 
     /**
@@ -89,13 +87,12 @@ class FDXSyncSummaryData implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
-        'batch_id' => false,
-        'change_counts' => false,
-        'completed_at' => false,
-        'completion_evidence' => true,
-        'contract_version' => false,
-        'origin' => false,
-        'result' => false
+        'environment' => true,
+        'event_ids' => true,
+        'event_types' => true,
+        'from' => true,
+        'only_undelivered' => false,
+        'to' => true
     ];
 
     /**
@@ -184,13 +181,12 @@ class FDXSyncSummaryData implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $attributeMap = [
-        'batch_id' => 'batchId',
-        'change_counts' => 'changeCounts',
-        'completed_at' => 'completedAt',
-        'completion_evidence' => 'completionEvidence',
-        'contract_version' => 'contractVersion',
-        'origin' => 'origin',
-        'result' => 'result'
+        'environment' => 'environment',
+        'event_ids' => 'eventIds',
+        'event_types' => 'eventTypes',
+        'from' => 'from',
+        'only_undelivered' => 'onlyUndelivered',
+        'to' => 'to'
     ];
 
     /**
@@ -199,13 +195,12 @@ class FDXSyncSummaryData implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $setters = [
-        'batch_id' => 'setBatchId',
-        'change_counts' => 'setChangeCounts',
-        'completed_at' => 'setCompletedAt',
-        'completion_evidence' => 'setCompletionEvidence',
-        'contract_version' => 'setContractVersion',
-        'origin' => 'setOrigin',
-        'result' => 'setResult'
+        'environment' => 'setEnvironment',
+        'event_ids' => 'setEventIds',
+        'event_types' => 'setEventTypes',
+        'from' => 'setFrom',
+        'only_undelivered' => 'setOnlyUndelivered',
+        'to' => 'setTo'
     ];
 
     /**
@@ -214,13 +209,12 @@ class FDXSyncSummaryData implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $getters = [
-        'batch_id' => 'getBatchId',
-        'change_counts' => 'getChangeCounts',
-        'completed_at' => 'getCompletedAt',
-        'completion_evidence' => 'getCompletionEvidence',
-        'contract_version' => 'getContractVersion',
-        'origin' => 'getOrigin',
-        'result' => 'getResult'
+        'environment' => 'getEnvironment',
+        'event_ids' => 'getEventIds',
+        'event_types' => 'getEventTypes',
+        'from' => 'getFrom',
+        'only_undelivered' => 'getOnlyUndelivered',
+        'to' => 'getTo'
     ];
 
     /**
@@ -264,19 +258,37 @@ class FDXSyncSummaryData implements ModelInterface, ArrayAccess, JsonSerializabl
         return self::$openAPIModelName;
     }
 
-    public const CONTRACT_VERSION_ACCOUNT_RESOURCE_SYNC_SUMMARY_V1 = 'account.resource.sync-summary.v1';
-    public const ORIGIN_INITIAL_SYNC = 'initialSync';
-    public const ORIGIN_POLL = 'poll';
+    public const ENVIRONMENT_LIVE = 'live';
+    public const ENVIRONMENT_SANDBOX = 'sandbox';
+    public const EVENT_TYPES_ACCOUNT_GRANT_CREATED = 'account.grant.created';
+    public const EVENT_TYPES_ACCOUNT_GRANT_UPDATED = 'account.grant.updated';
+    public const EVENT_TYPES_ACCOUNT_GRANT_REVOKED = 'account.grant.revoked';
+    public const EVENT_TYPES_ACCOUNT_SYNC_STARTED = 'account.sync.started';
+    public const EVENT_TYPES_ACCOUNT_SYNC_SUCCEEDED = 'account.sync.succeeded';
+    public const EVENT_TYPES_ACCOUNT_SYNC_FAILED = 'account.sync.failed';
+    public const EVENT_TYPES_ACCOUNT_BALANCE_UPDATED = 'account.balance.updated';
+    public const EVENT_TYPES_ACCOUNT_RISK_UPDATED = 'account.risk.updated';
+    public const EVENT_TYPES_ACCOUNT_POSITION_UPDATED = 'account.position.updated';
+    public const EVENT_TYPES_ACCOUNT_TRANSACTION_CREATED = 'account.transaction.created';
+    public const EVENT_TYPES_ORDER_CREATED = 'order.created';
+    public const EVENT_TYPES_ORDER_UPDATED = 'order.updated';
+    public const EVENT_TYPES_ORDER_FILLED = 'order.filled';
+    public const EVENT_TYPES_ORDER_FILL_CREATED = 'order.fill.created';
+    public const EVENT_TYPES_ORDER_CANCELLED = 'order.cancelled';
+    public const EVENT_TYPES_ORDER_REJECTED = 'order.rejected';
+    public const EVENT_TYPES_CONNECTION_REAUTH_REQUIRED = 'connection.reauth.required';
+    public const EVENT_TYPES_USER_MERGED = 'user.merged';
 
     /**
      * Gets allowable values of the enum
      *
      * @return string[]
      */
-    public static function getContractVersionAllowableValues()
+    public static function getEnvironmentAllowableValues()
     {
         return [
-            self::CONTRACT_VERSION_ACCOUNT_RESOURCE_SYNC_SUMMARY_V1,
+            self::ENVIRONMENT_LIVE,
+            self::ENVIRONMENT_SANDBOX,
         ];
     }
 
@@ -285,11 +297,27 @@ class FDXSyncSummaryData implements ModelInterface, ArrayAccess, JsonSerializabl
      *
      * @return string[]
      */
-    public static function getOriginAllowableValues()
+    public static function getEventTypesAllowableValues()
     {
         return [
-            self::ORIGIN_INITIAL_SYNC,
-            self::ORIGIN_POLL,
+            self::EVENT_TYPES_ACCOUNT_GRANT_CREATED,
+            self::EVENT_TYPES_ACCOUNT_GRANT_UPDATED,
+            self::EVENT_TYPES_ACCOUNT_GRANT_REVOKED,
+            self::EVENT_TYPES_ACCOUNT_SYNC_STARTED,
+            self::EVENT_TYPES_ACCOUNT_SYNC_SUCCEEDED,
+            self::EVENT_TYPES_ACCOUNT_SYNC_FAILED,
+            self::EVENT_TYPES_ACCOUNT_BALANCE_UPDATED,
+            self::EVENT_TYPES_ACCOUNT_RISK_UPDATED,
+            self::EVENT_TYPES_ACCOUNT_POSITION_UPDATED,
+            self::EVENT_TYPES_ACCOUNT_TRANSACTION_CREATED,
+            self::EVENT_TYPES_ORDER_CREATED,
+            self::EVENT_TYPES_ORDER_UPDATED,
+            self::EVENT_TYPES_ORDER_FILLED,
+            self::EVENT_TYPES_ORDER_FILL_CREATED,
+            self::EVENT_TYPES_ORDER_CANCELLED,
+            self::EVENT_TYPES_ORDER_REJECTED,
+            self::EVENT_TYPES_CONNECTION_REAUTH_REQUIRED,
+            self::EVENT_TYPES_USER_MERGED,
         ];
     }
 
@@ -307,13 +335,12 @@ class FDXSyncSummaryData implements ModelInterface, ArrayAccess, JsonSerializabl
      */
     public function __construct(?array $data = null)
     {
-        $this->setIfExists('batch_id', $data ?? [], null);
-        $this->setIfExists('change_counts', $data ?? [], null);
-        $this->setIfExists('completed_at', $data ?? [], null);
-        $this->setIfExists('completion_evidence', $data ?? [], null);
-        $this->setIfExists('contract_version', $data ?? [], 'account.resource.sync-summary.v1');
-        $this->setIfExists('origin', $data ?? [], null);
-        $this->setIfExists('result', $data ?? [], null);
+        $this->setIfExists('environment', $data ?? [], null);
+        $this->setIfExists('event_ids', $data ?? [], null);
+        $this->setIfExists('event_types', $data ?? [], null);
+        $this->setIfExists('from', $data ?? [], null);
+        $this->setIfExists('only_undelivered', $data ?? [], true);
+        $this->setIfExists('to', $data ?? [], null);
     }
 
     /**
@@ -343,39 +370,19 @@ class FDXSyncSummaryData implements ModelInterface, ArrayAccess, JsonSerializabl
     {
         $invalidProperties = [];
 
-        if ($this->container['batch_id'] === null) {
-            $invalidProperties[] = "'batch_id' can't be null";
-        }
-        if ($this->container['change_counts'] === null) {
-            $invalidProperties[] = "'change_counts' can't be null";
-        }
-        if ($this->container['completed_at'] === null) {
-            $invalidProperties[] = "'completed_at' can't be null";
-        }
-        $allowedValues = self::getContractVersionAllowableValues();
-        if (!is_null($this->container['contract_version']) && !in_array($this->container['contract_version'], $allowedValues, true)) {
+        $allowedValues = self::getEnvironmentAllowableValues();
+        if (!is_null($this->container['environment']) && !in_array($this->container['environment'], $allowedValues, true)) {
             $invalidProperties[] = sprintf(
-                "invalid value '%s' for 'contract_version', must be one of '%s'",
-                $this->container['contract_version'],
+                "invalid value '%s' for 'environment', must be one of '%s'",
+                $this->container['environment'],
                 implode("', '", $allowedValues)
             );
         }
 
-        if ($this->container['origin'] === null) {
-            $invalidProperties[] = "'origin' can't be null";
-        }
-        $allowedValues = self::getOriginAllowableValues();
-        if (!is_null($this->container['origin']) && !in_array($this->container['origin'], $allowedValues, true)) {
-            $invalidProperties[] = sprintf(
-                "invalid value '%s' for 'origin', must be one of '%s'",
-                $this->container['origin'],
-                implode("', '", $allowedValues)
-            );
+        if (!is_null($this->container['event_ids']) && (count($this->container['event_ids']) > 100)) {
+            $invalidProperties[] = "invalid value for 'event_ids', number of items must be less than or equal to 100.";
         }
 
-        if ($this->container['result'] === null) {
-            $invalidProperties[] = "'result' can't be null";
-        }
         return $invalidProperties;
     }
 
@@ -392,217 +399,221 @@ class FDXSyncSummaryData implements ModelInterface, ArrayAccess, JsonSerializabl
 
 
     /**
-     * Gets batch_id
+     * Gets environment
      *
-     * @return string
+     * @return string|null
      */
-    public function getBatchId(): string
+    public function getEnvironment(): ?string
     {
-        return $this->container['batch_id'];
+        return $this->container['environment'];
     }
 
     /**
-     * Sets batch_id
+     * Sets environment
      *
-     * @param string $batch_id batch_id
+     * @param string|null $environment environment
      *
      * @return $this
      */
-    public function setBatchId(string $batch_id): static
+    public function setEnvironment(?string $environment): static
     {
-        if (is_null($batch_id)) {
-            throw new InvalidArgumentException('non-nullable batch_id cannot be null');
-        }
-        $this->container['batch_id'] = $batch_id;
-
-        return $this;
-    }
-
-    /**
-     * Gets change_counts
-     *
-     * @return \Finatic\Server\Model\Changecounts
-     */
-    public function getChangeCounts(): \Finatic\Server\Model\Changecounts
-    {
-        return $this->container['change_counts'];
-    }
-
-    /**
-     * Sets change_counts
-     *
-     * @param \Finatic\Server\Model\Changecounts $change_counts change_counts
-     *
-     * @return $this
-     */
-    public function setChangeCounts(\Finatic\Server\Model\Changecounts $change_counts): static
-    {
-        if (is_null($change_counts)) {
-            throw new InvalidArgumentException('non-nullable change_counts cannot be null');
-        }
-        $this->container['change_counts'] = $change_counts;
-
-        return $this;
-    }
-
-    /**
-     * Gets completed_at
-     *
-     * @return \DateTime
-     */
-    public function getCompletedAt(): \DateTime
-    {
-        return $this->container['completed_at'];
-    }
-
-    /**
-     * Sets completed_at
-     *
-     * @param \DateTime $completed_at completed_at
-     *
-     * @return $this
-     */
-    public function setCompletedAt(\DateTime $completed_at): static
-    {
-        if (is_null($completed_at)) {
-            throw new InvalidArgumentException('non-nullable completed_at cannot be null');
-        }
-        $this->container['completed_at'] = $completed_at;
-
-        return $this;
-    }
-
-    /**
-     * Gets completion_evidence
-     *
-     * @return \Finatic\Server\Model\FDXSyncCompletionEvidence|null
-     */
-    public function getCompletionEvidence(): ?\Finatic\Server\Model\FDXSyncCompletionEvidence
-    {
-        return $this->container['completion_evidence'];
-    }
-
-    /**
-     * Sets completion_evidence
-     *
-     * @param \Finatic\Server\Model\FDXSyncCompletionEvidence|null $completion_evidence completion_evidence
-     *
-     * @return $this
-     */
-    public function setCompletionEvidence(?\Finatic\Server\Model\FDXSyncCompletionEvidence $completion_evidence): static
-    {
-        if (is_null($completion_evidence)) {
-            array_push($this->openAPINullablesSetToNull, 'completion_evidence');
+        if (is_null($environment)) {
+            array_push($this->openAPINullablesSetToNull, 'environment');
         } else {
             $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
-            $index = array_search('completion_evidence', $nullablesSetToNull);
+            $index = array_search('environment', $nullablesSetToNull);
             if ($index !== FALSE) {
                 unset($nullablesSetToNull[$index]);
                 $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
             }
         }
-        $this->container['completion_evidence'] = $completion_evidence;
-
-        return $this;
-    }
-
-    /**
-     * Gets contract_version
-     *
-     * @return string|null
-     */
-    public function getContractVersion(): ?string
-    {
-        return $this->container['contract_version'];
-    }
-
-    /**
-     * Sets contract_version
-     *
-     * @param string|null $contract_version contract_version
-     *
-     * @return $this
-     */
-    public function setContractVersion(?string $contract_version): static
-    {
-        if (is_null($contract_version)) {
-            throw new InvalidArgumentException('non-nullable contract_version cannot be null');
-        }
-        $allowedValues = self::getContractVersionAllowableValues();
-        if (!in_array($contract_version, $allowedValues, true)) {
+        $allowedValues = self::getEnvironmentAllowableValues();
+        if (!is_null($environment) && !in_array($environment, $allowedValues, true)) {
             throw new InvalidArgumentException(
                 sprintf(
-                    "Invalid value '%s' for 'contract_version', must be one of '%s'",
-                    $contract_version,
+                    "Invalid value '%s' for 'environment', must be one of '%s'",
+                    $environment,
                     implode("', '", $allowedValues)
                 )
             );
         }
-        $this->container['contract_version'] = $contract_version;
+        $this->container['environment'] = $environment;
 
         return $this;
     }
 
     /**
-     * Gets origin
+     * Gets event_ids
      *
-     * @return string
+     * @return string[]|null
      */
-    public function getOrigin(): string
+    public function getEventIds(): ?array
     {
-        return $this->container['origin'];
+        return $this->container['event_ids'];
     }
 
     /**
-     * Sets origin
+     * Sets event_ids
      *
-     * @param string $origin origin
+     * @param string[]|null $event_ids event_ids
      *
      * @return $this
      */
-    public function setOrigin(string $origin): static
+    public function setEventIds(?array $event_ids): static
     {
-        if (is_null($origin)) {
-            throw new InvalidArgumentException('non-nullable origin cannot be null');
+        if (is_null($event_ids)) {
+            array_push($this->openAPINullablesSetToNull, 'event_ids');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('event_ids', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
-        $allowedValues = self::getOriginAllowableValues();
-        if (!in_array($origin, $allowedValues, true)) {
+
+        if (!is_null($event_ids) && (count($event_ids) > 100)) {
+            throw new InvalidArgumentException('invalid value for $event_ids when calling FDXWebhookRedeliveryCreate., number of items must be less than or equal to 100.');
+        }
+        $this->container['event_ids'] = $event_ids;
+
+        return $this;
+    }
+
+    /**
+     * Gets event_types
+     *
+     * @return string[]|null
+     */
+    public function getEventTypes(): ?array
+    {
+        return $this->container['event_types'];
+    }
+
+    /**
+     * Sets event_types
+     *
+     * @param string[]|null $event_types event_types
+     *
+     * @return $this
+     */
+    public function setEventTypes(?array $event_types): static
+    {
+        if (is_null($event_types)) {
+            array_push($this->openAPINullablesSetToNull, 'event_types');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('event_types', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $allowedValues = self::getEventTypesAllowableValues();
+        if (!is_null($event_types) && array_diff($event_types, $allowedValues)) {
             throw new InvalidArgumentException(
                 sprintf(
-                    "Invalid value '%s' for 'origin', must be one of '%s'",
-                    $origin,
+                    "Invalid value for 'event_types', must be one of '%s'",
                     implode("', '", $allowedValues)
                 )
             );
         }
-        $this->container['origin'] = $origin;
+        $this->container['event_types'] = $event_types;
 
         return $this;
     }
 
     /**
-     * Gets result
+     * Gets from
      *
-     * @return \Finatic\Server\Model\FDXSyncSummaryResult
+     * @return \DateTime|null
      */
-    public function getResult(): \Finatic\Server\Model\FDXSyncSummaryResult
+    public function getFrom(): ?\DateTime
     {
-        return $this->container['result'];
+        return $this->container['from'];
     }
 
     /**
-     * Sets result
+     * Sets from
      *
-     * @param \Finatic\Server\Model\FDXSyncSummaryResult $result result
+     * @param \DateTime|null $from from
      *
      * @return $this
      */
-    public function setResult(\Finatic\Server\Model\FDXSyncSummaryResult $result): static
+    public function setFrom(?\DateTime $from): static
     {
-        if (is_null($result)) {
-            throw new InvalidArgumentException('non-nullable result cannot be null');
+        if (is_null($from)) {
+            array_push($this->openAPINullablesSetToNull, 'from');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('from', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
-        $this->container['result'] = $result;
+        $this->container['from'] = $from;
+
+        return $this;
+    }
+
+    /**
+     * Gets only_undelivered
+     *
+     * @return bool|null
+     */
+    public function getOnlyUndelivered(): ?bool
+    {
+        return $this->container['only_undelivered'];
+    }
+
+    /**
+     * Sets only_undelivered
+     *
+     * @param bool|null $only_undelivered Skip events this endpoint already acknowledged (default). Set false to re-send them too.
+     *
+     * @return $this
+     */
+    public function setOnlyUndelivered(?bool $only_undelivered): static
+    {
+        if (is_null($only_undelivered)) {
+            throw new InvalidArgumentException('non-nullable only_undelivered cannot be null');
+        }
+        $this->container['only_undelivered'] = $only_undelivered;
+
+        return $this;
+    }
+
+    /**
+     * Gets to
+     *
+     * @return \DateTime|null
+     */
+    public function getTo(): ?\DateTime
+    {
+        return $this->container['to'];
+    }
+
+    /**
+     * Sets to
+     *
+     * @param \DateTime|null $to to
+     *
+     * @return $this
+     */
+    public function setTo(?\DateTime $to): static
+    {
+        if (is_null($to)) {
+            array_push($this->openAPINullablesSetToNull, 'to');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('to', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['to'] = $to;
 
         return $this;
     }

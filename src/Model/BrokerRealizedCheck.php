@@ -61,9 +61,9 @@ class BrokerRealizedCheck implements ModelInterface, ArrayAccess, JsonSerializab
     protected static array $openAPITypes = [
         'account_id' => 'string',
         'as_of' => '\DateTime',
-        'broker_realized_pnl' => 'float',
-        'computed_realized_pnl' => 'float',
-        'difference' => 'float',
+        'broker_realized_pnl' => 'string',
+        'computed_realized_pnl' => 'string',
+        'difference' => 'string',
         'fills_without_fee' => 'int',
         'status' => 'string',
         'window' => 'string'
@@ -468,9 +468,9 @@ class BrokerRealizedCheck implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets broker_realized_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getBrokerRealizedPnl(): float
+    public function getBrokerRealizedPnl(): string
     {
         return $this->container['broker_realized_pnl'];
     }
@@ -478,11 +478,11 @@ class BrokerRealizedCheck implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets broker_realized_pnl
      *
-     * @param float $broker_realized_pnl Realized P&L reported by the broker, net of commissions.
+     * @param string $broker_realized_pnl Realized P&L reported by the broker, net of commissions.
      *
      * @return $this
      */
-    public function setBrokerRealizedPnl(float $broker_realized_pnl): static
+    public function setBrokerRealizedPnl(string $broker_realized_pnl): static
     {
         if (is_null($broker_realized_pnl)) {
             throw new InvalidArgumentException('non-nullable broker_realized_pnl cannot be null');
@@ -495,9 +495,9 @@ class BrokerRealizedCheck implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets computed_realized_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getComputedRealizedPnl(): float
+    public function getComputedRealizedPnl(): string
     {
         return $this->container['computed_realized_pnl'];
     }
@@ -505,11 +505,11 @@ class BrokerRealizedCheck implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets computed_realized_pnl
      *
-     * @param float $computed_realized_pnl Our fills' P&L for the same window, net of known fees.
+     * @param string $computed_realized_pnl Our fills' P&L for the same window, net of known fees.
      *
      * @return $this
      */
-    public function setComputedRealizedPnl(float $computed_realized_pnl): static
+    public function setComputedRealizedPnl(string $computed_realized_pnl): static
     {
         if (is_null($computed_realized_pnl)) {
             throw new InvalidArgumentException('non-nullable computed_realized_pnl cannot be null');
@@ -522,9 +522,9 @@ class BrokerRealizedCheck implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets difference
      *
-     * @return float
+     * @return string
      */
-    public function getDifference(): float
+    public function getDifference(): string
     {
         return $this->container['difference'];
     }
@@ -532,11 +532,11 @@ class BrokerRealizedCheck implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets difference
      *
-     * @param float $difference computedRealizedPnl minus brokerRealizedPnl.
+     * @param string $difference computedRealizedPnl minus brokerRealizedPnl.
      *
      * @return $this
      */
-    public function setDifference(float $difference): static
+    public function setDifference(string $difference): static
     {
         if (is_null($difference)) {
             throw new InvalidArgumentException('non-nullable difference cannot be null');

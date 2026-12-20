@@ -59,18 +59,18 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
       */
     protected static array $openAPITypes = [
         'account_id' => 'string',
-        'account_value' => 'float',
+        'account_value' => 'string',
         'broker' => 'string',
-        'effective_number_of_positions' => 'float',
-        'gross_position_value' => 'float',
-        'herfindahl' => 'float',
-        'herfindahl_normalized' => 'float',
-        'largest_position_share' => 'float',
+        'effective_number_of_positions' => 'string',
+        'gross_position_value' => 'string',
+        'herfindahl' => 'string',
+        'herfindahl_normalized' => 'string',
+        'largest_position_share' => 'string',
         'notional_positions_excluded' => 'int',
         'positions_unvalued' => 'int',
         'positions_valued' => 'int',
         'top_n' => 'int',
-        'top_n_share' => 'float',
+        'top_n_share' => 'string',
         'top_positions' => '\Finatic\Server\Model\ConcentrationPosition[]'
     ];
 
@@ -457,9 +457,9 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets account_value
      *
-     * @return float
+     * @return string
      */
-    public function getAccountValue(): ?float
+    public function getAccountValue(): ?string
     {
         return $this->container['account_value'];
     }
@@ -467,11 +467,11 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets account_value
      *
-     * @param float $account_value account_value
+     * @param string $account_value account_value
      *
      * @return $this
      */
-    public function setAccountValue(?float $account_value): static
+    public function setAccountValue(?string $account_value): static
     {
         if (is_null($account_value)) {
             array_push($this->openAPINullablesSetToNull, 'account_value');
@@ -525,9 +525,9 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets effective_number_of_positions
      *
-     * @return float
+     * @return string
      */
-    public function getEffectiveNumberOfPositions(): ?float
+    public function getEffectiveNumberOfPositions(): ?string
     {
         return $this->container['effective_number_of_positions'];
     }
@@ -535,11 +535,11 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets effective_number_of_positions
      *
-     * @param float $effective_number_of_positions effective_number_of_positions
+     * @param string $effective_number_of_positions effective_number_of_positions
      *
      * @return $this
      */
-    public function setEffectiveNumberOfPositions(?float $effective_number_of_positions): static
+    public function setEffectiveNumberOfPositions(?string $effective_number_of_positions): static
     {
         if (is_null($effective_number_of_positions)) {
             array_push($this->openAPINullablesSetToNull, 'effective_number_of_positions');
@@ -559,9 +559,9 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets gross_position_value
      *
-     * @return float
+     * @return string
      */
-    public function getGrossPositionValue(): ?float
+    public function getGrossPositionValue(): ?string
     {
         return $this->container['gross_position_value'];
     }
@@ -569,11 +569,11 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets gross_position_value
      *
-     * @param float $gross_position_value gross_position_value
+     * @param string $gross_position_value gross_position_value
      *
      * @return $this
      */
-    public function setGrossPositionValue(?float $gross_position_value): static
+    public function setGrossPositionValue(?string $gross_position_value): static
     {
         if (is_null($gross_position_value)) {
             array_push($this->openAPINullablesSetToNull, 'gross_position_value');
@@ -593,9 +593,9 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets herfindahl
      *
-     * @return float
+     * @return string
      */
-    public function getHerfindahl(): ?float
+    public function getHerfindahl(): ?string
     {
         return $this->container['herfindahl'];
     }
@@ -603,11 +603,11 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets herfindahl
      *
-     * @param float $herfindahl herfindahl
+     * @param string $herfindahl herfindahl
      *
      * @return $this
      */
-    public function setHerfindahl(?float $herfindahl): static
+    public function setHerfindahl(?string $herfindahl): static
     {
         if (is_null($herfindahl)) {
             array_push($this->openAPINullablesSetToNull, 'herfindahl');
@@ -627,9 +627,9 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets herfindahl_normalized
      *
-     * @return float
+     * @return string
      */
-    public function getHerfindahlNormalized(): ?float
+    public function getHerfindahlNormalized(): ?string
     {
         return $this->container['herfindahl_normalized'];
     }
@@ -637,11 +637,11 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets herfindahl_normalized
      *
-     * @param float $herfindahl_normalized herfindahl_normalized
+     * @param string $herfindahl_normalized herfindahl_normalized
      *
      * @return $this
      */
-    public function setHerfindahlNormalized(?float $herfindahl_normalized): static
+    public function setHerfindahlNormalized(?string $herfindahl_normalized): static
     {
         if (is_null($herfindahl_normalized)) {
             array_push($this->openAPINullablesSetToNull, 'herfindahl_normalized');
@@ -661,9 +661,9 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets largest_position_share
      *
-     * @return float
+     * @return string
      */
-    public function getLargestPositionShare(): ?float
+    public function getLargestPositionShare(): ?string
     {
         return $this->container['largest_position_share'];
     }
@@ -671,11 +671,11 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets largest_position_share
      *
-     * @param float $largest_position_share largest_position_share
+     * @param string $largest_position_share largest_position_share
      *
      * @return $this
      */
-    public function setLargestPositionShare(?float $largest_position_share): static
+    public function setLargestPositionShare(?string $largest_position_share): static
     {
         if (is_null($largest_position_share)) {
             array_push($this->openAPINullablesSetToNull, 'largest_position_share');
@@ -803,9 +803,9 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets top_n_share
      *
-     * @return float
+     * @return string
      */
-    public function getTopNShare(): ?float
+    public function getTopNShare(): ?string
     {
         return $this->container['top_n_share'];
     }
@@ -813,11 +813,11 @@ class ConcentrationBlock implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets top_n_share
      *
-     * @param float $top_n_share top_n_share
+     * @param string $top_n_share top_n_share
      *
      * @return $this
      */
-    public function setTopNShare(?float $top_n_share): static
+    public function setTopNShare(?string $top_n_share): static
     {
         if (is_null($top_n_share)) {
             array_push($this->openAPINullablesSetToNull, 'top_n_share');
