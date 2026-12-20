@@ -18,7 +18,10 @@ use Finatic\Server\FinaticApiException;
  * state after onResumeGap.
  *
  * Handlers receive ['sequence' => int, 'subscriptionId' => string, 'event' => array]
- * where event is the webhook body.
+ * where event is the webhook body. An event counts as handled only when its
+ * handler returns: if the handler throws, the error goes to onError and the
+ * event is neither marked as seen nor used as the resume position, so a resume
+ * replays it (unless a later event on the stream is handled first).
  */
 final class RealtimeClient
 {
@@ -64,6 +67,8 @@ final class RealtimeClient
     private ?int $lastSequence = null;
     private int $pendingPings = 0;
     private float $nextPingAt = 0.0;
+    /** Reconnect when no ready frame arrives by this time (2 heartbeats after connect). */
+    private float $readyDeadline = INF;
     private float $heartbeat;
     private bool $stopped = false;
 
@@ -217,7 +222,7 @@ final class RealtimeClient
                 continue;
             }
             $this->flushOutbox();
-            $wakeAt = $this->nextPingAt;
+            $wakeAt = $this->ready ? $this->nextPingAt : min($this->nextPingAt, $this->readyDeadline);
             if ($this->outbox !== []) {
                 $wakeAt = min($wakeAt, ($this->now)() + $this->windowWait());
             }
@@ -227,6 +232,11 @@ final class RealtimeClient
             } elseif (is_int($message)) {
                 $this->socket = null;
                 $this->handleClose($message);
+            }
+            if (!$this->stopped && $this->socket !== null && !$this->ready && ($this->now)() >= $this->readyDeadline) {
+                // The server accepted the socket but never sent ready.
+                $this->scheduleReconnect(false);
+                continue;
             }
             if (!$this->stopped && $this->socket !== null) {
                 $this->flushOutbox();
@@ -300,8 +310,9 @@ final class RealtimeClient
             $this->scheduleReconnect(false);
             return;
         }
-        // Until the ready frame arrives, wake at least every heartbeat.
+        // Until the ready frame arrives, wake at least every heartbeat; give up after two.
         $this->nextPingAt = ($this->now)() + $this->heartbeat;
+        $this->readyDeadline = ($this->now)() + 2 * $this->heartbeat;
         $this->pendingPings = 0;
         $this->outbox = [];
         $this->sentAt = [];
@@ -433,31 +444,42 @@ final class RealtimeClient
         if (!is_int($sequence) || $sequence < 0 || !is_string($subscriptionId) || !is_array($event) || ($event !== [] && array_is_list($event))) {
             return;
         }
-        $this->lastSequence = max($this->lastSequence ?? 0, $sequence);
         $subscription = $this->subscriptions[$subscriptionId] ?? null;
         $eventId = $event['eventId'] ?? '';
-        if ($subscription === null || $this->isDuplicate($subscriptionId, is_scalar($eventId) ? (string) $eventId : '')) {
+        $eventId = is_scalar($eventId) ? (string) $eventId : '';
+        if ($subscription === null || $this->isDuplicate($subscriptionId, $eventId)) {
+            $this->lastSequence = max($this->lastSequence ?? 0, $sequence);
             return;
         }
         try {
             ($subscription['handler'])(['sequence' => $sequence, 'subscriptionId' => $subscriptionId, 'event' => $event]);
         } catch (\Throwable $e) {
+            // Not handled: leave the resume position and dedupe set alone so a resume can replay it.
             $this->emitError(new RealtimeError($e->getMessage() !== '' ? $e->getMessage() : 'Realtime handler threw', 'handler_error', $subscriptionId, $e));
+            return;
         }
+        if ($this->stopped) {
+            return; // close() from the handler reset the stream state.
+        }
+        $this->markSeen($subscriptionId, $eventId);
+        $this->lastSequence = max($this->lastSequence ?? 0, $sequence);
     }
 
-    /** At-least-once delivery: skip an event already handled for this subscription. */
+    /** At-least-once delivery: an event already handled for this subscription. Events with no eventId are never deduped. */
     private function isDuplicate(string $subscriptionId, string $eventId): bool
     {
-        $key = $subscriptionId . ':' . $eventId;
-        if (isset($this->seen[$key])) {
-            return true;
+        return $eventId !== '' && isset($this->seen[$subscriptionId . ':' . $eventId]);
+    }
+
+    private function markSeen(string $subscriptionId, string $eventId): void
+    {
+        if ($eventId === '') {
+            return;
         }
-        $this->seen[$key] = true;
+        $this->seen[$subscriptionId . ':' . $eventId] = true;
         if (count($this->seen) > self::DEDUPE_CAPACITY) {
             unset($this->seen[array_key_first($this->seen)]);
         }
-        return false;
     }
 
     /** @param array<string,mixed> $frame */

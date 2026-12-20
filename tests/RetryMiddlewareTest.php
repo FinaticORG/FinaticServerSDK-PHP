@@ -110,7 +110,10 @@ final class RetryMiddlewareTest extends TestCase
         self::assertEqualsWithDelta(5.0, RetryMiddleware::parseRetryAfter(gmdate('D, d M Y H:i:s', (int) $now + 5) . ' GMT', $now), 0.001);
         self::assertNull(RetryMiddleware::parseRetryAfter('soon'));
         self::assertNull(RetryMiddleware::parseRetryAfter(''));
-        self::assertSame(0.0, RetryMiddleware::parseRetryAfter('-3'));
+        foreach (['-3', '+1 hour', 'now', 'tomorrow', 'NAN', 'INF', '1e30', '0x10', '1.', 'Wed, 21 Oct 2015 07:28:00 PST', 'Thu, 21 Oct 2015 07:28:00 GMT'] as $hostile) {
+            self::assertNull(RetryMiddleware::parseRetryAfter($hostile), $hostile);
+        }
+        self::assertSame(2.5, RetryMiddleware::parseRetryAfter('2.5'));
     }
 
     public function testMaxRetriesAndDisable(): void

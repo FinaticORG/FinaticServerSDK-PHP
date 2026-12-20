@@ -25,7 +25,7 @@ final class PortalUrl
     {
         $parts = parse_url($portalUrl);
         if ($parts === false || empty($parts['scheme']) || empty($parts['host'])) {
-            throw new \InvalidArgumentException("Invalid portal URL received from API: $portalUrl");
+            throw new \InvalidArgumentException('Invalid portal URL received from API (the URL is a secret and is not shown).');
         }
         $query = [];
         parse_str($parts['query'] ?? '', $query);
