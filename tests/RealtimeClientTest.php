@@ -166,6 +166,19 @@ final class RealtimeClientTest extends TestCase
         self::assertSame([6, 7, 8], $got);
     }
 
+    public function testEventDecimalsAreExactTextNotFloats(): void
+    {
+        $raw = '{"type":"event","subscriptionId":"s1","sequence":6,"event":{"eventId":"e1","quantity":0.1234567890123456789012,"big":12345678901234567890,"count":3,"note":"1.5"}}';
+        $client = $this->client([[self::ready(), $raw, 1000]]);
+        $got = [];
+        $client->subscribe(function (array $m) use (&$got) { $got = $m['event']; });
+        $client->run();
+        self::assertSame('0.1234567890123456789012', $got['quantity']);
+        self::assertSame('12345678901234567890', $got['big']);
+        self::assertSame(3, $got['count']);
+        self::assertSame('1.5', $got['note']);
+    }
+
     public function testHandlerFailureIsReplayedOnResume(): void
     {
         $client = $this->client([

@@ -70,6 +70,7 @@ final class FinaticServer
             static fn (RequestInterface $r): RequestInterface => $r->hasHeader('X-Finatic-Environment')
                 ? $r : $r->withHeader('X-Finatic-Environment', $environment)
         ), 'finatic_environment');
+        $stack->push(Middleware::mapRequest(static fn (RequestInterface $r): RequestInterface => self::unquoteDecimals($r)), 'finatic_decimals');
         $this->http = new Client(['handler' => $stack] + ($options['guzzle'] ?? []));
         $this->config = (new Configuration())
             ->setHost(rtrim((string) ($options['base_url'] ?? self::DEFAULT_BASE_URL), '/'))
@@ -349,6 +350,76 @@ final class FinaticServer
     }
 
     /**
+     * Order inputs take a decimal string, an int, or for compatibility a PHP float. Amounts go out as exact JSON
+     * number literals (the order schema types them as numbers), never as quoted text. A float (already binary)
+     * becomes its shortest round-trip digits in plain notation ("0.1", "187.25", "0.0000001"), never
+     * json_encode's serialize_precision form and never the binary expansion; NaN and INF are rejected with an
+     * InvalidArgumentException. Every float in an order body is converted (nested legs included). A string under
+     * a decimal field name (the shared list in DecimalFields) that is a plain decimal keeps its digits and is
+     * written as a number; pass strings for anything beyond a double ('12345678901234567.89') (COV15-04).
+     *
+     * json_encode cannot emit a raw number token, so the amount travels as a marker string with a secret
+     * per-process token, and the request middleware writes the digits unquoted (see unquoteDecimals()).
+     *
+     * @param array<array-key,mixed> $order
+     * @return array<array-key,mixed>
+     */
+    private static function exactDecimalFields(array $order, ?string $key = null): array
+    {
+        foreach ($order as $name => $value) {
+            $field = is_string($name) ? $name : $key;
+            if (is_float($value)) {
+                if (!is_finite($value)) {
+                    throw new \InvalidArgumentException(sprintf('order field %s is not a finite decimal amount', (string) $field));
+                }
+                $order[$name] = self::decimalMarker(DecimalText::fromNumber($value));
+            } elseif (is_string($value) && $field !== null && self::isDecimalField($field) && preg_match(self::DECIMAL_TEXT, $value) === 1) {
+                $order[$name] = self::decimalMarker(DecimalText::fromScientific(stripos($value, 'e') === false ? $value . 'e0' : $value));
+            } elseif (is_int($value) && $field !== null && self::isDecimalField($field)) {
+                $order[$name] = $value;
+            } elseif (is_array($value)) {
+                $order[$name] = self::exactDecimalFields($value, is_string($name) ? $name : $key);
+            }
+        }
+        return $order;
+    }
+
+    private const DECIMAL_TEXT = '/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/';
+
+    private static ?string $decimalToken = null;
+
+    private static function token(): string
+    {
+        return self::$decimalToken ??= bin2hex(random_bytes(12));
+    }
+
+    private static function decimalMarker(string $digits): string
+    {
+        return 'finatic-dec:' . self::token() . ':' . $digits;
+    }
+
+    private static function isDecimalField(string $name): bool
+    {
+        static $set = null;
+        $set ??= array_flip(array_map(static fn (string $n): string => strtolower(str_replace('_', '', $n)), DecimalFields::NAMES));
+        return isset($set[strtolower(str_replace('_', '', $name))]);
+    }
+
+    /** Rewrites the decimal markers of an outgoing JSON body into bare number tokens. */
+    private static function unquoteDecimals(RequestInterface $request): RequestInterface
+    {
+        $body = (string) $request->getBody();
+        if (self::$decimalToken === null || !str_contains($body, 'finatic-dec:' . self::$decimalToken . ':')) {
+            return $request;
+        }
+        $out = preg_replace('/"finatic-dec:' . self::$decimalToken . ':(-?\d+(?:\.\d+)?)"/', '$1', $body);
+        if ($out === null) {
+            return $request;
+        }
+        return $request->withBody(\GuzzleHttp\Psr7\Utils::streamFor($out))->withHeader('Content-Length', (string) strlen($out));
+    }
+
+    /**
      * Known assetType / asset_type values (including uppercase aliases such as OPTION) become the
      * lowercase wire value; unknown values pass through and the API decides. An Event Contract
      * order needs positionEffect "open" or "close" and fails here, before any request.
@@ -358,6 +429,7 @@ final class FinaticServer
      */
     private static function prepareOrderFields(array $order): array
     {
+        $order = self::exactDecimalFields($order);
         foreach (['assetType', 'asset_type'] as $key) {
             $wire = array_key_exists($key, $order) ? self::toOrderAssetTypeWire($order[$key]) : null;
             if ($wire !== null) {

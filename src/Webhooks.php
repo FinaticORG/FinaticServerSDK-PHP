@@ -68,7 +68,7 @@ final class Webhooks
         }
 
         try {
-            $event = json_decode($rawBody, true, 512, JSON_THROW_ON_ERROR);
+            $event = \Finatic\Server\ExactJson::decode($rawBody);
         } catch (\JsonException) {
             throw new WebhookVerificationException(WebhookVerificationException::INVALID_PAYLOAD, 'webhook body is not valid JSON');
         }

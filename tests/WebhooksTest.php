@@ -118,7 +118,16 @@ final class WebhooksTest extends TestCase
         self::assertSame(1, $event->raw['newField']);
     }
 
-    public function testInvalidPayloads(): void
+    public function testFractionalNumbersStayExactText(): void
+    {
+        $secret = 'whsec_test';
+        $body = '{"companyAccountId":"c","createdAt":"2026-12-12T15:04:05Z","environment":"live","eventId":"evt_1","eventType":"account.future.thing","resource":{"resourceId":"r","resourceType":"x"},"qty":0.1234567890123456789012,"n":2}';
+        $event = Webhooks::verify($body, ['Finatic-Signature' => self::sign($secret, $body)], $secret, null);
+        self::assertSame('0.1234567890123456789012', $event->raw['qty']);
+        self::assertSame(2, $event->raw['n']);
+    }
+
+    public function testInvalidPayloadAndTimestamp(): void
     {
         $secret = 'whsec_test';
         $cases = [
