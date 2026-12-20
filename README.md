@@ -85,7 +85,7 @@ $result = $finatic->placeOrder(
     ['symbol' => 'AAPL', 'assetType' => 'equity', 'orderType' => 'market', 'action' => 'buy', 'orderQty' => 1, 'timeInForce' => 'day'],
     idempotencyKey: $key,
 );
-$finatic->modifyOrder($accountId, $orderId, ['limitPrice' => '190.25'], idempotencyKey: FinaticServer::newIdempotencyKey());
+$finatic->modifyOrder($accountId, $orderId, ['orderQty' => 2, 'price' => '190.25'], idempotencyKey: FinaticServer::newIdempotencyKey());
 $finatic->cancelOrder($accountId, $orderId, idempotencyKey: FinaticServer::newIdempotencyKey());
 ```
 

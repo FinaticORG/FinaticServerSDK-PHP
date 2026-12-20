@@ -70,21 +70,26 @@ final class RetryMiddleware
         return false;
     }
 
-    /** Seconds a Retry-After value asks for (delta-seconds or HTTP-date); null when absent/invalid. */
+    /**
+     * Seconds a Retry-After value asks for: delta-seconds (digits, optionally with a fraction) or an
+     * IMF-fixdate HTTP-date ("Wed, 21 Oct 2015 07:28:00 GMT"). Anything else (signs, exponents, NaN,
+     * relative strtotime() phrases such as "+1 hour") is null, so the caller falls back to backoff.
+     */
     public static function parseRetryAfter(string $value, ?float $now = null): ?float
     {
         $text = trim($value);
         if ($text === '') {
             return null;
         }
-        if (is_numeric($text)) {
-            return max(0.0, (float) $text);
+        if (preg_match('/^\d+(\.\d+)?$/', $text) === 1) {
+            $seconds = (float) $text;
+            return is_finite($seconds) ? $seconds : null;
         }
-        $when = strtotime($text);
-        if ($when === false) {
+        $when = \DateTimeImmutable::createFromFormat('!D, d M Y H:i:s \G\M\T', $text, new \DateTimeZone('UTC'));
+        if ($when === false || $when->format('D, d M Y H:i:s \G\M\T') !== $text) {
             return null;
         }
-        return max(0.0, $when - ($now ?? microtime(true)));
+        return max(0.0, $when->getTimestamp() - ($now ?? microtime(true)));
     }
 
     /** Full-jitter backoff for retry number $attempt (0-based), in seconds. */

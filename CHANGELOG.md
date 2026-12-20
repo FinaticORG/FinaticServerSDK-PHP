@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Docs (orders):** the modify-order example, the `placeOrder()` doc comment and the order tests use the wire field names (`orderQty`, `action`, `price`, `stopPrice`, `timeInForce`); `quantity`, `side` and `limitPrice` were not the order-command contract.
+- **Fix (orders):** `placeOrder()`/`modifyOrder()` send a known `assetType`/`asset_type` as its lowercase wire value (uppercase aliases such as `OPTION` become `equity_option`, as in the Node SDK; unknown values pass through). An Event Contract order without `positionEffect` `open`/`close` throws `InvalidArgumentException` before any request. New `FinaticServer::toOrderAssetTypeWire()`.
+- **BREAKING (pagination):** when `has_more` is true but the next cursor is missing, empty, already used (including A-B-A loops) or does not advance, iteration throws the new `PaginationException` after the rows already fetched, instead of stopping silently with a truncated listing.
+- **Fix (retry):** `Retry-After` accepts only delta-seconds (digits, optional fraction) or an exact IMF-fixdate HTTP-date. Signs, exponents and relative `strtotime()` phrases such as `+1 hour` or `now` are ignored and the normal backoff applies.
+- **Fix (portal):** the invalid-portal-URL error no longer includes the URL, which carries a secret token.
+- **Fix (realtime):** events with no `eventId` are never de-duplicated; before, every such event after the first was dropped.
+- **Fix (realtime):** a connection whose server never sends `ready` reconnects after two heartbeats (60 s by default) instead of staying `connecting` forever.
+- **Fix (realtime):** an event whose handler throws is reported through `onError` and is not marked as handled: it does not move the resume position or enter the dedupe set, so a resume replays it (unless a later event is handled first).
+
 - **Fix (models):** money and open-enum fields of orders, fills and positions (`quantity`, `price`, `commission`, `marketValue`, `costBasis`, `status`, `assetType`...) decoded to empty objects. They are now strings; a JSON number is read as its plain decimal text (`DecimalText`), and every other number field is a decimal string too, so money never passes through settype()/binary float formatting.
 - **BREAKING (models):** the empty union classes (`Quantity`, `Quantity1`, `Price`, `Status`, ...) are gone; number fields are typed `string` instead of `float`.
 - **Fix (webhooks):** `verify()` no longer rejects a validly signed delivery whose data shape is unknown. **BREAKING:** grouped-sync summaries are gone from the API (`account.orders.updated` / `account.transactions.updated`): `decodeGroupedSync()`, `GROUPED_SYNC_EVENT_RESOURCES` and `WebhookEvent::$syncSummary` are removed; `$event->data` holds the body data. Signature verification is unchanged.

@@ -156,6 +156,51 @@ final class RealtimeClientTest extends TestCase
         self::assertSame(['type' => 'subscribe', 'requestId' => 's2', 'subscriptionId' => 's2'], $frames[1]);
     }
 
+    public function testEventsWithoutEventIdAreNotDeduped(): void
+    {
+        $noId = fn (int $seq) => (string) json_encode(['type' => 'event', 'subscriptionId' => 's1', 'sequence' => $seq, 'event' => ['eventType' => 'account.orders.updated']]);
+        $client = $this->client([[self::ready(), $noId(6), $noId(7), (string) json_encode(['type' => 'event', 'subscriptionId' => 's1', 'sequence' => 8, 'event' => ['eventId' => '']]), 1000]]);
+        $got = [];
+        $client->subscribe(function (array $m) use (&$got) { $got[] = $m['sequence']; });
+        $client->run();
+        self::assertSame([6, 7, 8], $got);
+    }
+
+    public function testHandlerFailureIsReplayedOnResume(): void
+    {
+        $client = $this->client([
+            [self::ready(), self::event('s1', 6, 'e1'), self::event('s1', 7, 'boom'), 1006],
+            [self::ready(), self::event('s1', 7, 'boom'), 1000],
+        ]);
+        $fail = true;
+        $got = [];
+        $client->onError(fn () => null);
+        $client->subscribe(function (array $m) use (&$got, &$fail) {
+            if ($m['event']['eventId'] === 'boom' && $fail) {
+                $fail = false;
+                throw new \RuntimeException('handler failed');
+            }
+            $got[] = $m['event']['eventId'];
+        });
+        $client->run();
+        self::assertContains(['type' => 'resume', 'fromSequence' => 6], $this->sockets[1]->frames(), 'the failed event is not the resume position');
+        self::assertSame(['e1', 'boom'], $got, 'the failed event is not marked as seen');
+    }
+
+    public function testNoReadyFrameReconnects(): void
+    {
+        $client = $this->client([[], [self::ready(), 1000]]);
+        $client->subscribe(fn () => null);
+        $statuses = [];
+        $client->onStatusChange(function (string $s) use (&$statuses) { $statuses[] = $s; });
+        $start = $this->clock;
+        $client->run();
+        self::assertSame(2, $this->tickets);
+        self::assertGreaterThanOrEqual($start + 60.0, $this->clock, 'waits two heartbeats for ready');
+        self::assertLessThan($start + 61.0, $this->clock);
+        self::assertSame(['connecting', 'reconnecting', 'open', 'closed'], $statuses);
+    }
+
     public function testReconnectGetsNewTicketAndResumes(): void
     {
         $client = $this->client([

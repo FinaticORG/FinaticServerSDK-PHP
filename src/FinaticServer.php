@@ -260,8 +260,9 @@ final class FinaticServer
 
     /**
      * Place an order. $order is the broker order payload as an associative array
-     * (symbol, quantity, side, orderType, ... plus any provider-specific field;
-     * fetch the shape with accounts()->getOrderSchemas()). It is sent as
+     * using the wire field names (symbol, assetType, orderType, action, orderQty,
+     * price, stopPrice, timeInForce, ... plus any provider-specific field; fetch
+     * the shape with accounts()->getOrderSchemas()). It is sent as
      * {"order": ...} with every key preserved. $idempotencyKey is required and
      * makes the call safe to retry.
      *
@@ -274,7 +275,8 @@ final class FinaticServer
     }
 
     /**
-     * Modify an order (same payload rules as placeOrder()).
+     * Modify an order (same payload rules as placeOrder()). Send only the fields
+     * that change, by their wire names, e.g. ['orderQty' => 2, 'price' => '190.25'].
      *
      * @param array<string,mixed> $order
      */
@@ -314,11 +316,64 @@ final class FinaticServer
         if ($order === [] || array_is_list($order)) {
             throw new \InvalidArgumentException('The order payload must be a non-empty associative array.');
         }
-        $body = new AccountOrderCommandRequest(['order' => $order]);
+        $body = new AccountOrderCommandRequest(['order' => self::prepareOrderFields($order)]);
         if ($broker !== null) {
             $body->setBroker($broker);
         }
         return $body;
+    }
+
+    /** Canonical lowercase asset types the order API accepts (the wire contract). */
+    public const ORDER_ASSET_TYPES = ['equity', 'equity_option', 'crypto', 'future', 'future_option', 'forex', 'bond', 'cfd', 'event_contract'];
+
+    /** Deprecated uppercase read-model names mapped to the wire value; accepted on input, never sent. */
+    public const ORDER_ASSET_TYPE_ALIASES = [
+        'EQUITY' => 'equity', 'OPTION' => 'equity_option', 'CRYPTO' => 'crypto', 'FOREX' => 'forex',
+        'FUTURE' => 'future', 'FUTURE_OPTION' => 'future_option', 'BOND' => 'bond', 'CFD' => 'cfd',
+        'EVENT_CONTRACT' => 'event_contract',
+    ];
+
+    /** The canonical wire asset type for a canonical value or uppercase alias, or null when unknown. */
+    public static function toOrderAssetTypeWire(mixed $value): ?string
+    {
+        if (!is_string($value)) {
+            return null;
+        }
+        $trimmed = trim($value);
+        $alias = self::ORDER_ASSET_TYPE_ALIASES[strtoupper($trimmed)] ?? null;
+        if ($alias !== null) {
+            return $alias;
+        }
+        $lower = strtolower($trimmed);
+        return in_array($lower, self::ORDER_ASSET_TYPES, true) ? $lower : null;
+    }
+
+    /**
+     * Known assetType / asset_type values (including uppercase aliases such as OPTION) become the
+     * lowercase wire value; unknown values pass through and the API decides. An Event Contract
+     * order needs positionEffect "open" or "close" and fails here, before any request.
+     *
+     * @param array<string,mixed> $order
+     * @return array<string,mixed>
+     */
+    private static function prepareOrderFields(array $order): array
+    {
+        foreach (['assetType', 'asset_type'] as $key) {
+            $wire = array_key_exists($key, $order) ? self::toOrderAssetTypeWire($order[$key]) : null;
+            if ($wire !== null) {
+                $order[$key] = $wire;
+            }
+        }
+        $assetKey = array_key_exists('assetType', $order) ? 'assetType' : 'asset_type';
+        if (($order[$assetKey] ?? null) === 'event_contract') {
+            $effectKey = array_key_exists('positionEffect', $order) ? 'positionEffect' : 'position_effect';
+            $effect = is_string($order[$effectKey] ?? null) ? strtolower(trim($order[$effectKey])) : '';
+            if ($effect !== 'open' && $effect !== 'close') {
+                throw new \InvalidArgumentException('Event Contract orders require positionEffect "open" or "close"; no request was sent.');
+            }
+            $order[$effectKey] = $effect;
+        }
+        return $order;
     }
 
     // ---- Pagination -------------------------------------------------------

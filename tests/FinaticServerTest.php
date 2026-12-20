@@ -215,14 +215,22 @@ final class FinaticServerTest extends TestCase
         self::assertSame('sess_1', $this->seen[0]->getHeaderLine('x-session-id'));
     }
 
-    public function testIterateStopsOnRepeatedToken(): void
+    public function testIterateThrowsOnRepeatedToken(): void
     {
         $calls = 0;
         $c = $this->server(['GET /api/v1/accounts/acct_1/transactions' => function () use (&$calls) {
             $calls++;
             return [200, self::envelope([['id' => 't']], ['has_more' => true, 'next_page_token' => 'same'])];
         }]);
-        self::assertCount(2, iterator_to_array($c->iterateTransactions('acct_1'), false));
+        $rows = 0;
+        try {
+            foreach ($c->iterateTransactions('acct_1') as $row) {
+                $rows++;
+            }
+            self::fail('expected a PaginationException');
+        } catch (\Finatic\Server\PaginationException) {
+        }
+        self::assertSame(2, $rows);
         self::assertSame(2, $calls);
     }
 
@@ -267,12 +275,12 @@ final class FinaticServerTest extends TestCase
         ]);
         $c->setSession('sess_1');
         $order = [
-            'symbol' => 'AAPL', 'quantity' => 1.5, 'side' => 'BUY', 'orderType' => 'LIMIT', 'limitPrice' => '190.25',
+            'symbol' => 'AAPL', 'assetType' => 'equity', 'orderQty' => '1.5', 'action' => 'buy', 'orderType' => 'limit', 'price' => '190.25', 'timeInForce' => 'day',
             'finaticInstrumentId' => 'finatic:equity:AAPL', 'instrumentId' => 611092087,
             'acmeBrokerRoutingHint' => ['venue' => 'SMART', 'allOrNone' => true],
         ];
         $c->placeOrder('acct_1', $order, 'idem-1', 'alpaca');
-        $c->modifyOrder('acct_1', 'ord_1', ['quantity' => 2, 'acmeBrokerRoutingHint' => ['venue' => 'ARCA']], 'idem-2');
+        $c->modifyOrder('acct_1', 'ord_1', ['orderQty' => 2, 'price' => '191.00', 'stopPrice' => '189.50', 'acmeBrokerRoutingHint' => ['venue' => 'ARCA']], 'idem-2');
 
         [$place, $modify] = $this->seen;
         self::assertSame('POST', $place->getMethod());
@@ -283,13 +291,49 @@ final class FinaticServerTest extends TestCase
 
         self::assertSame('PATCH', $modify->getMethod());
         self::assertSame('idem-2', $modify->getHeaderLine('Idempotency-Key'));
-        self::assertSame(['quantity' => 2, 'acmeBrokerRoutingHint' => ['venue' => 'ARCA']], json_decode((string) $modify->getBody(), true)['order']);
+        self::assertSame(['orderQty' => 2, 'price' => '191.00', 'stopPrice' => '189.50', 'acmeBrokerRoutingHint' => ['venue' => 'ARCA']], json_decode((string) $modify->getBody(), true)['order']);
 
         // The generated API used directly keeps the fields too.
         $body = new \Finatic\Server\Model\AccountOrderCommandRequest(['order' => ['symbol' => 'MSFT', 'providerOnly' => 'x']]);
         $this->seen = [];
         FinaticServer::call(fn () => $c->accounts()->placeOrder('acct_1', 'idem-3', $body));
         self::assertSame(['symbol' => 'MSFT', 'providerOnly' => 'x'], json_decode((string) $this->seen[0]->getBody(), true)['order']);
+    }
+
+    public function testOrderAssetTypeIsSentAsTheWireValue(): void
+    {
+        $result = ['accepted' => true, 'action' => 'PLACE', 'message' => 'submitted'];
+        $c = $this->server(['POST /api/v1/accounts/acct_1/orders' => fn () => [200, self::envelope($result)]]);
+        $c->setSession('sess_1');
+        $c->placeOrder('acct_1', ['symbol' => 'AAPL', 'assetType' => 'OPTION', 'orderQty' => 1], 'idem-1');
+        $c->placeOrder('acct_1', ['symbol' => 'X', 'asset_type' => ' Crypto ', 'orderQty' => 1], 'idem-2');
+        $c->placeOrder('acct_1', ['symbol' => 'X', 'assetType' => 'SomethingNew', 'orderQty' => 1], 'idem-3');
+        $c->placeOrder('acct_1', ['symbol' => 'FED', 'assetType' => 'EVENT_CONTRACT', 'positionEffect' => ' Open', 'orderQty' => 1], 'idem-4');
+        $sent = array_map(fn ($r) => json_decode((string) $r->getBody(), true)['order'], $this->seen);
+        self::assertSame('equity_option', $sent[0]['assetType']);
+        self::assertSame('crypto', $sent[1]['asset_type']);
+        self::assertSame('SomethingNew', $sent[2]['assetType'], 'unknown values pass through');
+        self::assertSame(['event_contract', 'open'], [$sent[3]['assetType'], $sent[3]['positionEffect']]);
+        self::assertNull(FinaticServer::toOrderAssetTypeWire(3));
+
+        $this->seen = [];
+        try {
+            $c->placeOrder('acct_1', ['symbol' => 'FED', 'assetType' => 'event_contract', 'orderQty' => 1], 'idem-5');
+            self::fail('expected an InvalidArgumentException');
+        } catch (\InvalidArgumentException $e) {
+            self::assertStringContainsString('positionEffect', $e->getMessage());
+        }
+        self::assertSame([], $this->seen, 'no request is sent');
+    }
+
+    public function testPortalUrlErrorDoesNotEchoTheUrl(): void
+    {
+        try {
+            \Finatic\Server\PortalUrl::build('not a url?token=secret-portal-token');
+            self::fail('expected an InvalidArgumentException');
+        } catch (\InvalidArgumentException $e) {
+            self::assertStringNotContainsString('secret-portal-token', $e->getMessage());
+        }
     }
 
     public function testOrderCommandsRequireKeyAndPayload(): void
