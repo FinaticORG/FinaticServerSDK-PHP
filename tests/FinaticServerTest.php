@@ -286,12 +286,15 @@ final class FinaticServerTest extends TestCase
         self::assertSame('POST', $place->getMethod());
         self::assertSame('idem-1', $place->getHeaderLine('Idempotency-Key'));
         $sent = json_decode((string) $place->getBody(), true);
-        self::assertSame($order, $sent['order'], 'every order field, including unknown provider fields, is sent');
+        // amounts are exact JSON number literals, not quoted text
+        self::assertSame(array_merge($order, ['orderQty' => 1.5, 'price' => 190.25]), $sent['order'], 'every order field, including unknown provider fields, is sent');
+        self::assertStringContainsString('"orderQty":1.5,', (string) $place->getBody());
         self::assertSame('alpaca', $sent['broker']);
 
         self::assertSame('PATCH', $modify->getMethod());
         self::assertSame('idem-2', $modify->getHeaderLine('Idempotency-Key'));
-        self::assertSame(['orderQty' => 2, 'price' => '191.00', 'stopPrice' => '189.50', 'acmeBrokerRoutingHint' => ['venue' => 'ARCA']], json_decode((string) $modify->getBody(), true)['order']);
+        self::assertSame(['orderQty' => 2, 'price' => 191, 'stopPrice' => 189.5, 'acmeBrokerRoutingHint' => ['venue' => 'ARCA']], json_decode((string) $modify->getBody(), true)['order']);
+        self::assertStringContainsString('"stopPrice":189.5,', (string) $modify->getBody());
 
         // The generated API used directly keeps the fields too.
         $body = new \Finatic\Server\Model\AccountOrderCommandRequest(['order' => ['symbol' => 'MSFT', 'providerOnly' => 'x']]);

@@ -162,10 +162,10 @@ final class DecimalConformanceTest extends TestCase
             // the stub answer need not decode; only the request body matters
         }
         self::assertIsString($captured);
-        // This SDK writes decimals as JSON strings (the endpoint takes both); the digits are untouched.
-        self::assertStringContainsString('"price":"' . $case['value'] . '"', $captured);
-        $back = json_decode($captured, true)['order'];
-        self::assertSame($case['value'], $back['orderQty']);
+        // Amounts go out as exact JSON number literals, not quoted text.
+        self::assertStringContainsString('"price":' . $case['expect_wire_number'] . '}', $captured);
+        self::assertStringContainsString('"orderQty":' . $case['expect_wire_number'] . ',', $captured);
+        self::assertStringNotContainsString('finatic-dec', $captured);
     }
 
     /** @return iterable<string,array{0:array<string,mixed>}> */
@@ -201,11 +201,10 @@ final class DecimalConformanceTest extends TestCase
     {
         $d = (float) $case['double'];
         $wire = $this->sendOrder(['symbol' => 'AAPL', 'orderType' => 'limit', 'orderQty' => $d, 'price' => $d, 'legs' => [['quantity' => $d]]]);
-        // This SDK writes decimals as JSON strings (the endpoint takes both); a float follows the same path.
         $want = $case['expect_wire_number'];
-        self::assertStringContainsString('"price":"' . $want . '"', $wire);
-        self::assertStringContainsString('"orderQty":"' . $want . '"', $wire);
-        self::assertStringContainsString('"quantity":"' . $want . '"', $wire);
+        self::assertStringContainsString('"price":' . $want . ',', $wire);
+        self::assertStringContainsString('"orderQty":' . $want . ',', $wire);
+        self::assertStringContainsString('"quantity":' . $want . '}', $wire);
     }
 
     public function testNonFiniteFloatsAreRejected(): void
@@ -223,7 +222,33 @@ final class DecimalConformanceTest extends TestCase
 
     public function testFloatOrderFieldsBecomeShortestTextNotSerializePrecision(): void
     {
-        self::assertStringContainsString('"price":"187.25"', $this->sendOrder(['symbol' => 'AAPL', 'orderQty' => 1, 'price' => 187.25]));
+        self::assertStringContainsString('"price":187.25', $this->sendOrder(['symbol' => 'AAPL', 'orderQty' => 1, 'price' => 187.25]));
+        self::assertStringContainsString('"price":0.1}', $this->sendOrder(['symbol' => 'AAPL', 'price' => 0.1]));
         self::assertStringNotContainsString('0.1000000000000000055511', $this->sendOrder(['symbol' => 'AAPL', 'price' => 0.1]));
+    }
+
+    public function testDecimalFieldListIsGeneratedFromTheSharedVectors(): void
+    {
+        $fields = self::vectors()['fields'];
+        self::assertSame($fields, \Finatic\Server\DecimalFields::NAMES);
+    }
+
+    public function testBodyContentLengthMatchesTheRewrittenBody(): void
+    {
+        $length = null;
+        $body = null;
+        $handler = function (RequestInterface $r, array $o) use (&$length, &$body) {
+            $length = $r->getHeaderLine('Content-Length');
+            $body = (string) $r->getBody();
+            return Create::promiseFor(new Response(200, ['Content-Type' => 'application/json'], '{"success":{"data":{}},"error":null,"trace_id":"t"}'));
+        };
+        $c = new FinaticServer('key_123', ['base_url' => 'https://api.test', 'handler' => $handler, 'max_retries' => 0]);
+        try {
+            $c->placeOrder('acct_1', ['symbol' => 'AAPL', 'price' => '12345678901234567.89', 'clientOrderId' => '187.25'], 'idem-3');
+        } catch (\Throwable) {
+        }
+        self::assertSame((string) strlen((string) $body), $length);
+        self::assertStringContainsString('"price":12345678901234567.89', (string) $body);
+        self::assertStringContainsString('"clientOrderId":"187.25"', (string) $body);
     }
 }
