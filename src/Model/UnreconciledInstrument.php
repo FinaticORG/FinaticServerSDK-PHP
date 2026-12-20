@@ -61,15 +61,15 @@ class UnreconciledInstrument implements ModelInterface, ArrayAccess, JsonSeriali
     protected static array $openAPITypes = [
         'account_id' => 'string',
         'asset_class' => 'string',
-        'broker_cost_basis' => 'float',
+        'broker_cost_basis' => 'string',
         'currency' => 'string',
         'fills' => 'int',
-        'fills_cost_basis' => 'float',
-        'fills_quantity' => 'float',
+        'fills_cost_basis' => 'string',
+        'fills_quantity' => 'string',
         'first_fill_date' => '\DateTime',
-        'held_quantity' => 'float',
+        'held_quantity' => 'string',
         'last_fill_date' => '\DateTime',
-        'partial_realized_pnl' => 'float',
+        'partial_realized_pnl' => 'string',
         'reason' => 'string',
         'symbol' => 'string'
     ];
@@ -500,9 +500,9 @@ class UnreconciledInstrument implements ModelInterface, ArrayAccess, JsonSeriali
     /**
      * Gets broker_cost_basis
      *
-     * @return float
+     * @return string
      */
-    public function getBrokerCostBasis(): ?float
+    public function getBrokerCostBasis(): ?string
     {
         return $this->container['broker_cost_basis'];
     }
@@ -510,11 +510,11 @@ class UnreconciledInstrument implements ModelInterface, ArrayAccess, JsonSeriali
     /**
      * Sets broker_cost_basis
      *
-     * @param float $broker_cost_basis broker_cost_basis
+     * @param string $broker_cost_basis broker_cost_basis
      *
      * @return $this
      */
-    public function setBrokerCostBasis(?float $broker_cost_basis): static
+    public function setBrokerCostBasis(?string $broker_cost_basis): static
     {
         if (is_null($broker_cost_basis)) {
             array_push($this->openAPINullablesSetToNull, 'broker_cost_basis');
@@ -595,9 +595,9 @@ class UnreconciledInstrument implements ModelInterface, ArrayAccess, JsonSeriali
     /**
      * Gets fills_cost_basis
      *
-     * @return float
+     * @return string
      */
-    public function getFillsCostBasis(): ?float
+    public function getFillsCostBasis(): ?string
     {
         return $this->container['fills_cost_basis'];
     }
@@ -605,11 +605,11 @@ class UnreconciledInstrument implements ModelInterface, ArrayAccess, JsonSeriali
     /**
      * Sets fills_cost_basis
      *
-     * @param float $fills_cost_basis fills_cost_basis
+     * @param string $fills_cost_basis fills_cost_basis
      *
      * @return $this
      */
-    public function setFillsCostBasis(?float $fills_cost_basis): static
+    public function setFillsCostBasis(?string $fills_cost_basis): static
     {
         if (is_null($fills_cost_basis)) {
             array_push($this->openAPINullablesSetToNull, 'fills_cost_basis');
@@ -629,9 +629,9 @@ class UnreconciledInstrument implements ModelInterface, ArrayAccess, JsonSeriali
     /**
      * Gets fills_quantity
      *
-     * @return float
+     * @return string
      */
-    public function getFillsQuantity(): ?float
+    public function getFillsQuantity(): ?string
     {
         return $this->container['fills_quantity'];
     }
@@ -639,11 +639,11 @@ class UnreconciledInstrument implements ModelInterface, ArrayAccess, JsonSeriali
     /**
      * Sets fills_quantity
      *
-     * @param float $fills_quantity fills_quantity
+     * @param string $fills_quantity fills_quantity
      *
      * @return $this
      */
-    public function setFillsQuantity(?float $fills_quantity): static
+    public function setFillsQuantity(?string $fills_quantity): static
     {
         if (is_null($fills_quantity)) {
             array_push($this->openAPINullablesSetToNull, 'fills_quantity');
@@ -697,9 +697,9 @@ class UnreconciledInstrument implements ModelInterface, ArrayAccess, JsonSeriali
     /**
      * Gets held_quantity
      *
-     * @return float
+     * @return string
      */
-    public function getHeldQuantity(): ?float
+    public function getHeldQuantity(): ?string
     {
         return $this->container['held_quantity'];
     }
@@ -707,11 +707,11 @@ class UnreconciledInstrument implements ModelInterface, ArrayAccess, JsonSeriali
     /**
      * Sets held_quantity
      *
-     * @param float $held_quantity held_quantity
+     * @param string $held_quantity held_quantity
      *
      * @return $this
      */
-    public function setHeldQuantity(?float $held_quantity): static
+    public function setHeldQuantity(?string $held_quantity): static
     {
         if (is_null($held_quantity)) {
             array_push($this->openAPINullablesSetToNull, 'held_quantity');
@@ -765,9 +765,9 @@ class UnreconciledInstrument implements ModelInterface, ArrayAccess, JsonSeriali
     /**
      * Gets partial_realized_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getPartialRealizedPnl(): ?float
+    public function getPartialRealizedPnl(): ?string
     {
         return $this->container['partial_realized_pnl'];
     }
@@ -775,11 +775,11 @@ class UnreconciledInstrument implements ModelInterface, ArrayAccess, JsonSeriali
     /**
      * Sets partial_realized_pnl
      *
-     * @param float $partial_realized_pnl partial_realized_pnl
+     * @param string $partial_realized_pnl partial_realized_pnl
      *
      * @return $this
      */
-    public function setPartialRealizedPnl(?float $partial_realized_pnl): static
+    public function setPartialRealizedPnl(?string $partial_realized_pnl): static
     {
         if (is_null($partial_realized_pnl)) {
             array_push($this->openAPINullablesSetToNull, 'partial_realized_pnl');

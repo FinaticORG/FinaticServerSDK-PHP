@@ -255,10 +255,9 @@ class FDXWebhookSubscriptionCreate implements ModelInterface, ArrayAccess, JsonS
     public const EVENT_TYPES_ACCOUNT_SYNC_SUCCEEDED = 'account.sync.succeeded';
     public const EVENT_TYPES_ACCOUNT_SYNC_FAILED = 'account.sync.failed';
     public const EVENT_TYPES_ACCOUNT_BALANCE_UPDATED = 'account.balance.updated';
+    public const EVENT_TYPES_ACCOUNT_RISK_UPDATED = 'account.risk.updated';
     public const EVENT_TYPES_ACCOUNT_POSITION_UPDATED = 'account.position.updated';
     public const EVENT_TYPES_ACCOUNT_TRANSACTION_CREATED = 'account.transaction.created';
-    public const EVENT_TYPES_ACCOUNT_ORDERS_UPDATED = 'account.orders.updated';
-    public const EVENT_TYPES_ACCOUNT_TRANSACTIONS_UPDATED = 'account.transactions.updated';
     public const EVENT_TYPES_ORDER_CREATED = 'order.created';
     public const EVENT_TYPES_ORDER_UPDATED = 'order.updated';
     public const EVENT_TYPES_ORDER_FILLED = 'order.filled';
@@ -296,10 +295,9 @@ class FDXWebhookSubscriptionCreate implements ModelInterface, ArrayAccess, JsonS
             self::EVENT_TYPES_ACCOUNT_SYNC_SUCCEEDED,
             self::EVENT_TYPES_ACCOUNT_SYNC_FAILED,
             self::EVENT_TYPES_ACCOUNT_BALANCE_UPDATED,
+            self::EVENT_TYPES_ACCOUNT_RISK_UPDATED,
             self::EVENT_TYPES_ACCOUNT_POSITION_UPDATED,
             self::EVENT_TYPES_ACCOUNT_TRANSACTION_CREATED,
-            self::EVENT_TYPES_ACCOUNT_ORDERS_UPDATED,
-            self::EVENT_TYPES_ACCOUNT_TRANSACTIONS_UPDATED,
             self::EVENT_TYPES_ORDER_CREATED,
             self::EVENT_TYPES_ORDER_UPDATED,
             self::EVENT_TYPES_ORDER_FILLED,

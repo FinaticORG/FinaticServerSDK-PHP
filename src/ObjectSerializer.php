@@ -483,6 +483,9 @@ class ObjectSerializer
         } elseif (in_array($class, ['array', 'bool', 'boolean', 'float', 'double', 'int', 'integer', 'object', 'string', 'null'], true)) {
             // type ref: https://www.php.net/manual/en/function.settype.php
             // byte, mixed, void in the old php client were removed
+            if ($class === 'string' && (is_int($data) || is_float($data))) {
+                return \Finatic\Server\DecimalText::fromNumber($data);
+            }
             settype($data, $class);
             return $data;
         }

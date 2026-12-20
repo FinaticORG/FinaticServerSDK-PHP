@@ -58,19 +58,19 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'average_loss' => 'float',
-        'average_win' => 'float',
+        'average_loss' => 'string',
+        'average_win' => 'string',
         'breakeven' => 'int',
-        'expectancy' => 'float',
-        'gross_pnl' => 'float',
-        'largest_loss' => 'float',
-        'largest_win' => 'float',
+        'expectancy' => 'string',
+        'gross_pnl' => 'string',
+        'largest_loss' => 'string',
+        'largest_win' => 'string',
         'losses' => 'int',
-        'net_pnl' => 'float',
-        'payoff_ratio' => 'float',
-        'profit_factor' => 'float',
+        'net_pnl' => 'string',
+        'payoff_ratio' => 'string',
+        'profit_factor' => 'string',
         'trades' => 'int',
-        'win_rate' => 'float',
+        'win_rate' => 'string',
         'wins' => 'int'
     ];
 
@@ -423,9 +423,9 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets average_loss
      *
-     * @return float
+     * @return string
      */
-    public function getAverageLoss(): ?float
+    public function getAverageLoss(): ?string
     {
         return $this->container['average_loss'];
     }
@@ -433,11 +433,11 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets average_loss
      *
-     * @param float $average_loss average_loss
+     * @param string $average_loss average_loss
      *
      * @return $this
      */
-    public function setAverageLoss(?float $average_loss): static
+    public function setAverageLoss(?string $average_loss): static
     {
         if (is_null($average_loss)) {
             array_push($this->openAPINullablesSetToNull, 'average_loss');
@@ -457,9 +457,9 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets average_win
      *
-     * @return float
+     * @return string
      */
-    public function getAverageWin(): ?float
+    public function getAverageWin(): ?string
     {
         return $this->container['average_win'];
     }
@@ -467,11 +467,11 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets average_win
      *
-     * @param float $average_win average_win
+     * @param string $average_win average_win
      *
      * @return $this
      */
-    public function setAverageWin(?float $average_win): static
+    public function setAverageWin(?string $average_win): static
     {
         if (is_null($average_win)) {
             array_push($this->openAPINullablesSetToNull, 'average_win');
@@ -518,9 +518,9 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets expectancy
      *
-     * @return float
+     * @return string
      */
-    public function getExpectancy(): ?float
+    public function getExpectancy(): ?string
     {
         return $this->container['expectancy'];
     }
@@ -528,11 +528,11 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets expectancy
      *
-     * @param float $expectancy expectancy
+     * @param string $expectancy expectancy
      *
      * @return $this
      */
-    public function setExpectancy(?float $expectancy): static
+    public function setExpectancy(?string $expectancy): static
     {
         if (is_null($expectancy)) {
             array_push($this->openAPINullablesSetToNull, 'expectancy');
@@ -552,9 +552,9 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets gross_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getGrossPnl(): ?float
+    public function getGrossPnl(): ?string
     {
         return $this->container['gross_pnl'];
     }
@@ -562,11 +562,11 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets gross_pnl
      *
-     * @param float $gross_pnl gross_pnl
+     * @param string $gross_pnl gross_pnl
      *
      * @return $this
      */
-    public function setGrossPnl(?float $gross_pnl): static
+    public function setGrossPnl(?string $gross_pnl): static
     {
         if (is_null($gross_pnl)) {
             array_push($this->openAPINullablesSetToNull, 'gross_pnl');
@@ -586,9 +586,9 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets largest_loss
      *
-     * @return float
+     * @return string
      */
-    public function getLargestLoss(): ?float
+    public function getLargestLoss(): ?string
     {
         return $this->container['largest_loss'];
     }
@@ -596,11 +596,11 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets largest_loss
      *
-     * @param float $largest_loss largest_loss
+     * @param string $largest_loss largest_loss
      *
      * @return $this
      */
-    public function setLargestLoss(?float $largest_loss): static
+    public function setLargestLoss(?string $largest_loss): static
     {
         if (is_null($largest_loss)) {
             array_push($this->openAPINullablesSetToNull, 'largest_loss');
@@ -620,9 +620,9 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets largest_win
      *
-     * @return float
+     * @return string
      */
-    public function getLargestWin(): ?float
+    public function getLargestWin(): ?string
     {
         return $this->container['largest_win'];
     }
@@ -630,11 +630,11 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets largest_win
      *
-     * @param float $largest_win largest_win
+     * @param string $largest_win largest_win
      *
      * @return $this
      */
-    public function setLargestWin(?float $largest_win): static
+    public function setLargestWin(?string $largest_win): static
     {
         if (is_null($largest_win)) {
             array_push($this->openAPINullablesSetToNull, 'largest_win');
@@ -681,9 +681,9 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets net_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getNetPnl(): ?float
+    public function getNetPnl(): ?string
     {
         return $this->container['net_pnl'];
     }
@@ -691,11 +691,11 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets net_pnl
      *
-     * @param float $net_pnl net_pnl
+     * @param string $net_pnl net_pnl
      *
      * @return $this
      */
-    public function setNetPnl(?float $net_pnl): static
+    public function setNetPnl(?string $net_pnl): static
     {
         if (is_null($net_pnl)) {
             array_push($this->openAPINullablesSetToNull, 'net_pnl');
@@ -715,9 +715,9 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets payoff_ratio
      *
-     * @return float
+     * @return string
      */
-    public function getPayoffRatio(): ?float
+    public function getPayoffRatio(): ?string
     {
         return $this->container['payoff_ratio'];
     }
@@ -725,11 +725,11 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets payoff_ratio
      *
-     * @param float $payoff_ratio payoff_ratio
+     * @param string $payoff_ratio payoff_ratio
      *
      * @return $this
      */
-    public function setPayoffRatio(?float $payoff_ratio): static
+    public function setPayoffRatio(?string $payoff_ratio): static
     {
         if (is_null($payoff_ratio)) {
             array_push($this->openAPINullablesSetToNull, 'payoff_ratio');
@@ -749,9 +749,9 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets profit_factor
      *
-     * @return float
+     * @return string
      */
-    public function getProfitFactor(): ?float
+    public function getProfitFactor(): ?string
     {
         return $this->container['profit_factor'];
     }
@@ -759,11 +759,11 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets profit_factor
      *
-     * @param float $profit_factor profit_factor
+     * @param string $profit_factor profit_factor
      *
      * @return $this
      */
-    public function setProfitFactor(?float $profit_factor): static
+    public function setProfitFactor(?string $profit_factor): static
     {
         if (is_null($profit_factor)) {
             array_push($this->openAPINullablesSetToNull, 'profit_factor');
@@ -810,9 +810,9 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets win_rate
      *
-     * @return float
+     * @return string
      */
-    public function getWinRate(): ?float
+    public function getWinRate(): ?string
     {
         return $this->container['win_rate'];
     }
@@ -820,11 +820,11 @@ class PnlSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets win_rate
      *
-     * @param float $win_rate win_rate
+     * @param string $win_rate win_rate
      *
      * @return $this
      */
-    public function setWinRate(?float $win_rate): static
+    public function setWinRate(?string $win_rate): static
     {
         if (is_null($win_rate)) {
             array_push($this->openAPINullablesSetToNull, 'win_rate');

@@ -1,6 +1,6 @@
 <?php
 /**
- * MtIngestHostActive
+ * ConnectLinkResponseDataPayload
  *
  * PHP version 8.1
  *
@@ -34,15 +34,14 @@ use ReturnTypeWillChange;
 use Finatic\Server\ObjectSerializer;
 
 /**
- * MtIngestHostActive Class Doc Comment
+ * ConnectLinkResponseDataPayload Class Doc Comment
  *
- * @description Safe active-host DNS records, including ACM records retained for renewal.
  * @package  Finatic\Server
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech
  * @implements ArrayAccess<string, mixed>
  */
-class MtIngestHostActive implements ModelInterface, ArrayAccess, JsonSerializable
+class ConnectLinkResponseDataPayload implements ModelInterface, ArrayAccess, JsonSerializable
 {
     public const DISCRIMINATOR = null;
 
@@ -51,7 +50,7 @@ class MtIngestHostActive implements ModelInterface, ArrayAccess, JsonSerializabl
       *
       * @var string
       */
-    protected static string $openAPIModelName = 'MtIngestHostActive';
+    protected static string $openAPIModelName = 'ConnectLinkResponseDataPayload';
 
     /**
       * Array of property to type mappings. Used for (de)serialization
@@ -59,15 +58,8 @@ class MtIngestHostActive implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'dns_records' => '\Finatic\Server\Model\MtIngestDnsRecord[]',
-        'error_code' => 'string',
-        'error_message' => 'string',
-        'hostname' => 'string',
-        'id' => 'string',
-        'next_manual_check_at' => '\DateTime',
-        'ownership_token' => 'string',
-        'required_dns_records' => '\Finatic\Server\Model\MtIngestDnsRecord[]',
-        'revision' => 'int'
+        'data' => '\Finatic\Server\Model\ConnectLinkResponseData',
+        'meta' => 'array<string,mixed>'
     ];
 
     /**
@@ -76,15 +68,8 @@ class MtIngestHostActive implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
-        'dns_records' => null,
-        'error_code' => null,
-        'error_message' => null,
-        'hostname' => null,
-        'id' => 'uuid',
-        'next_manual_check_at' => 'date-time',
-        'ownership_token' => null,
-        'required_dns_records' => null,
-        'revision' => null
+        'data' => null,
+        'meta' => null
     ];
 
     /**
@@ -93,15 +78,8 @@ class MtIngestHostActive implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
-        'dns_records' => false,
-        'error_code' => true,
-        'error_message' => true,
-        'hostname' => false,
-        'id' => false,
-        'next_manual_check_at' => true,
-        'ownership_token' => false,
-        'required_dns_records' => false,
-        'revision' => false
+        'data' => true,
+        'meta' => true
     ];
 
     /**
@@ -190,15 +168,8 @@ class MtIngestHostActive implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $attributeMap = [
-        'dns_records' => 'dns_records',
-        'error_code' => 'error_code',
-        'error_message' => 'error_message',
-        'hostname' => 'hostname',
-        'id' => 'id',
-        'next_manual_check_at' => 'next_manual_check_at',
-        'ownership_token' => 'ownership_token',
-        'required_dns_records' => 'required_dns_records',
-        'revision' => 'revision'
+        'data' => 'data',
+        'meta' => 'meta'
     ];
 
     /**
@@ -207,15 +178,8 @@ class MtIngestHostActive implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $setters = [
-        'dns_records' => 'setDnsRecords',
-        'error_code' => 'setErrorCode',
-        'error_message' => 'setErrorMessage',
-        'hostname' => 'setHostname',
-        'id' => 'setId',
-        'next_manual_check_at' => 'setNextManualCheckAt',
-        'ownership_token' => 'setOwnershipToken',
-        'required_dns_records' => 'setRequiredDnsRecords',
-        'revision' => 'setRevision'
+        'data' => 'setData',
+        'meta' => 'setMeta'
     ];
 
     /**
@@ -224,15 +188,8 @@ class MtIngestHostActive implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $getters = [
-        'dns_records' => 'getDnsRecords',
-        'error_code' => 'getErrorCode',
-        'error_message' => 'getErrorMessage',
-        'hostname' => 'getHostname',
-        'id' => 'getId',
-        'next_manual_check_at' => 'getNextManualCheckAt',
-        'ownership_token' => 'getOwnershipToken',
-        'required_dns_records' => 'getRequiredDnsRecords',
-        'revision' => 'getRevision'
+        'data' => 'getData',
+        'meta' => 'getMeta'
     ];
 
     /**
@@ -291,15 +248,8 @@ class MtIngestHostActive implements ModelInterface, ArrayAccess, JsonSerializabl
      */
     public function __construct(?array $data = null)
     {
-        $this->setIfExists('dns_records', $data ?? [], null);
-        $this->setIfExists('error_code', $data ?? [], null);
-        $this->setIfExists('error_message', $data ?? [], null);
-        $this->setIfExists('hostname', $data ?? [], null);
-        $this->setIfExists('id', $data ?? [], null);
-        $this->setIfExists('next_manual_check_at', $data ?? [], null);
-        $this->setIfExists('ownership_token', $data ?? [], null);
-        $this->setIfExists('required_dns_records', $data ?? [], null);
-        $this->setIfExists('revision', $data ?? [], null);
+        $this->setIfExists('data', $data ?? [], null);
+        $this->setIfExists('meta', $data ?? [], null);
     }
 
     /**
@@ -329,18 +279,6 @@ class MtIngestHostActive implements ModelInterface, ArrayAccess, JsonSerializabl
     {
         $invalidProperties = [];
 
-        if ($this->container['hostname'] === null) {
-            $invalidProperties[] = "'hostname' can't be null";
-        }
-        if ($this->container['id'] === null) {
-            $invalidProperties[] = "'id' can't be null";
-        }
-        if ($this->container['ownership_token'] === null) {
-            $invalidProperties[] = "'ownership_token' can't be null";
-        }
-        if ($this->container['revision'] === null) {
-            $invalidProperties[] = "'revision' can't be null";
-        }
         return $invalidProperties;
     }
 
@@ -357,265 +295,69 @@ class MtIngestHostActive implements ModelInterface, ArrayAccess, JsonSerializabl
 
 
     /**
-     * Gets dns_records
+     * Gets data
      *
-     * @return \Finatic\Server\Model\MtIngestDnsRecord[]|null
+     * @return \Finatic\Server\Model\ConnectLinkResponseData|null
      */
-    public function getDnsRecords(): ?array
+    public function getData(): ?\Finatic\Server\Model\ConnectLinkResponseData
     {
-        return $this->container['dns_records'];
+        return $this->container['data'];
     }
 
     /**
-     * Sets dns_records
+     * Sets data
      *
-     * @param \Finatic\Server\Model\MtIngestDnsRecord[]|null $dns_records dns_records
+     * @param \Finatic\Server\Model\ConnectLinkResponseData|null $data data
      *
      * @return $this
      */
-    public function setDnsRecords(?array $dns_records): static
+    public function setData(?\Finatic\Server\Model\ConnectLinkResponseData $data): static
     {
-        if (is_null($dns_records)) {
-            throw new InvalidArgumentException('non-nullable dns_records cannot be null');
-        }
-        $this->container['dns_records'] = $dns_records;
-
-        return $this;
-    }
-
-    /**
-     * Gets error_code
-     *
-     * @return string|null
-     */
-    public function getErrorCode(): ?string
-    {
-        return $this->container['error_code'];
-    }
-
-    /**
-     * Sets error_code
-     *
-     * @param string|null $error_code error_code
-     *
-     * @return $this
-     */
-    public function setErrorCode(?string $error_code): static
-    {
-        if (is_null($error_code)) {
-            array_push($this->openAPINullablesSetToNull, 'error_code');
+        if (is_null($data)) {
+            array_push($this->openAPINullablesSetToNull, 'data');
         } else {
             $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
-            $index = array_search('error_code', $nullablesSetToNull);
+            $index = array_search('data', $nullablesSetToNull);
             if ($index !== FALSE) {
                 unset($nullablesSetToNull[$index]);
                 $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
             }
         }
-        $this->container['error_code'] = $error_code;
+        $this->container['data'] = $data;
 
         return $this;
     }
 
     /**
-     * Gets error_message
+     * Gets meta
      *
-     * @return string|null
+     * @return array<string,mixed>|null
      */
-    public function getErrorMessage(): ?string
+    public function getMeta(): ?array
     {
-        return $this->container['error_message'];
+        return $this->container['meta'];
     }
 
     /**
-     * Sets error_message
+     * Sets meta
      *
-     * @param string|null $error_message error_message
+     * @param array<string,mixed>|null $meta meta
      *
      * @return $this
      */
-    public function setErrorMessage(?string $error_message): static
+    public function setMeta(?array $meta): static
     {
-        if (is_null($error_message)) {
-            array_push($this->openAPINullablesSetToNull, 'error_message');
+        if (is_null($meta)) {
+            array_push($this->openAPINullablesSetToNull, 'meta');
         } else {
             $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
-            $index = array_search('error_message', $nullablesSetToNull);
+            $index = array_search('meta', $nullablesSetToNull);
             if ($index !== FALSE) {
                 unset($nullablesSetToNull[$index]);
                 $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
             }
         }
-        $this->container['error_message'] = $error_message;
-
-        return $this;
-    }
-
-    /**
-     * Gets hostname
-     *
-     * @return string
-     */
-    public function getHostname(): string
-    {
-        return $this->container['hostname'];
-    }
-
-    /**
-     * Sets hostname
-     *
-     * @param string $hostname hostname
-     *
-     * @return $this
-     */
-    public function setHostname(string $hostname): static
-    {
-        if (is_null($hostname)) {
-            throw new InvalidArgumentException('non-nullable hostname cannot be null');
-        }
-        $this->container['hostname'] = $hostname;
-
-        return $this;
-    }
-
-    /**
-     * Gets id
-     *
-     * @return string
-     */
-    public function getId(): string
-    {
-        return $this->container['id'];
-    }
-
-    /**
-     * Sets id
-     *
-     * @param string $id id
-     *
-     * @return $this
-     */
-    public function setId(string $id): static
-    {
-        if (is_null($id)) {
-            throw new InvalidArgumentException('non-nullable id cannot be null');
-        }
-        $this->container['id'] = $id;
-
-        return $this;
-    }
-
-    /**
-     * Gets next_manual_check_at
-     *
-     * @return \DateTime|null
-     */
-    public function getNextManualCheckAt(): ?\DateTime
-    {
-        return $this->container['next_manual_check_at'];
-    }
-
-    /**
-     * Sets next_manual_check_at
-     *
-     * @param \DateTime|null $next_manual_check_at next_manual_check_at
-     *
-     * @return $this
-     */
-    public function setNextManualCheckAt(?\DateTime $next_manual_check_at): static
-    {
-        if (is_null($next_manual_check_at)) {
-            array_push($this->openAPINullablesSetToNull, 'next_manual_check_at');
-        } else {
-            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
-            $index = array_search('next_manual_check_at', $nullablesSetToNull);
-            if ($index !== FALSE) {
-                unset($nullablesSetToNull[$index]);
-                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
-            }
-        }
-        $this->container['next_manual_check_at'] = $next_manual_check_at;
-
-        return $this;
-    }
-
-    /**
-     * Gets ownership_token
-     *
-     * @return string
-     */
-    public function getOwnershipToken(): string
-    {
-        return $this->container['ownership_token'];
-    }
-
-    /**
-     * Sets ownership_token
-     *
-     * @param string $ownership_token ownership_token
-     *
-     * @return $this
-     */
-    public function setOwnershipToken(string $ownership_token): static
-    {
-        if (is_null($ownership_token)) {
-            throw new InvalidArgumentException('non-nullable ownership_token cannot be null');
-        }
-        $this->container['ownership_token'] = $ownership_token;
-
-        return $this;
-    }
-
-    /**
-     * Gets required_dns_records
-     *
-     * @return \Finatic\Server\Model\MtIngestDnsRecord[]|null
-     */
-    public function getRequiredDnsRecords(): ?array
-    {
-        return $this->container['required_dns_records'];
-    }
-
-    /**
-     * Sets required_dns_records
-     *
-     * @param \Finatic\Server\Model\MtIngestDnsRecord[]|null $required_dns_records required_dns_records
-     *
-     * @return $this
-     */
-    public function setRequiredDnsRecords(?array $required_dns_records): static
-    {
-        if (is_null($required_dns_records)) {
-            throw new InvalidArgumentException('non-nullable required_dns_records cannot be null');
-        }
-        $this->container['required_dns_records'] = $required_dns_records;
-
-        return $this;
-    }
-
-    /**
-     * Gets revision
-     *
-     * @return int
-     */
-    public function getRevision(): int
-    {
-        return $this->container['revision'];
-    }
-
-    /**
-     * Sets revision
-     *
-     * @param int $revision revision
-     *
-     * @return $this
-     */
-    public function setRevision(int $revision): static
-    {
-        if (is_null($revision)) {
-            throw new InvalidArgumentException('non-nullable revision cannot be null');
-        }
-        $this->container['revision'] = $revision;
+        $this->container['meta'] = $meta;
 
         return $this;
     }

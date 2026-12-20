@@ -60,10 +60,10 @@ class SymbolRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializable
     protected static array $openAPITypes = [
         'asset_class' => 'string',
         'assumed_multiplier' => 'bool',
-        'closed_quantity' => 'float',
-        'fees' => 'float',
+        'closed_quantity' => 'string',
+        'fees' => 'string',
         'instrument_id' => 'string',
-        'realized_pnl' => 'float',
+        'realized_pnl' => 'string',
         'reconciled' => 'bool',
         'symbol' => 'string',
         'trades' => 'int'
@@ -427,9 +427,9 @@ class SymbolRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets closed_quantity
      *
-     * @return float
+     * @return string
      */
-    public function getClosedQuantity(): float
+    public function getClosedQuantity(): string
     {
         return $this->container['closed_quantity'];
     }
@@ -437,11 +437,11 @@ class SymbolRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets closed_quantity
      *
-     * @param float $closed_quantity closed_quantity
+     * @param string $closed_quantity closed_quantity
      *
      * @return $this
      */
-    public function setClosedQuantity(float $closed_quantity): static
+    public function setClosedQuantity(string $closed_quantity): static
     {
         if (is_null($closed_quantity)) {
             throw new InvalidArgumentException('non-nullable closed_quantity cannot be null');
@@ -454,9 +454,9 @@ class SymbolRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets fees
      *
-     * @return float
+     * @return string
      */
-    public function getFees(): float
+    public function getFees(): string
     {
         return $this->container['fees'];
     }
@@ -464,11 +464,11 @@ class SymbolRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets fees
      *
-     * @param float $fees fees
+     * @param string $fees fees
      *
      * @return $this
      */
-    public function setFees(float $fees): static
+    public function setFees(string $fees): static
     {
         if (is_null($fees)) {
             throw new InvalidArgumentException('non-nullable fees cannot be null');
@@ -515,9 +515,9 @@ class SymbolRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets realized_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getRealizedPnl(): float
+    public function getRealizedPnl(): string
     {
         return $this->container['realized_pnl'];
     }
@@ -525,11 +525,11 @@ class SymbolRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets realized_pnl
      *
-     * @param float $realized_pnl realized_pnl
+     * @param string $realized_pnl realized_pnl
      *
      * @return $this
      */
-    public function setRealizedPnl(float $realized_pnl): static
+    public function setRealizedPnl(string $realized_pnl): static
     {
         if (is_null($realized_pnl)) {
             throw new InvalidArgumentException('non-nullable realized_pnl cannot be null');

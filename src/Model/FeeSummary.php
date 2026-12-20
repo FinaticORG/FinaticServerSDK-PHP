@@ -63,9 +63,9 @@ class FeeSummary implements ModelInterface, ArrayAccess, JsonSerializable
         'ledger_fees_available' => 'bool',
         'ledger_fees_other_currency' => 'int',
         'ledger_fees_unclassified' => 'int',
-        'per_trade' => 'float',
-        'percent_of_gross_pnl' => 'float',
-        'total' => 'float'
+        'per_trade' => 'string',
+        'percent_of_gross_pnl' => 'string',
+        'total' => 'string'
     ];
 
     /**
@@ -498,9 +498,9 @@ class FeeSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets per_trade
      *
-     * @return float
+     * @return string
      */
-    public function getPerTrade(): ?float
+    public function getPerTrade(): ?string
     {
         return $this->container['per_trade'];
     }
@@ -508,11 +508,11 @@ class FeeSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets per_trade
      *
-     * @param float $per_trade per_trade
+     * @param string $per_trade per_trade
      *
      * @return $this
      */
-    public function setPerTrade(?float $per_trade): static
+    public function setPerTrade(?string $per_trade): static
     {
         if (is_null($per_trade)) {
             array_push($this->openAPINullablesSetToNull, 'per_trade');
@@ -532,9 +532,9 @@ class FeeSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets percent_of_gross_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getPercentOfGrossPnl(): ?float
+    public function getPercentOfGrossPnl(): ?string
     {
         return $this->container['percent_of_gross_pnl'];
     }
@@ -542,11 +542,11 @@ class FeeSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets percent_of_gross_pnl
      *
-     * @param float $percent_of_gross_pnl percent_of_gross_pnl
+     * @param string $percent_of_gross_pnl percent_of_gross_pnl
      *
      * @return $this
      */
-    public function setPercentOfGrossPnl(?float $percent_of_gross_pnl): static
+    public function setPercentOfGrossPnl(?string $percent_of_gross_pnl): static
     {
         if (is_null($percent_of_gross_pnl)) {
             array_push($this->openAPINullablesSetToNull, 'percent_of_gross_pnl');
@@ -566,9 +566,9 @@ class FeeSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets total
      *
-     * @return float
+     * @return string
      */
-    public function getTotal(): ?float
+    public function getTotal(): ?string
     {
         return $this->container['total'];
     }
@@ -576,11 +576,11 @@ class FeeSummary implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets total
      *
-     * @param float $total total
+     * @param string $total total
      *
      * @return $this
      */
-    public function setTotal(?float $total): static
+    public function setTotal(?string $total): static
     {
         if (is_null($total)) {
             array_push($this->openAPINullablesSetToNull, 'total');

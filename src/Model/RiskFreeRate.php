@@ -58,7 +58,7 @@ class RiskFreeRate implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'annual' => 'float',
+        'annual' => 'string',
         'source' => 'string'
     ];
 
@@ -327,9 +327,9 @@ class RiskFreeRate implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets annual
      *
-     * @return float
+     * @return string
      */
-    public function getAnnual(): float
+    public function getAnnual(): string
     {
         return $this->container['annual'];
     }
@@ -337,11 +337,11 @@ class RiskFreeRate implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets annual
      *
-     * @param float $annual Annual rate as a fraction (0.04 = 4%).
+     * @param string $annual Annual rate as a fraction (0.04 = 4%).
      *
      * @return $this
      */
-    public function setAnnual(float $annual): static
+    public function setAnnual(string $annual): static
     {
         if (is_null($annual)) {
             throw new InvalidArgumentException('non-nullable annual cannot be null');

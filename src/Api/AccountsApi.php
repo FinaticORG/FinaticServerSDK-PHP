@@ -92,9 +92,6 @@ class AccountsApi
         'getAccountRealizedPnl' => [
             'application/json',
         ],
-        'getAccountResource' => [
-            'application/json',
-        ],
         'getAccountRiskAdjustedAnalytics' => [
             'application/json',
         ],
@@ -3051,537 +3048,6 @@ class AccountsApi
     }
 
     /**
-     * Operation getAccountResource
-     *
-     * List Account Resource
-     *
-     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
-     * @param  string $resource resource (required)
-     * @param  int|null $limit limit (optional, default to 100)
-     * @param  int|null $offset offset (optional, default to 0)
-     * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
-     * @param  string|null $x_finatic_environment x_finatic_environment (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountResource'] to see the possible values for this operation
-     *
-     * @throws ApiException on non-2xx response or if the response body is not in the expected format
-     * @throws InvalidArgumentException
-     * @return \Finatic\Server\Model\ObjectListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
-     */
-    public function getAccountResource(
-        string $account_id,
-        string $resource,
-        ?int $limit = 100,
-        ?int $offset = 0,
-        ?string $page_token = null,
-        ?string $x_finatic_environment = null,
-        string $contentType = self::contentTypes['getAccountResource'][0]
-    ): \Finatic\Server\Model\ObjectListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
-    {
-        list($response) = $this->getAccountResourceWithHttpInfo($account_id, $resource, $limit, $offset, $page_token, $x_finatic_environment, $contentType);
-        return $response;
-    }
-
-    /**
-     * Operation getAccountResourceWithHttpInfo
-     *
-     * List Account Resource
-     *
-     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
-     * @param  string $resource (required)
-     * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
-     * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
-     * @param  string|null $x_finatic_environment (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountResource'] to see the possible values for this operation
-     *
-     * @throws ApiException on non-2xx response or if the response body is not in the expected format
-     * @throws InvalidArgumentException
-     * @return array of \Finatic\Server\Model\ObjectListEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
-     */
-    public function getAccountResourceWithHttpInfo(
-        string $account_id,
-        string $resource,
-        ?int $limit = 100,
-        ?int $offset = 0,
-        ?string $page_token = null,
-        ?string $x_finatic_environment = null,
-        string $contentType = self::contentTypes['getAccountResource'][0]
-    ): array
-    {
-        $request = $this->getAccountResourceRequest($account_id, $resource, $limit, $offset, $page_token, $x_finatic_environment, $contentType);
-
-        try {
-            $options = $this->createHttpClientOption();
-            try {
-                $response = $this->client->send($request, $options);
-            } catch (RequestException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
-                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
-                );
-            } catch (ConnectException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    null,
-                    null
-                );
-            }
-
-            $statusCode = $response->getStatusCode();
-
-            switch($statusCode) {
-                case 200:
-                    return $this->handleResponseWithDataType(
-                        '\Finatic\Server\Model\ObjectListEnvelope',
-                        $request,
-                        $response,
-                    );
-                case 400:
-                    return $this->handleResponseWithDataType(
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $request,
-                        $response,
-                    );
-                case 401:
-                    return $this->handleResponseWithDataType(
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $request,
-                        $response,
-                    );
-                case 403:
-                    return $this->handleResponseWithDataType(
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $request,
-                        $response,
-                    );
-                case 404:
-                    return $this->handleResponseWithDataType(
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $request,
-                        $response,
-                    );
-                case 409:
-                    return $this->handleResponseWithDataType(
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $request,
-                        $response,
-                    );
-                case 422:
-                    return $this->handleResponseWithDataType(
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $request,
-                        $response,
-                    );
-                case 429:
-                    return $this->handleResponseWithDataType(
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $request,
-                        $response,
-                    );
-                case 500:
-                    return $this->handleResponseWithDataType(
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $request,
-                        $response,
-                    );
-                case 502:
-                    return $this->handleResponseWithDataType(
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $request,
-                        $response,
-                    );
-            }
-            
-
-            if ($statusCode < 200 || $statusCode > 299) {
-                throw new ApiException(
-                    sprintf(
-                        '[%d] Error connecting to the API (%s)',
-                        $statusCode,
-                        (string) $request->getUri()
-                    ),
-                    $statusCode,
-                    $response->getHeaders(),
-                    (string) $response->getBody()
-                );
-            }
-
-            return $this->handleResponseWithDataType(
-                '\Finatic\Server\Model\ObjectListEnvelope',
-                $request,
-                $response,
-            );
-        } catch (ApiException $e) {
-            switch ($e->getCode()) {
-                case 200:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\Finatic\Server\Model\ObjectListEnvelope',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
-                case 400:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
-                case 401:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
-                case 403:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
-                case 404:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
-                case 409:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
-                case 422:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
-                case 429:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
-                case 500:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
-                case 502:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\Finatic\Server\Model\FinaticAPIErrorResponse',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
-            }
-        
-            throw $e;
-        }
-    }
-
-    /**
-     * Operation getAccountResourceAsync
-     *
-     * List Account Resource
-     *
-     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
-     * @param  string $resource (required)
-     * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
-     * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
-     * @param  string|null $x_finatic_environment (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountResource'] to see the possible values for this operation
-     *
-     * @throws InvalidArgumentException
-     * @return PromiseInterface
-     */
-    public function getAccountResourceAsync(
-        string $account_id,
-        string $resource,
-        ?int $limit = 100,
-        ?int $offset = 0,
-        ?string $page_token = null,
-        ?string $x_finatic_environment = null,
-        string $contentType = self::contentTypes['getAccountResource'][0]
-    ): PromiseInterface
-    {
-        return $this->getAccountResourceAsyncWithHttpInfo($account_id, $resource, $limit, $offset, $page_token, $x_finatic_environment, $contentType)
-            ->then(
-                function ($response) {
-                    return $response[0];
-                }
-            );
-    }
-
-    /**
-     * Operation getAccountResourceAsyncWithHttpInfo
-     *
-     * List Account Resource
-     *
-     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
-     * @param  string $resource (required)
-     * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
-     * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
-     * @param  string|null $x_finatic_environment (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountResource'] to see the possible values for this operation
-     *
-     * @throws InvalidArgumentException
-     * @return PromiseInterface
-     */
-    public function getAccountResourceAsyncWithHttpInfo(
-        string $account_id,
-        string $resource,
-        ?int $limit = 100,
-        ?int $offset = 0,
-        ?string $page_token = null,
-        ?string $x_finatic_environment = null,
-        string $contentType = self::contentTypes['getAccountResource'][0]
-    ): PromiseInterface
-    {
-        $returnType = '\Finatic\Server\Model\ObjectListEnvelope';
-        $request = $this->getAccountResourceRequest($account_id, $resource, $limit, $offset, $page_token, $x_finatic_environment, $contentType);
-
-        return $this->client
-            ->sendAsync($request, $this->createHttpClientOption())
-            ->then(
-                function ($response) use ($returnType) {
-                    if (in_array($returnType, ['\SplFileObject', '\Psr\Http\Message\StreamInterface'])) {
-                        $content = $response->getBody(); //stream goes to serializer
-                    } else {
-                        $content = (string) $response->getBody();
-                        if ($returnType !== 'string') {
-                            $content = json_decode($content);
-                        }
-                    }
-
-                    return [
-                        ObjectSerializer::deserialize($content, $returnType, []),
-                        $response->getStatusCode(),
-                        $response->getHeaders()
-                    ];
-                },
-                function ($exception) {
-                    $response = $exception->getResponse();
-                    $statusCode = $response->getStatusCode();
-                    throw new ApiException(
-                        sprintf(
-                            '[%d] Error connecting to the API (%s)',
-                            $statusCode,
-                            $exception->getRequest()->getUri()
-                        ),
-                        $statusCode,
-                        $response->getHeaders(),
-                        (string) $response->getBody()
-                    );
-                }
-            );
-    }
-
-    /**
-     * Create request for operation 'getAccountResource'
-     *
-     * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
-     * @param  string $resource (required)
-     * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
-     * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
-     * @param  string|null $x_finatic_environment (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountResource'] to see the possible values for this operation
-     *
-     * @throws InvalidArgumentException
-     * @return \GuzzleHttp\Psr7\Request
-     */
-    public function getAccountResourceRequest(
-        string $account_id,
-        string $resource,
-        ?int $limit = 100,
-        ?int $offset = 0,
-        ?string $page_token = null,
-        ?string $x_finatic_environment = null,
-        string $contentType = self::contentTypes['getAccountResource'][0]
-    ): Request
-    {
-
-        // verify the required parameter 'account_id' is set
-        if ($account_id === null || (is_array($account_id) && count($account_id) === 0)) {
-            throw new InvalidArgumentException(
-                'Missing the required parameter $account_id when calling getAccountResource'
-            );
-        }
-
-        // verify the required parameter 'resource' is set
-        if ($resource === null || (is_array($resource) && count($resource) === 0)) {
-            throw new InvalidArgumentException(
-                'Missing the required parameter $resource when calling getAccountResource'
-            );
-        }
-
-        if ($limit !== null && $limit > 1000) {
-            throw new InvalidArgumentException('invalid value for "$limit" when calling AccountsApi.getAccountResource, must be smaller than or equal to 1000.');
-        }
-        if ($limit !== null && $limit < 1) {
-            throw new InvalidArgumentException('invalid value for "$limit" when calling AccountsApi.getAccountResource, must be bigger than or equal to 1.');
-        }
-        
-        if ($offset !== null && $offset < 0) {
-            throw new InvalidArgumentException('invalid value for "$offset" when calling AccountsApi.getAccountResource, must be bigger than or equal to 0.');
-        }
-        
-        if ($page_token !== null && strlen($page_token) > 1024) {
-            throw new InvalidArgumentException('invalid length for "$page_token" when calling AccountsApi.getAccountResource, must be smaller than or equal to 1024.');
-        }
-        if ($page_token !== null && strlen($page_token) < 1) {
-            throw new InvalidArgumentException('invalid length for "$page_token" when calling AccountsApi.getAccountResource, must be bigger than or equal to 1.');
-        }
-        
-
-
-        $resourcePath = '/api/v1/accounts/{accountId}/{resource}';
-        $formParams = [];
-        $queryParams = [];
-        $headerParams = [];
-        $httpBody = '';
-        $multipart = false;
-
-        // query params
-        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
-            $limit,
-            'limit', // param base name
-            'integer', // openApiType
-            'form', // style
-            true, // explode
-            false // required
-        ) ?? []);
-        // query params
-        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
-            $offset,
-            'offset', // param base name
-            'integer', // openApiType
-            'form', // style
-            true, // explode
-            false // required
-        ) ?? []);
-        // query params
-        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
-            $page_token,
-            'pageToken', // param base name
-            'string', // openApiType
-            'form', // style
-            true, // explode
-            false // required
-        ) ?? []);
-
-        // header params
-        if ($x_finatic_environment !== null) {
-            $headerParams['X-Finatic-Environment'] = ObjectSerializer::toHeaderValue($x_finatic_environment);
-        }
-
-        // path params
-        if ($account_id !== null) {
-            $resourcePath = str_replace(
-                '{' . 'accountId' . '}',
-                ObjectSerializer::toPathValue($account_id),
-                $resourcePath
-            );
-        }
-        // path params
-        if ($resource !== null) {
-            $resourcePath = str_replace(
-                '{' . 'resource' . '}',
-                ObjectSerializer::toPathValue($resource),
-                $resourcePath
-            );
-        }
-
-
-        $headers = $this->headerSelector->selectHeaders(
-            ['application/json', ],
-            $contentType,
-            $multipart
-        );
-
-        // for model (json/xml)
-        if (count($formParams) > 0) {
-            if ($multipart) {
-                $multipartContents = [];
-                foreach ($formParams as $formParamName => $formParamValue) {
-                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
-                    foreach ($formParamValueItems as $formParamValueItem) {
-                        $multipartContents[] = [
-                            'name' => $formParamName,
-                            'contents' => $formParamValueItem
-                        ];
-                    }
-                }
-                // for HTTP post (form)
-                $httpBody = new MultipartStream($multipartContents);
-
-            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
-                # if Content-Type contains "application/json", json_encode the form parameters
-                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
-            } else {
-                // for HTTP post (form)
-                $httpBody = ObjectSerializer::buildQuery($formParams);
-            }
-        }
-
-        // this endpoint requires API key authentication
-        $apiKey = $this->config->getApiKeyWithPrefix('x-session-id');
-        if ($apiKey !== null) {
-            $headers['x-session-id'] = $apiKey;
-        }
-
-        // this endpoint requires Bearer authentication (access token)
-        if (!empty($this->config->getAccessToken())) {
-            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
-        }
-
-        $defaultHeaders = [];
-        if ($this->config->getUserAgent()) {
-            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
-        }
-
-        $headers = array_merge(
-            $defaultHeaders,
-            $headerParams,
-            $headers
-        );
-
-        $operationHost = $this->config->getHost();
-        $query = ObjectSerializer::buildQuery($queryParams);
-        return new Request(
-            'GET',
-            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
-            $headers,
-            $httpBody
-        );
-    }
-
-    /**
      * Operation getAccountRiskAdjustedAnalytics
      *
      * Get Account Risk Adjusted Returns
@@ -3589,7 +3055,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
-     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRiskAdjustedAnalytics'] to see the possible values for this operation
      *
@@ -3601,7 +3067,7 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
-        ?float $risk_free_rate = null,
+        ?string $risk_free_rate = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountRiskAdjustedAnalytics'][0]
     ): \Finatic\Server\Model\RiskAdjustedReturnsEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
@@ -3618,7 +3084,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
-     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRiskAdjustedAnalytics'] to see the possible values for this operation
      *
@@ -3630,7 +3096,7 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
-        ?float $risk_free_rate = null,
+        ?string $risk_free_rate = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountRiskAdjustedAnalytics'][0]
     ): array
@@ -3837,7 +3303,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
-     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRiskAdjustedAnalytics'] to see the possible values for this operation
      *
@@ -3848,7 +3314,7 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
-        ?float $risk_free_rate = null,
+        ?string $risk_free_rate = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountRiskAdjustedAnalytics'][0]
     ): PromiseInterface
@@ -3869,7 +3335,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
-     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRiskAdjustedAnalytics'] to see the possible values for this operation
      *
@@ -3880,7 +3346,7 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
-        ?float $risk_free_rate = null,
+        ?string $risk_free_rate = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountRiskAdjustedAnalytics'][0]
     ): PromiseInterface
@@ -3930,7 +3396,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
-     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAccountRiskAdjustedAnalytics'] to see the possible values for this operation
      *
@@ -3941,7 +3407,7 @@ class AccountsApi
         string $account_id,
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
-        ?float $risk_free_rate = null,
+        ?string $risk_free_rate = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getAccountRiskAdjustedAnalytics'][0]
     ): Request
@@ -7399,7 +6865,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
-     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRiskAdjustedAnalytics'] to see the possible values for this operation
@@ -7411,7 +6877,7 @@ class AccountsApi
     public function getRiskAdjustedAnalytics(
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
-        ?float $risk_free_rate = null,
+        ?string $risk_free_rate = null,
         ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRiskAdjustedAnalytics'][0]
@@ -7428,7 +6894,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
-     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRiskAdjustedAnalytics'] to see the possible values for this operation
@@ -7440,7 +6906,7 @@ class AccountsApi
     public function getRiskAdjustedAnalyticsWithHttpInfo(
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
-        ?float $risk_free_rate = null,
+        ?string $risk_free_rate = null,
         ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRiskAdjustedAnalytics'][0]
@@ -7647,7 +7113,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
-     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRiskAdjustedAnalytics'] to see the possible values for this operation
@@ -7658,7 +7124,7 @@ class AccountsApi
     public function getRiskAdjustedAnalyticsAsync(
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
-        ?float $risk_free_rate = null,
+        ?string $risk_free_rate = null,
         ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRiskAdjustedAnalytics'][0]
@@ -7679,7 +7145,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
-     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRiskAdjustedAnalytics'] to see the possible values for this operation
@@ -7690,7 +7156,7 @@ class AccountsApi
     public function getRiskAdjustedAnalyticsAsyncWithHttpInfo(
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
-        ?float $risk_free_rate = null,
+        ?string $risk_free_rate = null,
         ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRiskAdjustedAnalytics'][0]
@@ -7740,7 +7206,7 @@ class AccountsApi
      *
      * @param  \DateTime|null $start_date First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      * @param  \DateTime|null $end_date Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
-     * @param  float|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     * @param  string|null $risk_free_rate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
      * @param  string|null $account_mode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getRiskAdjustedAnalytics'] to see the possible values for this operation
@@ -7751,7 +7217,7 @@ class AccountsApi
     public function getRiskAdjustedAnalyticsRequest(
         ?\DateTime $start_date = null,
         ?\DateTime $end_date = null,
-        ?float $risk_free_rate = null,
+        ?string $risk_free_rate = null,
         ?string $account_mode = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getRiskAdjustedAnalytics'][0]
@@ -10162,7 +9628,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit limit (optional, default to 100)
-     * @param  int|null $offset offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listBalances'] to see the possible values for this operation
@@ -10191,7 +9657,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listBalances'] to see the possible values for this operation
@@ -10410,7 +9876,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listBalances'] to see the possible values for this operation
@@ -10442,7 +9908,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listBalances'] to see the possible values for this operation
@@ -10503,7 +9969,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listBalances'] to see the possible values for this operation
@@ -11648,7 +11114,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  string $order_id order_id (required)
      * @param  int|null $limit limit (optional, default to 100)
-     * @param  int|null $offset offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listOrderFills'] to see the possible values for this operation
      *
@@ -11677,7 +11143,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  string $order_id (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listOrderFills'] to see the possible values for this operation
      *
@@ -11896,7 +11362,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  string $order_id (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listOrderFills'] to see the possible values for this operation
      *
@@ -11928,7 +11394,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  string $order_id (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listOrderFills'] to see the possible values for this operation
      *
@@ -11989,7 +11455,7 @@ class AccountsApi
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  string $order_id (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listOrderFills'] to see the possible values for this operation
      *
@@ -12152,9 +11618,9 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit limit (optional, default to 100)
-     * @param  int|null $offset offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $sync_batch_id sync_batch_id (optional)
-     * @param  string|null $cursor cursor (optional)
+     * @param  string|null $cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $client_order_id Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
@@ -12187,9 +11653,9 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $sync_batch_id (optional)
-     * @param  string|null $cursor (optional)
+     * @param  string|null $cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $client_order_id Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)
      * @param  string|null $x_finatic_environment (optional)
@@ -12412,9 +11878,9 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $sync_batch_id (optional)
-     * @param  string|null $cursor (optional)
+     * @param  string|null $cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $client_order_id Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)
      * @param  string|null $x_finatic_environment (optional)
@@ -12450,9 +11916,9 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $sync_batch_id (optional)
-     * @param  string|null $cursor (optional)
+     * @param  string|null $cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $client_order_id Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)
      * @param  string|null $x_finatic_environment (optional)
@@ -12517,9 +11983,9 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $sync_batch_id (optional)
-     * @param  string|null $cursor (optional)
+     * @param  string|null $cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $client_order_id Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)
      * @param  string|null $x_finatic_environment (optional)
@@ -12727,7 +12193,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit limit (optional, default to 100)
-     * @param  int|null $offset offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listPositions'] to see the possible values for this operation
@@ -12756,7 +12222,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listPositions'] to see the possible values for this operation
@@ -12975,7 +12441,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listPositions'] to see the possible values for this operation
@@ -13007,7 +12473,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listPositions'] to see the possible values for this operation
@@ -13068,7 +12534,7 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listPositions'] to see the possible values for this operation
@@ -13233,9 +12699,9 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit limit (optional, default to 100)
-     * @param  int|null $offset offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $sync_batch_id sync_batch_id (optional)
-     * @param  string|null $cursor cursor (optional)
+     * @param  string|null $cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listTransactions'] to see the possible values for this operation
@@ -13266,9 +12732,9 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $sync_batch_id (optional)
-     * @param  string|null $cursor (optional)
+     * @param  string|null $cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listTransactions'] to see the possible values for this operation
@@ -13489,9 +12955,9 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $sync_batch_id (optional)
-     * @param  string|null $cursor (optional)
+     * @param  string|null $cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listTransactions'] to see the possible values for this operation
@@ -13525,9 +12991,9 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $sync_batch_id (optional)
-     * @param  string|null $cursor (optional)
+     * @param  string|null $cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listTransactions'] to see the possible values for this operation
@@ -13590,9 +13056,9 @@ class AccountsApi
      *
      * @param  string $account_id Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
      * @param  int|null $limit (optional, default to 100)
-     * @param  int|null $offset (optional, default to 0)
+     * @param  int|null $offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)
      * @param  string|null $sync_batch_id (optional)
-     * @param  string|null $cursor (optional)
+     * @param  string|null $cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)
      * @param  string|null $page_token Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listTransactions'] to see the possible values for this operation

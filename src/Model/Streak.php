@@ -61,7 +61,7 @@ class Streak implements ModelInterface, ArrayAccess, JsonSerializable
         'end' => '\DateTime',
         'kind' => 'string',
         'length' => 'int',
-        'net_pnl' => 'float',
+        'net_pnl' => 'string',
         'start' => '\DateTime'
     ];
 
@@ -448,9 +448,9 @@ class Streak implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets net_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getNetPnl(): float
+    public function getNetPnl(): string
     {
         return $this->container['net_pnl'];
     }
@@ -458,11 +458,11 @@ class Streak implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets net_pnl
      *
-     * @param float $net_pnl net_pnl
+     * @param string $net_pnl net_pnl
      *
      * @return $this
      */
-    public function setNetPnl(float $net_pnl): static
+    public function setNetPnl(string $net_pnl): static
     {
         if (is_null($net_pnl)) {
             throw new InvalidArgumentException('non-nullable net_pnl cannot be null');

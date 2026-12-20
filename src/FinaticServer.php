@@ -6,7 +6,6 @@ namespace Finatic\Server;
 
 use Finatic\Server\Api\AccountGrantsApi;
 use Finatic\Server\Api\AccountsApi;
-use Finatic\Server\Api\CompanyApi;
 use Finatic\Server\Api\IntegrationsApi;
 use Finatic\Server\Api\RealtimeApi;
 use Finatic\Server\Api\SessionApi;
@@ -122,7 +121,6 @@ final class FinaticServer
 
     public function accounts(): AccountsApi { return $this->api(AccountsApi::class); }
     public function accountGrants(): AccountGrantsApi { return $this->api(AccountGrantsApi::class); }
-    public function company(): CompanyApi { return $this->api(CompanyApi::class); }
     /** The generated realtime ticket operation (RealtimeClient uses it). */
     public function realtimeApi(): RealtimeApi { return $this->api(RealtimeApi::class); }
 
@@ -351,16 +349,6 @@ final class FinaticServer
     public function iterateTransactions(string $accountId, ?int $limit = null): \Generator
     {
         return Pagination::paginate(fn (?string $t) => $this->accounts()->listTransactions($accountId, $limit, null, null, null, $t));
-    }
-
-    /**
-     * Every row of GET /api/v1/accounts/{accountId}/{resource}.
-     *
-     * @return \Generator<int,array<string,mixed>>
-     */
-    public function iterateAccountResource(string $accountId, string $resource, ?int $limit = null): \Generator
-    {
-        return Pagination::paginate(fn (?string $t) => $this->accounts()->getAccountResource($accountId, $resource, $limit, null, $t));
     }
 
     /**

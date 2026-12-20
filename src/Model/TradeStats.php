@@ -59,16 +59,16 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'average_holding_hours' => 'float',
-        'average_loss' => 'float',
-        'average_win' => 'float',
-        'fees' => 'float',
+        'average_holding_hours' => 'string',
+        'average_loss' => 'string',
+        'average_win' => 'string',
+        'fees' => 'string',
         'fees_complete' => 'bool',
         'losses' => 'int',
-        'profit_factor' => 'float',
+        'profit_factor' => 'string',
         'trades' => 'int',
-        'turnover' => 'float',
-        'win_rate' => 'float',
+        'turnover' => 'string',
+        'win_rate' => 'string',
         'wins' => 'int'
     ];
 
@@ -394,9 +394,9 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets average_holding_hours
      *
-     * @return float
+     * @return string
      */
-    public function getAverageHoldingHours(): ?float
+    public function getAverageHoldingHours(): ?string
     {
         return $this->container['average_holding_hours'];
     }
@@ -404,11 +404,11 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets average_holding_hours
      *
-     * @param float $average_holding_hours average_holding_hours
+     * @param string $average_holding_hours average_holding_hours
      *
      * @return $this
      */
-    public function setAverageHoldingHours(?float $average_holding_hours): static
+    public function setAverageHoldingHours(?string $average_holding_hours): static
     {
         if (is_null($average_holding_hours)) {
             array_push($this->openAPINullablesSetToNull, 'average_holding_hours');
@@ -428,9 +428,9 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets average_loss
      *
-     * @return float
+     * @return string
      */
-    public function getAverageLoss(): ?float
+    public function getAverageLoss(): ?string
     {
         return $this->container['average_loss'];
     }
@@ -438,11 +438,11 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets average_loss
      *
-     * @param float $average_loss average_loss
+     * @param string $average_loss average_loss
      *
      * @return $this
      */
-    public function setAverageLoss(?float $average_loss): static
+    public function setAverageLoss(?string $average_loss): static
     {
         if (is_null($average_loss)) {
             array_push($this->openAPINullablesSetToNull, 'average_loss');
@@ -462,9 +462,9 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets average_win
      *
-     * @return float
+     * @return string
      */
-    public function getAverageWin(): ?float
+    public function getAverageWin(): ?string
     {
         return $this->container['average_win'];
     }
@@ -472,11 +472,11 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets average_win
      *
-     * @param float $average_win average_win
+     * @param string $average_win average_win
      *
      * @return $this
      */
-    public function setAverageWin(?float $average_win): static
+    public function setAverageWin(?string $average_win): static
     {
         if (is_null($average_win)) {
             array_push($this->openAPINullablesSetToNull, 'average_win');
@@ -496,9 +496,9 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets fees
      *
-     * @return float
+     * @return string
      */
-    public function getFees(): float
+    public function getFees(): string
     {
         return $this->container['fees'];
     }
@@ -506,11 +506,11 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets fees
      *
-     * @param float $fees fees
+     * @param string $fees fees
      *
      * @return $this
      */
-    public function setFees(float $fees): static
+    public function setFees(string $fees): static
     {
         if (is_null($fees)) {
             throw new InvalidArgumentException('non-nullable fees cannot be null');
@@ -577,9 +577,9 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets profit_factor
      *
-     * @return float
+     * @return string
      */
-    public function getProfitFactor(): ?float
+    public function getProfitFactor(): ?string
     {
         return $this->container['profit_factor'];
     }
@@ -587,11 +587,11 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets profit_factor
      *
-     * @param float $profit_factor profit_factor
+     * @param string $profit_factor profit_factor
      *
      * @return $this
      */
-    public function setProfitFactor(?float $profit_factor): static
+    public function setProfitFactor(?string $profit_factor): static
     {
         if (is_null($profit_factor)) {
             array_push($this->openAPINullablesSetToNull, 'profit_factor');
@@ -638,9 +638,9 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets turnover
      *
-     * @return float
+     * @return string
      */
-    public function getTurnover(): float
+    public function getTurnover(): string
     {
         return $this->container['turnover'];
     }
@@ -648,11 +648,11 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets turnover
      *
-     * @param float $turnover Notional of all computed fills (buys and sells) in the period.
+     * @param string $turnover Notional of all computed fills (buys and sells) in the period.
      *
      * @return $this
      */
-    public function setTurnover(float $turnover): static
+    public function setTurnover(string $turnover): static
     {
         if (is_null($turnover)) {
             throw new InvalidArgumentException('non-nullable turnover cannot be null');
@@ -665,9 +665,9 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets win_rate
      *
-     * @return float
+     * @return string
      */
-    public function getWinRate(): ?float
+    public function getWinRate(): ?string
     {
         return $this->container['win_rate'];
     }
@@ -675,11 +675,11 @@ class TradeStats implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets win_rate
      *
-     * @param float $win_rate win_rate
+     * @param string $win_rate win_rate
      *
      * @return $this
      */
-    public function setWinRate(?float $win_rate): static
+    public function setWinRate(?string $win_rate): static
     {
         if (is_null($win_rate)) {
             array_push($this->openAPINullablesSetToNull, 'win_rate');

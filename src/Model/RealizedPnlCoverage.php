@@ -60,7 +60,7 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
       */
     protected static array $openAPITypes = [
         'broker_checks' => '\Finatic\Server\Model\BrokerRealizedCheck[]',
-        'coverage_ratio' => 'float',
+        'coverage_ratio' => 'string',
         'date_range' => '\Finatic\Server\Model\CoverageDateRange',
         'exclusions' => '\Finatic\Server\Model\CoverageExclusion[]',
         'fills_excluded' => 'int',
@@ -70,7 +70,7 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
         'fills_without_fee' => 'int',
         'instruments_excluded' => 'int',
         'instruments_included' => 'int',
-        'min_coverage_ratio' => 'float',
+        'min_coverage_ratio' => 'string',
         'sufficient' => 'bool',
         'unreconciled_instruments' => '\Finatic\Server\Model\UnreconciledInstrument[]'
     ];
@@ -439,9 +439,9 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets coverage_ratio
      *
-     * @return float
+     * @return string
      */
-    public function getCoverageRatio(): ?float
+    public function getCoverageRatio(): ?string
     {
         return $this->container['coverage_ratio'];
     }
@@ -449,11 +449,11 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets coverage_ratio
      *
-     * @param float $coverage_ratio coverage_ratio
+     * @param string $coverage_ratio coverage_ratio
      *
      * @return $this
      */
-    public function setCoverageRatio(?float $coverage_ratio): static
+    public function setCoverageRatio(?string $coverage_ratio): static
     {
         if (is_null($coverage_ratio)) {
             array_push($this->openAPINullablesSetToNull, 'coverage_ratio');
@@ -716,9 +716,9 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets min_coverage_ratio
      *
-     * @return float
+     * @return string
      */
-    public function getMinCoverageRatio(): float
+    public function getMinCoverageRatio(): string
     {
         return $this->container['min_coverage_ratio'];
     }
@@ -726,11 +726,11 @@ class RealizedPnlCoverage implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets min_coverage_ratio
      *
-     * @param float $min_coverage_ratio Ratio below which the headline figure is not shown.
+     * @param string $min_coverage_ratio Ratio below which the headline figure is not shown.
      *
      * @return $this
      */
-    public function setMinCoverageRatio(float $min_coverage_ratio): static
+    public function setMinCoverageRatio(string $min_coverage_ratio): static
     {
         if (is_null($min_coverage_ratio)) {
             throw new InvalidArgumentException('non-nullable min_coverage_ratio cannot be null');

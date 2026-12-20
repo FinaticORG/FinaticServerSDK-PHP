@@ -60,8 +60,8 @@ class PublicTimingMetric implements ModelInterface, ArrayAccess, JsonSerializabl
       */
     protected static array $openAPITypes = [
         'min_samples' => 'int',
-        'p50' => 'float',
-        'p95' => 'float',
+        'p50' => 'string',
+        'p95' => 'string',
         'sample_count' => 'int',
         'status' => '\Finatic\Server\Model\TimingStatus',
         'unit' => '\Finatic\Server\Model\TimingUnit'
@@ -381,9 +381,9 @@ class PublicTimingMetric implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets p50
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getP50(): ?float
+    public function getP50(): ?string
     {
         return $this->container['p50'];
     }
@@ -391,11 +391,11 @@ class PublicTimingMetric implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets p50
      *
-     * @param float|null $p50 p50
+     * @param string|null $p50 p50
      *
      * @return $this
      */
-    public function setP50(?float $p50): static
+    public function setP50(?string $p50): static
     {
         if (is_null($p50)) {
             array_push($this->openAPINullablesSetToNull, 'p50');
@@ -420,9 +420,9 @@ class PublicTimingMetric implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets p95
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getP95(): ?float
+    public function getP95(): ?string
     {
         return $this->container['p95'];
     }
@@ -430,11 +430,11 @@ class PublicTimingMetric implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets p95
      *
-     * @param float|null $p95 p95
+     * @param string|null $p95 p95
      *
      * @return $this
      */
-    public function setP95(?float $p95): static
+    public function setP95(?string $p95): static
     {
         if (is_null($p95)) {
             array_push($this->openAPINullablesSetToNull, 'p95');

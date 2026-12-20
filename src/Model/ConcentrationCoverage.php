@@ -60,12 +60,12 @@ class ConcentrationCoverage implements ModelInterface, ArrayAccess, JsonSerializ
     protected static array $openAPITypes = [
         'accounts_included' => 'int',
         'accounts_missing' => 'int',
-        'min_valued_share' => 'float',
+        'min_valued_share' => 'string',
         'missing_account_ids' => 'string[]',
         'positions_unvalued' => 'int',
         'positions_valued' => 'int',
         'sufficient' => 'bool',
-        'valued_share' => 'float'
+        'valued_share' => 'string'
     ];
 
     /**
@@ -414,9 +414,9 @@ class ConcentrationCoverage implements ModelInterface, ArrayAccess, JsonSerializ
     /**
      * Gets min_valued_share
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getMinValuedShare(): ?float
+    public function getMinValuedShare(): ?string
     {
         return $this->container['min_valued_share'];
     }
@@ -424,11 +424,11 @@ class ConcentrationCoverage implements ModelInterface, ArrayAccess, JsonSerializ
     /**
      * Sets min_valued_share
      *
-     * @param float|null $min_valued_share min_valued_share
+     * @param string|null $min_valued_share min_valued_share
      *
      * @return $this
      */
-    public function setMinValuedShare(?float $min_valued_share): static
+    public function setMinValuedShare(?string $min_valued_share): static
     {
         if (is_null($min_valued_share)) {
             throw new InvalidArgumentException('non-nullable min_valued_share cannot be null');
@@ -549,9 +549,9 @@ class ConcentrationCoverage implements ModelInterface, ArrayAccess, JsonSerializ
     /**
      * Gets valued_share
      *
-     * @return float
+     * @return string
      */
-    public function getValuedShare(): ?float
+    public function getValuedShare(): ?string
     {
         return $this->container['valued_share'];
     }
@@ -559,11 +559,11 @@ class ConcentrationCoverage implements ModelInterface, ArrayAccess, JsonSerializ
     /**
      * Sets valued_share
      *
-     * @param float $valued_share valued_share
+     * @param string $valued_share valued_share
      *
      * @return $this
      */
-    public function setValuedShare(?float $valued_share): static
+    public function setValuedShare(?string $valued_share): static
     {
         if (is_null($valued_share)) {
             array_push($this->openAPINullablesSetToNull, 'valued_share');

@@ -59,11 +59,11 @@ class ValueHistoryReturns implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        '_1_d' => 'float',
-        '_1_m' => 'float',
-        '_1_w' => 'float',
-        'all' => 'float',
-        'ytd' => 'float'
+        '_1_d' => 'string',
+        '_1_m' => 'string',
+        '_1_w' => 'string',
+        'all' => 'string',
+        'ytd' => 'string'
     ];
 
     /**
@@ -334,9 +334,9 @@ class ValueHistoryReturns implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets _1_d
      *
-     * @return float
+     * @return string
      */
-    public function get1D(): ?float
+    public function get1D(): ?string
     {
         return $this->container['_1_d'];
     }
@@ -344,11 +344,11 @@ class ValueHistoryReturns implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets _1_d
      *
-     * @param float $_1_d _1_d
+     * @param string $_1_d _1_d
      *
      * @return $this
      */
-    public function set1D(?float $_1_d): static
+    public function set1D(?string $_1_d): static
     {
         if (is_null($_1_d)) {
             array_push($this->openAPINullablesSetToNull, '_1_d');
@@ -368,9 +368,9 @@ class ValueHistoryReturns implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets _1_m
      *
-     * @return float
+     * @return string
      */
-    public function get1M(): ?float
+    public function get1M(): ?string
     {
         return $this->container['_1_m'];
     }
@@ -378,11 +378,11 @@ class ValueHistoryReturns implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets _1_m
      *
-     * @param float $_1_m _1_m
+     * @param string $_1_m _1_m
      *
      * @return $this
      */
-    public function set1M(?float $_1_m): static
+    public function set1M(?string $_1_m): static
     {
         if (is_null($_1_m)) {
             array_push($this->openAPINullablesSetToNull, '_1_m');
@@ -402,9 +402,9 @@ class ValueHistoryReturns implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets _1_w
      *
-     * @return float
+     * @return string
      */
-    public function get1W(): ?float
+    public function get1W(): ?string
     {
         return $this->container['_1_w'];
     }
@@ -412,11 +412,11 @@ class ValueHistoryReturns implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets _1_w
      *
-     * @param float $_1_w _1_w
+     * @param string $_1_w _1_w
      *
      * @return $this
      */
-    public function set1W(?float $_1_w): static
+    public function set1W(?string $_1_w): static
     {
         if (is_null($_1_w)) {
             array_push($this->openAPINullablesSetToNull, '_1_w');
@@ -436,9 +436,9 @@ class ValueHistoryReturns implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets all
      *
-     * @return float
+     * @return string
      */
-    public function getAll(): ?float
+    public function getAll(): ?string
     {
         return $this->container['all'];
     }
@@ -446,11 +446,11 @@ class ValueHistoryReturns implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets all
      *
-     * @param float $all all
+     * @param string $all all
      *
      * @return $this
      */
-    public function setAll(?float $all): static
+    public function setAll(?string $all): static
     {
         if (is_null($all)) {
             array_push($this->openAPINullablesSetToNull, 'all');
@@ -470,9 +470,9 @@ class ValueHistoryReturns implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets ytd
      *
-     * @return float
+     * @return string
      */
-    public function getYtd(): ?float
+    public function getYtd(): ?string
     {
         return $this->container['ytd'];
     }
@@ -480,11 +480,11 @@ class ValueHistoryReturns implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets ytd
      *
-     * @param float $ytd ytd
+     * @param string $ytd ytd
      *
      * @return $this
      */
-    public function setYtd(?float $ytd): static
+    public function setYtd(?string $ytd): static
     {
         if (is_null($ytd)) {
             array_push($this->openAPINullablesSetToNull, 'ytd');

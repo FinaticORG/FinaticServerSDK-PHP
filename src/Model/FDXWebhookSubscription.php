@@ -64,6 +64,10 @@ class FDXWebhookSubscription implements ModelInterface, ArrayAccess, JsonSeriali
         'environment' => 'string',
         'event_types' => 'string[]',
         'id' => 'string',
+        'paused_at' => '\DateTime',
+        'paused_reason' => 'string',
+        'secret' => 'string',
+        'secret_rotated_at' => '\DateTime',
         'status' => 'string',
         'updated_at' => '\DateTime',
         'url' => 'string'
@@ -80,6 +84,10 @@ class FDXWebhookSubscription implements ModelInterface, ArrayAccess, JsonSeriali
         'environment' => null,
         'event_types' => null,
         'id' => null,
+        'paused_at' => 'date-time',
+        'paused_reason' => null,
+        'secret' => null,
+        'secret_rotated_at' => 'date-time',
         'status' => null,
         'updated_at' => 'date-time',
         'url' => null
@@ -96,6 +104,10 @@ class FDXWebhookSubscription implements ModelInterface, ArrayAccess, JsonSeriali
         'environment' => false,
         'event_types' => false,
         'id' => false,
+        'paused_at' => true,
+        'paused_reason' => true,
+        'secret' => true,
+        'secret_rotated_at' => true,
         'status' => false,
         'updated_at' => true,
         'url' => false
@@ -192,6 +204,10 @@ class FDXWebhookSubscription implements ModelInterface, ArrayAccess, JsonSeriali
         'environment' => 'environment',
         'event_types' => 'eventTypes',
         'id' => 'id',
+        'paused_at' => 'pausedAt',
+        'paused_reason' => 'pausedReason',
+        'secret' => 'secret',
+        'secret_rotated_at' => 'secretRotatedAt',
         'status' => 'status',
         'updated_at' => 'updatedAt',
         'url' => 'url'
@@ -208,6 +224,10 @@ class FDXWebhookSubscription implements ModelInterface, ArrayAccess, JsonSeriali
         'environment' => 'setEnvironment',
         'event_types' => 'setEventTypes',
         'id' => 'setId',
+        'paused_at' => 'setPausedAt',
+        'paused_reason' => 'setPausedReason',
+        'secret' => 'setSecret',
+        'secret_rotated_at' => 'setSecretRotatedAt',
         'status' => 'setStatus',
         'updated_at' => 'setUpdatedAt',
         'url' => 'setUrl'
@@ -224,6 +244,10 @@ class FDXWebhookSubscription implements ModelInterface, ArrayAccess, JsonSeriali
         'environment' => 'getEnvironment',
         'event_types' => 'getEventTypes',
         'id' => 'getId',
+        'paused_at' => 'getPausedAt',
+        'paused_reason' => 'getPausedReason',
+        'secret' => 'getSecret',
+        'secret_rotated_at' => 'getSecretRotatedAt',
         'status' => 'getStatus',
         'updated_at' => 'getUpdatedAt',
         'url' => 'getUrl'
@@ -322,6 +346,10 @@ class FDXWebhookSubscription implements ModelInterface, ArrayAccess, JsonSeriali
         $this->setIfExists('environment', $data ?? [], 'live');
         $this->setIfExists('event_types', $data ?? [], null);
         $this->setIfExists('id', $data ?? [], null);
+        $this->setIfExists('paused_at', $data ?? [], null);
+        $this->setIfExists('paused_reason', $data ?? [], null);
+        $this->setIfExists('secret', $data ?? [], null);
+        $this->setIfExists('secret_rotated_at', $data ?? [], null);
         $this->setIfExists('status', $data ?? [], 'active');
         $this->setIfExists('updated_at', $data ?? [], null);
         $this->setIfExists('url', $data ?? [], null);
@@ -548,6 +576,142 @@ class FDXWebhookSubscription implements ModelInterface, ArrayAccess, JsonSeriali
             throw new InvalidArgumentException('non-nullable id cannot be null');
         }
         $this->container['id'] = $id;
+
+        return $this;
+    }
+
+    /**
+     * Gets paused_at
+     *
+     * @return \DateTime|null
+     */
+    public function getPausedAt(): ?\DateTime
+    {
+        return $this->container['paused_at'];
+    }
+
+    /**
+     * Sets paused_at
+     *
+     * @param \DateTime|null $paused_at paused_at
+     *
+     * @return $this
+     */
+    public function setPausedAt(?\DateTime $paused_at): static
+    {
+        if (is_null($paused_at)) {
+            array_push($this->openAPINullablesSetToNull, 'paused_at');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('paused_at', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['paused_at'] = $paused_at;
+
+        return $this;
+    }
+
+    /**
+     * Gets paused_reason
+     *
+     * @return string|null
+     */
+    public function getPausedReason(): ?string
+    {
+        return $this->container['paused_reason'];
+    }
+
+    /**
+     * Sets paused_reason
+     *
+     * @param string|null $paused_reason paused_reason
+     *
+     * @return $this
+     */
+    public function setPausedReason(?string $paused_reason): static
+    {
+        if (is_null($paused_reason)) {
+            array_push($this->openAPINullablesSetToNull, 'paused_reason');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('paused_reason', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['paused_reason'] = $paused_reason;
+
+        return $this;
+    }
+
+    /**
+     * Gets secret
+     *
+     * @return string|null
+     */
+    public function getSecret(): ?string
+    {
+        return $this->container['secret'];
+    }
+
+    /**
+     * Sets secret
+     *
+     * @param string|null $secret secret
+     *
+     * @return $this
+     */
+    public function setSecret(?string $secret): static
+    {
+        if (is_null($secret)) {
+            array_push($this->openAPINullablesSetToNull, 'secret');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('secret', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['secret'] = $secret;
+
+        return $this;
+    }
+
+    /**
+     * Gets secret_rotated_at
+     *
+     * @return \DateTime|null
+     */
+    public function getSecretRotatedAt(): ?\DateTime
+    {
+        return $this->container['secret_rotated_at'];
+    }
+
+    /**
+     * Sets secret_rotated_at
+     *
+     * @param \DateTime|null $secret_rotated_at secret_rotated_at
+     *
+     * @return $this
+     */
+    public function setSecretRotatedAt(?\DateTime $secret_rotated_at): static
+    {
+        if (is_null($secret_rotated_at)) {
+            array_push($this->openAPINullablesSetToNull, 'secret_rotated_at');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('secret_rotated_at', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['secret_rotated_at'] = $secret_rotated_at;
 
         return $this;
     }

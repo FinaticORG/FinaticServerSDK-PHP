@@ -1,6 +1,6 @@
 <?php
 /**
- * Side
+ * FDXWebhookRedeliveryEnvelope
  *
  * PHP version 8.1
  *
@@ -34,15 +34,14 @@ use ReturnTypeWillChange;
 use Finatic\Server\ObjectSerializer;
 
 /**
- * Side Class Doc Comment
+ * FDXWebhookRedeliveryEnvelope Class Doc Comment
  *
- * @description Execution side (BUY, SELL)
  * @package  Finatic\Server
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech
  * @implements ArrayAccess<string, mixed>
  */
-class Side implements ModelInterface, ArrayAccess, JsonSerializable
+class FDXWebhookRedeliveryEnvelope implements ModelInterface, ArrayAccess, JsonSerializable
 {
     public const DISCRIMINATOR = null;
 
@@ -51,7 +50,7 @@ class Side implements ModelInterface, ArrayAccess, JsonSerializable
       *
       * @var string
       */
-    protected static string $openAPIModelName = 'Side';
+    protected static string $openAPIModelName = 'FDXWebhookRedeliveryEnvelope';
 
     /**
       * Array of property to type mappings. Used for (de)serialization
@@ -59,7 +58,10 @@ class Side implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        
+        'error' => 'array<string,mixed>',
+        'success' => '\Finatic\Server\Model\FDXWebhookRedeliveryPayload',
+        'trace_id' => 'string',
+        'warning' => 'array<string,mixed>[]'
     ];
 
     /**
@@ -68,7 +70,10 @@ class Side implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
-        
+        'error' => null,
+        'success' => null,
+        'trace_id' => null,
+        'warning' => null
     ];
 
     /**
@@ -77,7 +82,10 @@ class Side implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
-        
+        'error' => true,
+        'success' => true,
+        'trace_id' => false,
+        'warning' => true
     ];
 
     /**
@@ -166,7 +174,10 @@ class Side implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $attributeMap = [
-        
+        'error' => 'error',
+        'success' => 'success',
+        'trace_id' => 'trace_id',
+        'warning' => 'warning'
     ];
 
     /**
@@ -175,7 +186,10 @@ class Side implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $setters = [
-        
+        'error' => 'setError',
+        'success' => 'setSuccess',
+        'trace_id' => 'setTraceId',
+        'warning' => 'setWarning'
     ];
 
     /**
@@ -184,7 +198,10 @@ class Side implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $getters = [
-        
+        'error' => 'getError',
+        'success' => 'getSuccess',
+        'trace_id' => 'getTraceId',
+        'warning' => 'getWarning'
     ];
 
     /**
@@ -243,6 +260,10 @@ class Side implements ModelInterface, ArrayAccess, JsonSerializable
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('error', $data ?? [], null);
+        $this->setIfExists('success', $data ?? [], null);
+        $this->setIfExists('trace_id', $data ?? [], '');
+        $this->setIfExists('warning', $data ?? [], null);
     }
 
     /**
@@ -286,6 +307,135 @@ class Side implements ModelInterface, ArrayAccess, JsonSerializable
         return count($this->listInvalidProperties()) === 0;
     }
 
+
+    /**
+     * Gets error
+     *
+     * @return array<string,mixed>|null
+     */
+    public function getError(): ?array
+    {
+        return $this->container['error'];
+    }
+
+    /**
+     * Sets error
+     *
+     * @param array<string,mixed>|null $error error
+     *
+     * @return $this
+     */
+    public function setError(?array $error): static
+    {
+        if (is_null($error)) {
+            array_push($this->openAPINullablesSetToNull, 'error');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('error', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['error'] = $error;
+
+        return $this;
+    }
+
+    /**
+     * Gets success
+     *
+     * @return \Finatic\Server\Model\FDXWebhookRedeliveryPayload|null
+     */
+    public function getSuccess(): ?\Finatic\Server\Model\FDXWebhookRedeliveryPayload
+    {
+        return $this->container['success'];
+    }
+
+    /**
+     * Sets success
+     *
+     * @param \Finatic\Server\Model\FDXWebhookRedeliveryPayload|null $success success
+     *
+     * @return $this
+     */
+    public function setSuccess(?\Finatic\Server\Model\FDXWebhookRedeliveryPayload $success): static
+    {
+        if (is_null($success)) {
+            array_push($this->openAPINullablesSetToNull, 'success');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('success', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['success'] = $success;
+
+        return $this;
+    }
+
+    /**
+     * Gets trace_id
+     *
+     * @return string|null
+     */
+    public function getTraceId(): ?string
+    {
+        return $this->container['trace_id'];
+    }
+
+    /**
+     * Sets trace_id
+     *
+     * @param string|null $trace_id Request trace identifier for tracking and debugging. Auto-generated if not provided.
+     *
+     * @return $this
+     */
+    public function setTraceId(?string $trace_id): static
+    {
+        if (is_null($trace_id)) {
+            throw new InvalidArgumentException('non-nullable trace_id cannot be null');
+        }
+        $this->container['trace_id'] = $trace_id;
+
+        return $this;
+    }
+
+    /**
+     * Gets warning
+     *
+     * @return array<string,mixed>[]|null
+     */
+    public function getWarning(): ?array
+    {
+        return $this->container['warning'];
+    }
+
+    /**
+     * Sets warning
+     *
+     * @param array<string,mixed>[]|null $warning warning
+     *
+     * @return $this
+     */
+    public function setWarning(?array $warning): static
+    {
+        if (is_null($warning)) {
+            array_push($this->openAPINullablesSetToNull, 'warning');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('warning', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['warning'] = $warning;
+
+        return $this;
+    }
     /**
      * Returns true if offset exists. False otherwise.
      *

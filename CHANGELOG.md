@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Fix (models):** money and open-enum fields of orders, fills and positions (`quantity`, `price`, `commission`, `marketValue`, `costBasis`, `status`, `assetType`...) decoded to empty objects. They are now strings; a JSON number is read as its plain decimal text (`DecimalText`), and every other number field is a decimal string too, so money never passes through settype()/binary float formatting.
+- **BREAKING (models):** the empty union classes (`Quantity`, `Quantity1`, `Price`, `Status`, ...) are gone; number fields are typed `string` instead of `float`.
+- **Fix (webhooks):** `verify()` no longer rejects a validly signed delivery whose data shape is unknown. **BREAKING:** grouped-sync summaries are gone from the API (`account.orders.updated` / `account.transactions.updated`): `decodeGroupedSync()`, `GROUPED_SYNC_EVENT_RESOURCES` and `WebhookEvent::$syncSummary` are removed; `$event->data` holds the body data. Signature verification is unchanged.
+- **Spec:** regenerated from FinaticAPI develop: adds `createConnectLink`, `rotateWebhookSecret`, `resumeWebhookSubscription`, `listWebhookRedeliveries`, `createWebhookRedelivery`, `getWebhookRedelivery`. **BREAKING:** removes `company()` / `CompanyApi` (mt-ingest-host routes) and `iterateAccountResource` (`GET /accounts/{accountId}/{resource}`), both removed from the API.
 - **BREAKING (realtime):** the resume-gap `earliestSequence` is `?int` (null when the server holds no events) instead of being coerced to 0; callers that compared it to an int must handle null.
 
 ## 0.4.1

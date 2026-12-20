@@ -58,13 +58,13 @@ class DrawdownRecovery implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'current_drawdown' => 'float',
+        'current_drawdown' => 'string',
         'days_in_current_drawdown' => 'int',
         'days_peak_to_trough' => 'int',
         'days_trough_to_recovery' => 'int',
         'days_underwater' => 'int',
         'is_recovered' => 'bool',
-        'max_drawdown' => 'float',
+        'max_drawdown' => 'string',
         'peak' => '\DateTime',
         'recovered' => '\DateTime',
         'trough' => '\DateTime'
@@ -383,9 +383,9 @@ class DrawdownRecovery implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets current_drawdown
      *
-     * @return float
+     * @return string
      */
-    public function getCurrentDrawdown(): ?float
+    public function getCurrentDrawdown(): ?string
     {
         return $this->container['current_drawdown'];
     }
@@ -393,11 +393,11 @@ class DrawdownRecovery implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets current_drawdown
      *
-     * @param float $current_drawdown current_drawdown
+     * @param string $current_drawdown current_drawdown
      *
      * @return $this
      */
-    public function setCurrentDrawdown(?float $current_drawdown): static
+    public function setCurrentDrawdown(?string $current_drawdown): static
     {
         if (is_null($current_drawdown)) {
             array_push($this->openAPINullablesSetToNull, 'current_drawdown');
@@ -587,9 +587,9 @@ class DrawdownRecovery implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets max_drawdown
      *
-     * @return float
+     * @return string
      */
-    public function getMaxDrawdown(): ?float
+    public function getMaxDrawdown(): ?string
     {
         return $this->container['max_drawdown'];
     }
@@ -597,11 +597,11 @@ class DrawdownRecovery implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets max_drawdown
      *
-     * @param float $max_drawdown max_drawdown
+     * @param string $max_drawdown max_drawdown
      *
      * @return $this
      */
-    public function setMaxDrawdown(?float $max_drawdown): static
+    public function setMaxDrawdown(?string $max_drawdown): static
     {
         if (is_null($max_drawdown)) {
             array_push($this->openAPINullablesSetToNull, 'max_drawdown');

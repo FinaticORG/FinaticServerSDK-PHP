@@ -66,7 +66,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         'out_of_date_accounts' => '\Finatic\Server\Model\OutOfDateAccount[]',
         'scope' => 'string',
         'total_currency' => 'string',
-        'total_value' => 'float',
+        'total_value' => 'string',
         'total_value_by_currency' => 'array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>'
     ];
 
@@ -607,9 +607,9 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets total_value
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getTotalValue(): ?float
+    public function getTotalValue(): ?string
     {
         return $this->container['total_value'];
     }
@@ -617,11 +617,11 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets total_value
      *
-     * @param float|null $total_value total_value
+     * @param string|null $total_value total_value
      *
      * @return $this
      */
-    public function setTotalValue(?float $total_value): static
+    public function setTotalValue(?string $total_value): static
     {
         if (is_null($total_value)) {
             array_push($this->openAPINullablesSetToNull, 'total_value');

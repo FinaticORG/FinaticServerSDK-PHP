@@ -69,7 +69,7 @@ class ConvertedTotal implements ModelInterface, ArrayAccess, JsonSerializable
         'rate_date' => '\DateTime',
         'rate_type' => 'string',
         'source' => 'string',
-        'total' => 'float'
+        'total' => 'string'
     ];
 
     /**
@@ -702,9 +702,9 @@ class ConvertedTotal implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets total
      *
-     * @return float
+     * @return string
      */
-    public function getTotal(): ?float
+    public function getTotal(): ?string
     {
         return $this->container['total'];
     }
@@ -712,11 +712,11 @@ class ConvertedTotal implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets total
      *
-     * @param float $total total
+     * @param string $total total
      *
      * @return $this
      */
-    public function setTotal(?float $total): static
+    public function setTotal(?string $total): static
     {
         if (is_null($total)) {
             array_push($this->openAPINullablesSetToNull, 'total');

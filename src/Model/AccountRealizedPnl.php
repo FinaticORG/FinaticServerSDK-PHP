@@ -69,7 +69,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         'fills_coverage_start' => '\DateTime',
         'method' => 'string',
         'not_computed' => '\Finatic\Server\Model\NotComputed[]',
-        'realized_pnl' => 'float',
+        'realized_pnl' => 'string',
         'realized_pnl_by_currency' => 'array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>',
         'reconciled_instruments' => 'int',
         'scope' => 'string',
@@ -820,9 +820,9 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets realized_pnl
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getRealizedPnl(): ?float
+    public function getRealizedPnl(): ?string
     {
         return $this->container['realized_pnl'];
     }
@@ -830,11 +830,11 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets realized_pnl
      *
-     * @param float|null $realized_pnl realized_pnl
+     * @param string|null $realized_pnl realized_pnl
      *
      * @return $this
      */
-    public function setRealizedPnl(?float $realized_pnl): static
+    public function setRealizedPnl(?string $realized_pnl): static
     {
         if (is_null($realized_pnl)) {
             array_push($this->openAPINullablesSetToNull, 'realized_pnl');

@@ -60,10 +60,10 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
     protected static array $openAPITypes = [
         'asset_class' => 'string',
         'rank' => 'int',
-        'share_of_account_value' => 'float',
-        'share_of_positions' => 'float',
+        'share_of_account_value' => 'string',
+        'share_of_positions' => 'string',
         'symbol' => 'string',
-        'value' => 'float'
+        'value' => 'string'
     ];
 
     /**
@@ -404,9 +404,9 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
     /**
      * Gets share_of_account_value
      *
-     * @return float
+     * @return string
      */
-    public function getShareOfAccountValue(): ?float
+    public function getShareOfAccountValue(): ?string
     {
         return $this->container['share_of_account_value'];
     }
@@ -414,11 +414,11 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
     /**
      * Sets share_of_account_value
      *
-     * @param float $share_of_account_value share_of_account_value
+     * @param string $share_of_account_value share_of_account_value
      *
      * @return $this
      */
-    public function setShareOfAccountValue(?float $share_of_account_value): static
+    public function setShareOfAccountValue(?string $share_of_account_value): static
     {
         if (is_null($share_of_account_value)) {
             array_push($this->openAPINullablesSetToNull, 'share_of_account_value');
@@ -438,9 +438,9 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
     /**
      * Gets share_of_positions
      *
-     * @return float
+     * @return string
      */
-    public function getShareOfPositions(): ?float
+    public function getShareOfPositions(): ?string
     {
         return $this->container['share_of_positions'];
     }
@@ -448,11 +448,11 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
     /**
      * Sets share_of_positions
      *
-     * @param float $share_of_positions share_of_positions
+     * @param string $share_of_positions share_of_positions
      *
      * @return $this
      */
-    public function setShareOfPositions(?float $share_of_positions): static
+    public function setShareOfPositions(?string $share_of_positions): static
     {
         if (is_null($share_of_positions)) {
             array_push($this->openAPINullablesSetToNull, 'share_of_positions');
@@ -499,9 +499,9 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
     /**
      * Gets value
      *
-     * @return float
+     * @return string
      */
-    public function getValue(): float
+    public function getValue(): string
     {
         return $this->container['value'];
     }
@@ -509,11 +509,11 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
     /**
      * Sets value
      *
-     * @param float $value Signed value (shorts negative).
+     * @param string $value Signed value (shorts negative).
      *
      * @return $this
      */
-    public function setValue(float $value): static
+    public function setValue(string $value): static
     {
         if (is_null($value)) {
             throw new InvalidArgumentException('non-nullable value cannot be null');

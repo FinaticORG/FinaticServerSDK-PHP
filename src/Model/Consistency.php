@@ -64,9 +64,9 @@ class Consistency implements ModelInterface, ArrayAccess, JsonSerializable
         'negative_days' => 'int',
         'negative_weeks' => 'int',
         'positive_days' => 'int',
-        'positive_days_share' => 'float',
+        'positive_days_share' => 'string',
         'positive_weeks' => 'int',
-        'positive_weeks_share' => 'float',
+        'positive_weeks_share' => 'string',
         'weeks_observed' => 'int'
     ];
 
@@ -545,9 +545,9 @@ class Consistency implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets positive_days_share
      *
-     * @return float
+     * @return string
      */
-    public function getPositiveDaysShare(): ?float
+    public function getPositiveDaysShare(): ?string
     {
         return $this->container['positive_days_share'];
     }
@@ -555,11 +555,11 @@ class Consistency implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets positive_days_share
      *
-     * @param float $positive_days_share positive_days_share
+     * @param string $positive_days_share positive_days_share
      *
      * @return $this
      */
-    public function setPositiveDaysShare(?float $positive_days_share): static
+    public function setPositiveDaysShare(?string $positive_days_share): static
     {
         if (is_null($positive_days_share)) {
             array_push($this->openAPINullablesSetToNull, 'positive_days_share');
@@ -606,9 +606,9 @@ class Consistency implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets positive_weeks_share
      *
-     * @return float
+     * @return string
      */
-    public function getPositiveWeeksShare(): ?float
+    public function getPositiveWeeksShare(): ?string
     {
         return $this->container['positive_weeks_share'];
     }
@@ -616,11 +616,11 @@ class Consistency implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets positive_weeks_share
      *
-     * @param float $positive_weeks_share positive_weeks_share
+     * @param string $positive_weeks_share positive_weeks_share
      *
      * @return $this
      */
-    public function setPositiveWeeksShare(?float $positive_weeks_share): static
+    public function setPositiveWeeksShare(?string $positive_weeks_share): static
     {
         if (is_null($positive_weeks_share)) {
             array_push($this->openAPINullablesSetToNull, 'positive_weeks_share');

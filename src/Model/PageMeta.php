@@ -1,6 +1,6 @@
 <?php
 /**
- * Averagesellprice
+ * PageMeta
  *
  * PHP version 8.1
  *
@@ -34,15 +34,15 @@ use ReturnTypeWillChange;
 use Finatic\Server\ObjectSerializer;
 
 /**
- * Averagesellprice Class Doc Comment
+ * PageMeta Class Doc Comment
  *
- * @description Average sell price
+ * @description Paging block (&#x60;&#x60;meta&#x60;&#x60;) of every paged account list.  &#x60;&#x60;next_page_token&#x60;&#x60; is the only forward cursor: pass it back as &#x60;&#x60;pageToken&#x60;&#x60;. &#x60;&#x60;offset&#x60;&#x60;, &#x60;&#x60;next_offset&#x60;&#x60; and &#x60;&#x60;cursor&#x60;&#x60; are kept for existing clients and are deprecated. Fields a route does not use are left out of the response.
  * @package  Finatic\Server
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech
  * @implements ArrayAccess<string, mixed>
  */
-class Averagesellprice implements ModelInterface, ArrayAccess, JsonSerializable
+class PageMeta implements ModelInterface, ArrayAccess, JsonSerializable
 {
     public const DISCRIMINATOR = null;
 
@@ -51,7 +51,7 @@ class Averagesellprice implements ModelInterface, ArrayAccess, JsonSerializable
       *
       * @var string
       */
-    protected static string $openAPIModelName = 'Averagesellprice';
+    protected static string $openAPIModelName = 'PageMeta';
 
     /**
       * Array of property to type mappings. Used for (de)serialization
@@ -59,7 +59,13 @@ class Averagesellprice implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        
+        'cursor' => 'string',
+        'has_more' => 'bool',
+        'limit' => 'int',
+        'next_offset' => 'int',
+        'next_page_token' => 'string',
+        'offset' => 'int',
+        'sync_batch_id' => 'string'
     ];
 
     /**
@@ -68,7 +74,13 @@ class Averagesellprice implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
-        
+        'cursor' => null,
+        'has_more' => null,
+        'limit' => null,
+        'next_offset' => null,
+        'next_page_token' => null,
+        'offset' => null,
+        'sync_batch_id' => null
     ];
 
     /**
@@ -77,7 +89,13 @@ class Averagesellprice implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
-        
+        'cursor' => true,
+        'has_more' => false,
+        'limit' => false,
+        'next_offset' => true,
+        'next_page_token' => true,
+        'offset' => true,
+        'sync_batch_id' => true
     ];
 
     /**
@@ -166,7 +184,13 @@ class Averagesellprice implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $attributeMap = [
-        
+        'cursor' => 'cursor',
+        'has_more' => 'has_more',
+        'limit' => 'limit',
+        'next_offset' => 'next_offset',
+        'next_page_token' => 'next_page_token',
+        'offset' => 'offset',
+        'sync_batch_id' => 'sync_batch_id'
     ];
 
     /**
@@ -175,7 +199,13 @@ class Averagesellprice implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $setters = [
-        
+        'cursor' => 'setCursor',
+        'has_more' => 'setHasMore',
+        'limit' => 'setLimit',
+        'next_offset' => 'setNextOffset',
+        'next_page_token' => 'setNextPageToken',
+        'offset' => 'setOffset',
+        'sync_batch_id' => 'setSyncBatchId'
     ];
 
     /**
@@ -184,7 +214,13 @@ class Averagesellprice implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $getters = [
-        
+        'cursor' => 'getCursor',
+        'has_more' => 'getHasMore',
+        'limit' => 'getLimit',
+        'next_offset' => 'getNextOffset',
+        'next_page_token' => 'getNextPageToken',
+        'offset' => 'getOffset',
+        'sync_batch_id' => 'getSyncBatchId'
     ];
 
     /**
@@ -243,6 +279,13 @@ class Averagesellprice implements ModelInterface, ArrayAccess, JsonSerializable
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('cursor', $data ?? [], null);
+        $this->setIfExists('has_more', $data ?? [], null);
+        $this->setIfExists('limit', $data ?? [], null);
+        $this->setIfExists('next_offset', $data ?? [], null);
+        $this->setIfExists('next_page_token', $data ?? [], null);
+        $this->setIfExists('offset', $data ?? [], null);
+        $this->setIfExists('sync_batch_id', $data ?? [], null);
     }
 
     /**
@@ -272,6 +315,12 @@ class Averagesellprice implements ModelInterface, ArrayAccess, JsonSerializable
     {
         $invalidProperties = [];
 
+        if ($this->container['has_more'] === null) {
+            $invalidProperties[] = "'has_more' can't be null";
+        }
+        if ($this->container['limit'] === null) {
+            $invalidProperties[] = "'limit' can't be null";
+        }
         return $invalidProperties;
     }
 
@@ -286,6 +335,230 @@ class Averagesellprice implements ModelInterface, ArrayAccess, JsonSerializable
         return count($this->listInvalidProperties()) === 0;
     }
 
+
+    /**
+     * Gets cursor
+     *
+     * @return string|null
+     */
+    public function getCursor(): ?string
+    {
+        return $this->container['cursor'];
+    }
+
+    /**
+     * Sets cursor
+     *
+     * @param string|null $cursor cursor
+     *
+     * @return $this
+     */
+    public function setCursor(?string $cursor): static
+    {
+        if (is_null($cursor)) {
+            array_push($this->openAPINullablesSetToNull, 'cursor');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('cursor', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['cursor'] = $cursor;
+
+        return $this;
+    }
+
+    /**
+     * Gets has_more
+     *
+     * @return bool
+     */
+    public function getHasMore(): bool
+    {
+        return $this->container['has_more'];
+    }
+
+    /**
+     * Sets has_more
+     *
+     * @param bool $has_more True when another page can be fetched.
+     *
+     * @return $this
+     */
+    public function setHasMore(bool $has_more): static
+    {
+        if (is_null($has_more)) {
+            throw new InvalidArgumentException('non-nullable has_more cannot be null');
+        }
+        $this->container['has_more'] = $has_more;
+
+        return $this;
+    }
+
+    /**
+     * Gets limit
+     *
+     * @return int
+     */
+    public function getLimit(): int
+    {
+        return $this->container['limit'];
+    }
+
+    /**
+     * Sets limit
+     *
+     * @param int $limit Page size used for this response.
+     *
+     * @return $this
+     */
+    public function setLimit(int $limit): static
+    {
+        if (is_null($limit)) {
+            throw new InvalidArgumentException('non-nullable limit cannot be null');
+        }
+        $this->container['limit'] = $limit;
+
+        return $this;
+    }
+
+    /**
+     * Gets next_offset
+     *
+     * @return int|null
+     */
+    public function getNextOffset(): ?int
+    {
+        return $this->container['next_offset'];
+    }
+
+    /**
+     * Sets next_offset
+     *
+     * @param int|null $next_offset next_offset
+     *
+     * @return $this
+     */
+    public function setNextOffset(?int $next_offset): static
+    {
+        if (is_null($next_offset)) {
+            array_push($this->openAPINullablesSetToNull, 'next_offset');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('next_offset', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['next_offset'] = $next_offset;
+
+        return $this;
+    }
+
+    /**
+     * Gets next_page_token
+     *
+     * @return string|null
+     */
+    public function getNextPageToken(): ?string
+    {
+        return $this->container['next_page_token'];
+    }
+
+    /**
+     * Sets next_page_token
+     *
+     * @param string|null $next_page_token next_page_token
+     *
+     * @return $this
+     */
+    public function setNextPageToken(?string $next_page_token): static
+    {
+        if (is_null($next_page_token)) {
+            array_push($this->openAPINullablesSetToNull, 'next_page_token');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('next_page_token', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['next_page_token'] = $next_page_token;
+
+        return $this;
+    }
+
+    /**
+     * Gets offset
+     *
+     * @return int|null
+     */
+    public function getOffset(): ?int
+    {
+        return $this->container['offset'];
+    }
+
+    /**
+     * Sets offset
+     *
+     * @param int|null $offset offset
+     *
+     * @return $this
+     */
+    public function setOffset(?int $offset): static
+    {
+        if (is_null($offset)) {
+            array_push($this->openAPINullablesSetToNull, 'offset');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('offset', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['offset'] = $offset;
+
+        return $this;
+    }
+
+    /**
+     * Gets sync_batch_id
+     *
+     * @return string|null
+     */
+    public function getSyncBatchId(): ?string
+    {
+        return $this->container['sync_batch_id'];
+    }
+
+    /**
+     * Sets sync_batch_id
+     *
+     * @param string|null $sync_batch_id sync_batch_id
+     *
+     * @return $this
+     */
+    public function setSyncBatchId(?string $sync_batch_id): static
+    {
+        if (is_null($sync_batch_id)) {
+            array_push($this->openAPINullablesSetToNull, 'sync_batch_id');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('sync_batch_id', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['sync_batch_id'] = $sync_batch_id;
+
+        return $this;
+    }
     /**
      * Returns true if offset exists. False otherwise.
      *

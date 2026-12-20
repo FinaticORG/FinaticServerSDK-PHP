@@ -1,6 +1,6 @@
 <?php
 /**
- * Unrealizedprofitloss
+ * ConnectLinkResponseData
  *
  * PHP version 8.1
  *
@@ -34,15 +34,15 @@ use ReturnTypeWillChange;
 use Finatic\Server\ObjectSerializer;
 
 /**
- * Unrealizedprofitloss Class Doc Comment
+ * ConnectLinkResponseData Class Doc Comment
  *
- * @description Unrealized profit/loss
+ * @description A one-time Connect link for the personal key&#39;s own owner.
  * @package  Finatic\Server
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech
  * @implements ArrayAccess<string, mixed>
  */
-class Unrealizedprofitloss implements ModelInterface, ArrayAccess, JsonSerializable
+class ConnectLinkResponseData implements ModelInterface, ArrayAccess, JsonSerializable
 {
     public const DISCRIMINATOR = null;
 
@@ -51,7 +51,7 @@ class Unrealizedprofitloss implements ModelInterface, ArrayAccess, JsonSerializa
       *
       * @var string
       */
-    protected static string $openAPIModelName = 'Unrealizedprofitloss';
+    protected static string $openAPIModelName = 'ConnectLinkResponseData';
 
     /**
       * Array of property to type mappings. Used for (de)serialization
@@ -59,7 +59,9 @@ class Unrealizedprofitloss implements ModelInterface, ArrayAccess, JsonSerializa
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        
+        'connect_url' => 'string',
+        'expires_at' => '\DateTime',
+        'session_id' => 'string'
     ];
 
     /**
@@ -68,7 +70,9 @@ class Unrealizedprofitloss implements ModelInterface, ArrayAccess, JsonSerializa
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
-        
+        'connect_url' => null,
+        'expires_at' => 'date-time',
+        'session_id' => null
     ];
 
     /**
@@ -77,7 +81,9 @@ class Unrealizedprofitloss implements ModelInterface, ArrayAccess, JsonSerializa
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
-        
+        'connect_url' => false,
+        'expires_at' => false,
+        'session_id' => false
     ];
 
     /**
@@ -166,7 +172,9 @@ class Unrealizedprofitloss implements ModelInterface, ArrayAccess, JsonSerializa
      * @var array<string, string>
      */
     protected static array $attributeMap = [
-        
+        'connect_url' => 'connectUrl',
+        'expires_at' => 'expiresAt',
+        'session_id' => 'sessionId'
     ];
 
     /**
@@ -175,7 +183,9 @@ class Unrealizedprofitloss implements ModelInterface, ArrayAccess, JsonSerializa
      * @var array<string, string>
      */
     protected static array $setters = [
-        
+        'connect_url' => 'setConnectUrl',
+        'expires_at' => 'setExpiresAt',
+        'session_id' => 'setSessionId'
     ];
 
     /**
@@ -184,7 +194,9 @@ class Unrealizedprofitloss implements ModelInterface, ArrayAccess, JsonSerializa
      * @var array<string, string>
      */
     protected static array $getters = [
-        
+        'connect_url' => 'getConnectUrl',
+        'expires_at' => 'getExpiresAt',
+        'session_id' => 'getSessionId'
     ];
 
     /**
@@ -243,6 +255,9 @@ class Unrealizedprofitloss implements ModelInterface, ArrayAccess, JsonSerializa
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('connect_url', $data ?? [], null);
+        $this->setIfExists('expires_at', $data ?? [], null);
+        $this->setIfExists('session_id', $data ?? [], null);
     }
 
     /**
@@ -272,6 +287,15 @@ class Unrealizedprofitloss implements ModelInterface, ArrayAccess, JsonSerializa
     {
         $invalidProperties = [];
 
+        if ($this->container['connect_url'] === null) {
+            $invalidProperties[] = "'connect_url' can't be null";
+        }
+        if ($this->container['expires_at'] === null) {
+            $invalidProperties[] = "'expires_at' can't be null";
+        }
+        if ($this->container['session_id'] === null) {
+            $invalidProperties[] = "'session_id' can't be null";
+        }
         return $invalidProperties;
     }
 
@@ -286,6 +310,87 @@ class Unrealizedprofitloss implements ModelInterface, ArrayAccess, JsonSerializa
         return count($this->listInvalidProperties()) === 0;
     }
 
+
+    /**
+     * Gets connect_url
+     *
+     * @return string
+     */
+    public function getConnectUrl(): string
+    {
+        return $this->container['connect_url'];
+    }
+
+    /**
+     * Sets connect_url
+     *
+     * @param string $connect_url Open this on finatic.dev as the key's owner. Single use, valid for 15 minutes; the owner signs in, logs in to the broker on Finatic's own page and picks the accounts to share.
+     *
+     * @return $this
+     */
+    public function setConnectUrl(string $connect_url): static
+    {
+        if (is_null($connect_url)) {
+            throw new InvalidArgumentException('non-nullable connect_url cannot be null');
+        }
+        $this->container['connect_url'] = $connect_url;
+
+        return $this;
+    }
+
+    /**
+     * Gets expires_at
+     *
+     * @return \DateTime
+     */
+    public function getExpiresAt(): \DateTime
+    {
+        return $this->container['expires_at'];
+    }
+
+    /**
+     * Sets expires_at
+     *
+     * @param \DateTime $expires_at expires_at
+     *
+     * @return $this
+     */
+    public function setExpiresAt(\DateTime $expires_at): static
+    {
+        if (is_null($expires_at)) {
+            throw new InvalidArgumentException('non-nullable expires_at cannot be null');
+        }
+        $this->container['expires_at'] = $expires_at;
+
+        return $this;
+    }
+
+    /**
+     * Gets session_id
+     *
+     * @return string
+     */
+    public function getSessionId(): string
+    {
+        return $this->container['session_id'];
+    }
+
+    /**
+     * Sets session_id
+     *
+     * @param string $session_id session_id
+     *
+     * @return $this
+     */
+    public function setSessionId(string $session_id): static
+    {
+        if (is_null($session_id)) {
+            throw new InvalidArgumentException('non-nullable session_id cannot be null');
+        }
+        $this->container['session_id'] = $session_id;
+
+        return $this;
+    }
     /**
      * Returns true if offset exists. False otherwise.
      *

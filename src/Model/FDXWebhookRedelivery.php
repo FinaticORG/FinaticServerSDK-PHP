@@ -1,6 +1,6 @@
 <?php
 /**
- * MtIngestHostPending
+ * FDXWebhookRedelivery
  *
  * PHP version 8.1
  *
@@ -34,14 +34,15 @@ use ReturnTypeWillChange;
 use Finatic\Server\ObjectSerializer;
 
 /**
- * MtIngestHostPending Class Doc Comment
+ * FDXWebhookRedelivery Class Doc Comment
  *
+ * @description One redelivery request and its progress.
  * @package  Finatic\Server
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech
  * @implements ArrayAccess<string, mixed>
  */
-class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializable
+class FDXWebhookRedelivery implements ModelInterface, ArrayAccess, JsonSerializable
 {
     public const DISCRIMINATOR = null;
 
@@ -50,7 +51,7 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
       *
       * @var string
       */
-    protected static string $openAPIModelName = 'MtIngestHostPending';
+    protected static string $openAPIModelName = 'FDXWebhookRedelivery';
 
     /**
       * Array of property to type mappings. Used for (de)serialization
@@ -58,18 +59,18 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'deadline_at' => '\DateTime',
-        'dns_records' => '\Finatic\Server\Model\MtIngestDnsRecord[]',
-        'error_code' => 'string',
-        'error_message' => 'string',
-        'hostname' => 'string',
+        'created_at' => '\DateTime',
+        'delivered' => 'int',
+        'event_ids' => 'string[]',
+        'failed' => 'int',
+        'finished_at' => '\DateTime',
+        'from' => '\DateTime',
         'id' => 'string',
-        'next_check_at' => '\DateTime',
-        'next_manual_check_at' => '\DateTime',
-        'ownership_token' => 'string',
-        'required_dns_records' => '\Finatic\Server\Model\MtIngestDnsRecord[]',
-        'revision' => 'int',
-        'status' => 'string'
+        'matched' => 'int',
+        'skipped' => 'int',
+        'status' => 'string',
+        'subscription_id' => 'string',
+        'to' => '\DateTime'
     ];
 
     /**
@@ -78,18 +79,18 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
-        'deadline_at' => 'date-time',
-        'dns_records' => null,
-        'error_code' => null,
-        'error_message' => null,
-        'hostname' => null,
-        'id' => 'uuid',
-        'next_check_at' => 'date-time',
-        'next_manual_check_at' => 'date-time',
-        'ownership_token' => null,
-        'required_dns_records' => null,
-        'revision' => null,
-        'status' => null
+        'created_at' => 'date-time',
+        'delivered' => null,
+        'event_ids' => null,
+        'failed' => null,
+        'finished_at' => 'date-time',
+        'from' => 'date-time',
+        'id' => null,
+        'matched' => null,
+        'skipped' => null,
+        'status' => null,
+        'subscription_id' => null,
+        'to' => 'date-time'
     ];
 
     /**
@@ -98,18 +99,18 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
-        'deadline_at' => false,
-        'dns_records' => false,
-        'error_code' => true,
-        'error_message' => true,
-        'hostname' => false,
+        'created_at' => true,
+        'delivered' => false,
+        'event_ids' => true,
+        'failed' => false,
+        'finished_at' => true,
+        'from' => true,
         'id' => false,
-        'next_check_at' => true,
-        'next_manual_check_at' => true,
-        'ownership_token' => false,
-        'required_dns_records' => false,
-        'revision' => false,
-        'status' => false
+        'matched' => false,
+        'skipped' => false,
+        'status' => false,
+        'subscription_id' => false,
+        'to' => true
     ];
 
     /**
@@ -198,18 +199,18 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $attributeMap = [
-        'deadline_at' => 'deadline_at',
-        'dns_records' => 'dns_records',
-        'error_code' => 'error_code',
-        'error_message' => 'error_message',
-        'hostname' => 'hostname',
+        'created_at' => 'createdAt',
+        'delivered' => 'delivered',
+        'event_ids' => 'eventIds',
+        'failed' => 'failed',
+        'finished_at' => 'finishedAt',
+        'from' => 'from',
         'id' => 'id',
-        'next_check_at' => 'next_check_at',
-        'next_manual_check_at' => 'next_manual_check_at',
-        'ownership_token' => 'ownership_token',
-        'required_dns_records' => 'required_dns_records',
-        'revision' => 'revision',
-        'status' => 'status'
+        'matched' => 'matched',
+        'skipped' => 'skipped',
+        'status' => 'status',
+        'subscription_id' => 'subscriptionId',
+        'to' => 'to'
     ];
 
     /**
@@ -218,18 +219,18 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $setters = [
-        'deadline_at' => 'setDeadlineAt',
-        'dns_records' => 'setDnsRecords',
-        'error_code' => 'setErrorCode',
-        'error_message' => 'setErrorMessage',
-        'hostname' => 'setHostname',
+        'created_at' => 'setCreatedAt',
+        'delivered' => 'setDelivered',
+        'event_ids' => 'setEventIds',
+        'failed' => 'setFailed',
+        'finished_at' => 'setFinishedAt',
+        'from' => 'setFrom',
         'id' => 'setId',
-        'next_check_at' => 'setNextCheckAt',
-        'next_manual_check_at' => 'setNextManualCheckAt',
-        'ownership_token' => 'setOwnershipToken',
-        'required_dns_records' => 'setRequiredDnsRecords',
-        'revision' => 'setRevision',
-        'status' => 'setStatus'
+        'matched' => 'setMatched',
+        'skipped' => 'setSkipped',
+        'status' => 'setStatus',
+        'subscription_id' => 'setSubscriptionId',
+        'to' => 'setTo'
     ];
 
     /**
@@ -238,18 +239,18 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $getters = [
-        'deadline_at' => 'getDeadlineAt',
-        'dns_records' => 'getDnsRecords',
-        'error_code' => 'getErrorCode',
-        'error_message' => 'getErrorMessage',
-        'hostname' => 'getHostname',
+        'created_at' => 'getCreatedAt',
+        'delivered' => 'getDelivered',
+        'event_ids' => 'getEventIds',
+        'failed' => 'getFailed',
+        'finished_at' => 'getFinishedAt',
+        'from' => 'getFrom',
         'id' => 'getId',
-        'next_check_at' => 'getNextCheckAt',
-        'next_manual_check_at' => 'getNextManualCheckAt',
-        'ownership_token' => 'getOwnershipToken',
-        'required_dns_records' => 'getRequiredDnsRecords',
-        'revision' => 'getRevision',
-        'status' => 'getStatus'
+        'matched' => 'getMatched',
+        'skipped' => 'getSkipped',
+        'status' => 'getStatus',
+        'subscription_id' => 'getSubscriptionId',
+        'to' => 'getTo'
     ];
 
     /**
@@ -293,12 +294,11 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
         return self::$openAPIModelName;
     }
 
-    public const STATUS_WAITING_DNS = 'waiting_dns';
-    public const STATUS_VERIFYING = 'verifying';
-    public const STATUS_ISSUING_CERTIFICATE = 'issuing_certificate';
-    public const STATUS_ACTIVE = 'active';
+    public const STATUS_QUEUED = 'queued';
+    public const STATUS_RUNNING = 'running';
+    public const STATUS_COMPLETED = 'completed';
     public const STATUS_FAILED = 'failed';
-    public const STATUS_REMOVED = 'removed';
+    public const STATUS_CANCELLED = 'cancelled';
 
     /**
      * Gets allowable values of the enum
@@ -308,12 +308,11 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
     public static function getStatusAllowableValues()
     {
         return [
-            self::STATUS_WAITING_DNS,
-            self::STATUS_VERIFYING,
-            self::STATUS_ISSUING_CERTIFICATE,
-            self::STATUS_ACTIVE,
+            self::STATUS_QUEUED,
+            self::STATUS_RUNNING,
+            self::STATUS_COMPLETED,
             self::STATUS_FAILED,
-            self::STATUS_REMOVED,
+            self::STATUS_CANCELLED,
         ];
     }
 
@@ -331,18 +330,18 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
      */
     public function __construct(?array $data = null)
     {
-        $this->setIfExists('deadline_at', $data ?? [], null);
-        $this->setIfExists('dns_records', $data ?? [], null);
-        $this->setIfExists('error_code', $data ?? [], null);
-        $this->setIfExists('error_message', $data ?? [], null);
-        $this->setIfExists('hostname', $data ?? [], null);
+        $this->setIfExists('created_at', $data ?? [], null);
+        $this->setIfExists('delivered', $data ?? [], 0);
+        $this->setIfExists('event_ids', $data ?? [], null);
+        $this->setIfExists('failed', $data ?? [], 0);
+        $this->setIfExists('finished_at', $data ?? [], null);
+        $this->setIfExists('from', $data ?? [], null);
         $this->setIfExists('id', $data ?? [], null);
-        $this->setIfExists('next_check_at', $data ?? [], null);
-        $this->setIfExists('next_manual_check_at', $data ?? [], null);
-        $this->setIfExists('ownership_token', $data ?? [], null);
-        $this->setIfExists('required_dns_records', $data ?? [], null);
-        $this->setIfExists('revision', $data ?? [], null);
+        $this->setIfExists('matched', $data ?? [], 0);
+        $this->setIfExists('skipped', $data ?? [], 0);
         $this->setIfExists('status', $data ?? [], null);
+        $this->setIfExists('subscription_id', $data ?? [], null);
+        $this->setIfExists('to', $data ?? [], null);
     }
 
     /**
@@ -372,20 +371,8 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
     {
         $invalidProperties = [];
 
-        if ($this->container['deadline_at'] === null) {
-            $invalidProperties[] = "'deadline_at' can't be null";
-        }
-        if ($this->container['hostname'] === null) {
-            $invalidProperties[] = "'hostname' can't be null";
-        }
         if ($this->container['id'] === null) {
             $invalidProperties[] = "'id' can't be null";
-        }
-        if ($this->container['ownership_token'] === null) {
-            $invalidProperties[] = "'ownership_token' can't be null";
-        }
-        if ($this->container['revision'] === null) {
-            $invalidProperties[] = "'revision' can't be null";
         }
         if ($this->container['status'] === null) {
             $invalidProperties[] = "'status' can't be null";
@@ -399,6 +386,9 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
             );
         }
 
+        if ($this->container['subscription_id'] === null) {
+            $invalidProperties[] = "'subscription_id' can't be null";
+        }
         return $invalidProperties;
     }
 
@@ -415,150 +405,191 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
 
 
     /**
-     * Gets deadline_at
+     * Gets created_at
      *
-     * @return \DateTime
+     * @return \DateTime|null
      */
-    public function getDeadlineAt(): \DateTime
+    public function getCreatedAt(): ?\DateTime
     {
-        return $this->container['deadline_at'];
+        return $this->container['created_at'];
     }
 
     /**
-     * Sets deadline_at
+     * Sets created_at
      *
-     * @param \DateTime $deadline_at deadline_at
+     * @param \DateTime|null $created_at created_at
      *
      * @return $this
      */
-    public function setDeadlineAt(\DateTime $deadline_at): static
+    public function setCreatedAt(?\DateTime $created_at): static
     {
-        if (is_null($deadline_at)) {
-            throw new InvalidArgumentException('non-nullable deadline_at cannot be null');
-        }
-        $this->container['deadline_at'] = $deadline_at;
-
-        return $this;
-    }
-
-    /**
-     * Gets dns_records
-     *
-     * @return \Finatic\Server\Model\MtIngestDnsRecord[]|null
-     */
-    public function getDnsRecords(): ?array
-    {
-        return $this->container['dns_records'];
-    }
-
-    /**
-     * Sets dns_records
-     *
-     * @param \Finatic\Server\Model\MtIngestDnsRecord[]|null $dns_records dns_records
-     *
-     * @return $this
-     */
-    public function setDnsRecords(?array $dns_records): static
-    {
-        if (is_null($dns_records)) {
-            throw new InvalidArgumentException('non-nullable dns_records cannot be null');
-        }
-        $this->container['dns_records'] = $dns_records;
-
-        return $this;
-    }
-
-    /**
-     * Gets error_code
-     *
-     * @return string|null
-     */
-    public function getErrorCode(): ?string
-    {
-        return $this->container['error_code'];
-    }
-
-    /**
-     * Sets error_code
-     *
-     * @param string|null $error_code error_code
-     *
-     * @return $this
-     */
-    public function setErrorCode(?string $error_code): static
-    {
-        if (is_null($error_code)) {
-            array_push($this->openAPINullablesSetToNull, 'error_code');
+        if (is_null($created_at)) {
+            array_push($this->openAPINullablesSetToNull, 'created_at');
         } else {
             $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
-            $index = array_search('error_code', $nullablesSetToNull);
+            $index = array_search('created_at', $nullablesSetToNull);
             if ($index !== FALSE) {
                 unset($nullablesSetToNull[$index]);
                 $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
             }
         }
-        $this->container['error_code'] = $error_code;
+        $this->container['created_at'] = $created_at;
 
         return $this;
     }
 
     /**
-     * Gets error_message
+     * Gets delivered
      *
-     * @return string|null
+     * @return int|null
      */
-    public function getErrorMessage(): ?string
+    public function getDelivered(): ?int
     {
-        return $this->container['error_message'];
+        return $this->container['delivered'];
     }
 
     /**
-     * Sets error_message
+     * Sets delivered
      *
-     * @param string|null $error_message error_message
+     * @param int|null $delivered delivered
      *
      * @return $this
      */
-    public function setErrorMessage(?string $error_message): static
+    public function setDelivered(?int $delivered): static
     {
-        if (is_null($error_message)) {
-            array_push($this->openAPINullablesSetToNull, 'error_message');
+        if (is_null($delivered)) {
+            throw new InvalidArgumentException('non-nullable delivered cannot be null');
+        }
+        $this->container['delivered'] = $delivered;
+
+        return $this;
+    }
+
+    /**
+     * Gets event_ids
+     *
+     * @return string[]|null
+     */
+    public function getEventIds(): ?array
+    {
+        return $this->container['event_ids'];
+    }
+
+    /**
+     * Sets event_ids
+     *
+     * @param string[]|null $event_ids event_ids
+     *
+     * @return $this
+     */
+    public function setEventIds(?array $event_ids): static
+    {
+        if (is_null($event_ids)) {
+            array_push($this->openAPINullablesSetToNull, 'event_ids');
         } else {
             $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
-            $index = array_search('error_message', $nullablesSetToNull);
+            $index = array_search('event_ids', $nullablesSetToNull);
             if ($index !== FALSE) {
                 unset($nullablesSetToNull[$index]);
                 $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
             }
         }
-        $this->container['error_message'] = $error_message;
+        $this->container['event_ids'] = $event_ids;
 
         return $this;
     }
 
     /**
-     * Gets hostname
+     * Gets failed
      *
-     * @return string
+     * @return int|null
      */
-    public function getHostname(): string
+    public function getFailed(): ?int
     {
-        return $this->container['hostname'];
+        return $this->container['failed'];
     }
 
     /**
-     * Sets hostname
+     * Sets failed
      *
-     * @param string $hostname hostname
+     * @param int|null $failed failed
      *
      * @return $this
      */
-    public function setHostname(string $hostname): static
+    public function setFailed(?int $failed): static
     {
-        if (is_null($hostname)) {
-            throw new InvalidArgumentException('non-nullable hostname cannot be null');
+        if (is_null($failed)) {
+            throw new InvalidArgumentException('non-nullable failed cannot be null');
         }
-        $this->container['hostname'] = $hostname;
+        $this->container['failed'] = $failed;
+
+        return $this;
+    }
+
+    /**
+     * Gets finished_at
+     *
+     * @return \DateTime|null
+     */
+    public function getFinishedAt(): ?\DateTime
+    {
+        return $this->container['finished_at'];
+    }
+
+    /**
+     * Sets finished_at
+     *
+     * @param \DateTime|null $finished_at finished_at
+     *
+     * @return $this
+     */
+    public function setFinishedAt(?\DateTime $finished_at): static
+    {
+        if (is_null($finished_at)) {
+            array_push($this->openAPINullablesSetToNull, 'finished_at');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('finished_at', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['finished_at'] = $finished_at;
+
+        return $this;
+    }
+
+    /**
+     * Gets from
+     *
+     * @return \DateTime|null
+     */
+    public function getFrom(): ?\DateTime
+    {
+        return $this->container['from'];
+    }
+
+    /**
+     * Sets from
+     *
+     * @param \DateTime|null $from from
+     *
+     * @return $this
+     */
+    public function setFrom(?\DateTime $from): static
+    {
+        if (is_null($from)) {
+            array_push($this->openAPINullablesSetToNull, 'from');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('from', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['from'] = $from;
 
         return $this;
     }
@@ -591,150 +622,55 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
     }
 
     /**
-     * Gets next_check_at
+     * Gets matched
      *
-     * @return \DateTime|null
+     * @return int|null
      */
-    public function getNextCheckAt(): ?\DateTime
+    public function getMatched(): ?int
     {
-        return $this->container['next_check_at'];
+        return $this->container['matched'];
     }
 
     /**
-     * Sets next_check_at
+     * Sets matched
      *
-     * @param \DateTime|null $next_check_at next_check_at
+     * @param int|null $matched matched
      *
      * @return $this
      */
-    public function setNextCheckAt(?\DateTime $next_check_at): static
+    public function setMatched(?int $matched): static
     {
-        if (is_null($next_check_at)) {
-            array_push($this->openAPINullablesSetToNull, 'next_check_at');
-        } else {
-            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
-            $index = array_search('next_check_at', $nullablesSetToNull);
-            if ($index !== FALSE) {
-                unset($nullablesSetToNull[$index]);
-                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
-            }
+        if (is_null($matched)) {
+            throw new InvalidArgumentException('non-nullable matched cannot be null');
         }
-        $this->container['next_check_at'] = $next_check_at;
+        $this->container['matched'] = $matched;
 
         return $this;
     }
 
     /**
-     * Gets next_manual_check_at
+     * Gets skipped
      *
-     * @return \DateTime|null
+     * @return int|null
      */
-    public function getNextManualCheckAt(): ?\DateTime
+    public function getSkipped(): ?int
     {
-        return $this->container['next_manual_check_at'];
+        return $this->container['skipped'];
     }
 
     /**
-     * Sets next_manual_check_at
+     * Sets skipped
      *
-     * @param \DateTime|null $next_manual_check_at next_manual_check_at
+     * @param int|null $skipped skipped
      *
      * @return $this
      */
-    public function setNextManualCheckAt(?\DateTime $next_manual_check_at): static
+    public function setSkipped(?int $skipped): static
     {
-        if (is_null($next_manual_check_at)) {
-            array_push($this->openAPINullablesSetToNull, 'next_manual_check_at');
-        } else {
-            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
-            $index = array_search('next_manual_check_at', $nullablesSetToNull);
-            if ($index !== FALSE) {
-                unset($nullablesSetToNull[$index]);
-                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
-            }
+        if (is_null($skipped)) {
+            throw new InvalidArgumentException('non-nullable skipped cannot be null');
         }
-        $this->container['next_manual_check_at'] = $next_manual_check_at;
-
-        return $this;
-    }
-
-    /**
-     * Gets ownership_token
-     *
-     * @return string
-     */
-    public function getOwnershipToken(): string
-    {
-        return $this->container['ownership_token'];
-    }
-
-    /**
-     * Sets ownership_token
-     *
-     * @param string $ownership_token ownership_token
-     *
-     * @return $this
-     */
-    public function setOwnershipToken(string $ownership_token): static
-    {
-        if (is_null($ownership_token)) {
-            throw new InvalidArgumentException('non-nullable ownership_token cannot be null');
-        }
-        $this->container['ownership_token'] = $ownership_token;
-
-        return $this;
-    }
-
-    /**
-     * Gets required_dns_records
-     *
-     * @return \Finatic\Server\Model\MtIngestDnsRecord[]|null
-     */
-    public function getRequiredDnsRecords(): ?array
-    {
-        return $this->container['required_dns_records'];
-    }
-
-    /**
-     * Sets required_dns_records
-     *
-     * @param \Finatic\Server\Model\MtIngestDnsRecord[]|null $required_dns_records required_dns_records
-     *
-     * @return $this
-     */
-    public function setRequiredDnsRecords(?array $required_dns_records): static
-    {
-        if (is_null($required_dns_records)) {
-            throw new InvalidArgumentException('non-nullable required_dns_records cannot be null');
-        }
-        $this->container['required_dns_records'] = $required_dns_records;
-
-        return $this;
-    }
-
-    /**
-     * Gets revision
-     *
-     * @return int
-     */
-    public function getRevision(): int
-    {
-        return $this->container['revision'];
-    }
-
-    /**
-     * Sets revision
-     *
-     * @param int $revision revision
-     *
-     * @return $this
-     */
-    public function setRevision(int $revision): static
-    {
-        if (is_null($revision)) {
-            throw new InvalidArgumentException('non-nullable revision cannot be null');
-        }
-        $this->container['revision'] = $revision;
+        $this->container['skipped'] = $skipped;
 
         return $this;
     }
@@ -772,6 +708,67 @@ class MtIngestHostPending implements ModelInterface, ArrayAccess, JsonSerializab
             );
         }
         $this->container['status'] = $status;
+
+        return $this;
+    }
+
+    /**
+     * Gets subscription_id
+     *
+     * @return string
+     */
+    public function getSubscriptionId(): string
+    {
+        return $this->container['subscription_id'];
+    }
+
+    /**
+     * Sets subscription_id
+     *
+     * @param string $subscription_id subscription_id
+     *
+     * @return $this
+     */
+    public function setSubscriptionId(string $subscription_id): static
+    {
+        if (is_null($subscription_id)) {
+            throw new InvalidArgumentException('non-nullable subscription_id cannot be null');
+        }
+        $this->container['subscription_id'] = $subscription_id;
+
+        return $this;
+    }
+
+    /**
+     * Gets to
+     *
+     * @return \DateTime|null
+     */
+    public function getTo(): ?\DateTime
+    {
+        return $this->container['to'];
+    }
+
+    /**
+     * Sets to
+     *
+     * @param \DateTime|null $to to
+     *
+     * @return $this
+     */
+    public function setTo(?\DateTime $to): static
+    {
+        if (is_null($to)) {
+            array_push($this->openAPINullablesSetToNull, 'to');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('to', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['to'] = $to;
 
         return $this;
     }

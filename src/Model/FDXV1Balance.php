@@ -60,24 +60,24 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
       */
     protected static array $openAPITypes = [
         'account_id' => 'string',
-        'available_balance' => '\Finatic\Server\Model\Availablebalance',
-        'available_to_withdraw' => '\Finatic\Server\Model\Availabletowithdraw',
+        'available_balance' => 'string',
+        'available_to_withdraw' => 'string',
         'balance_date' => '\DateTime',
         'balance_id' => 'string',
         'balance_name' => 'string',
         'balance_type' => 'string',
-        'buying_power' => '\Finatic\Server\Model\Buyingpower',
-        'cash_balance' => '\Finatic\Server\Model\Cashbalance',
+        'buying_power' => 'string',
+        'cash_balance' => 'string',
         'currency_code' => 'string',
-        'current_balance' => '\Finatic\Server\Model\Currentbalance',
-        'initial_margin' => '\Finatic\Server\Model\Initialmargin',
+        'current_balance' => 'string',
+        'initial_margin' => 'string',
         'last_updated' => '\DateTime',
-        'maintenance_margin' => '\Finatic\Server\Model\Maintenancemargin',
-        'net_liquidation_value' => '\Finatic\Server\Model\Netliquidationvalue',
-        'pending_balance' => '\Finatic\Server\Model\Pendingbalance',
-        'total_cash_value' => '\Finatic\Server\Model\Totalcashvalue',
-        'total_realized_pnl' => '\Finatic\Server\Model\Totalrealizedpnl',
-        'unrealized_profit_loss' => '\Finatic\Server\Model\Unrealizedprofitloss1'
+        'maintenance_margin' => 'string',
+        'net_liquidation_value' => 'string',
+        'pending_balance' => 'string',
+        'total_cash_value' => 'string',
+        'total_realized_pnl' => 'string',
+        'unrealized_profit_loss' => 'string'
     ];
 
     /**
@@ -453,9 +453,9 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets available_balance
      *
-     * @return \Finatic\Server\Model\Availablebalance|null
+     * @return string|null
      */
-    public function getAvailableBalance(): ?\Finatic\Server\Model\Availablebalance
+    public function getAvailableBalance(): ?string
     {
         return $this->container['available_balance'];
     }
@@ -463,11 +463,11 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets available_balance
      *
-     * @param \Finatic\Server\Model\Availablebalance|null $available_balance available_balance
+     * @param string|null $available_balance available_balance
      *
      * @return $this
      */
-    public function setAvailableBalance(?\Finatic\Server\Model\Availablebalance $available_balance): static
+    public function setAvailableBalance(?string $available_balance): static
     {
         if (is_null($available_balance)) {
             array_push($this->openAPINullablesSetToNull, 'available_balance');
@@ -487,9 +487,9 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets available_to_withdraw
      *
-     * @return \Finatic\Server\Model\Availabletowithdraw|null
+     * @return string|null
      */
-    public function getAvailableToWithdraw(): ?\Finatic\Server\Model\Availabletowithdraw
+    public function getAvailableToWithdraw(): ?string
     {
         return $this->container['available_to_withdraw'];
     }
@@ -497,11 +497,11 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets available_to_withdraw
      *
-     * @param \Finatic\Server\Model\Availabletowithdraw|null $available_to_withdraw available_to_withdraw
+     * @param string|null $available_to_withdraw available_to_withdraw
      *
      * @return $this
      */
-    public function setAvailableToWithdraw(?\Finatic\Server\Model\Availabletowithdraw $available_to_withdraw): static
+    public function setAvailableToWithdraw(?string $available_to_withdraw): static
     {
         if (is_null($available_to_withdraw)) {
             array_push($this->openAPINullablesSetToNull, 'available_to_withdraw');
@@ -643,9 +643,9 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets buying_power
      *
-     * @return \Finatic\Server\Model\Buyingpower|null
+     * @return string|null
      */
-    public function getBuyingPower(): ?\Finatic\Server\Model\Buyingpower
+    public function getBuyingPower(): ?string
     {
         return $this->container['buying_power'];
     }
@@ -653,11 +653,11 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets buying_power
      *
-     * @param \Finatic\Server\Model\Buyingpower|null $buying_power buying_power
+     * @param string|null $buying_power buying_power
      *
      * @return $this
      */
-    public function setBuyingPower(?\Finatic\Server\Model\Buyingpower $buying_power): static
+    public function setBuyingPower(?string $buying_power): static
     {
         if (is_null($buying_power)) {
             array_push($this->openAPINullablesSetToNull, 'buying_power');
@@ -677,9 +677,9 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets cash_balance
      *
-     * @return \Finatic\Server\Model\Cashbalance|null
+     * @return string|null
      */
-    public function getCashBalance(): ?\Finatic\Server\Model\Cashbalance
+    public function getCashBalance(): ?string
     {
         return $this->container['cash_balance'];
     }
@@ -687,11 +687,11 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets cash_balance
      *
-     * @param \Finatic\Server\Model\Cashbalance|null $cash_balance cash_balance
+     * @param string|null $cash_balance cash_balance
      *
      * @return $this
      */
-    public function setCashBalance(?\Finatic\Server\Model\Cashbalance $cash_balance): static
+    public function setCashBalance(?string $cash_balance): static
     {
         if (is_null($cash_balance)) {
             array_push($this->openAPINullablesSetToNull, 'cash_balance');
@@ -745,9 +745,9 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets current_balance
      *
-     * @return \Finatic\Server\Model\Currentbalance|null
+     * @return string|null
      */
-    public function getCurrentBalance(): ?\Finatic\Server\Model\Currentbalance
+    public function getCurrentBalance(): ?string
     {
         return $this->container['current_balance'];
     }
@@ -755,11 +755,11 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets current_balance
      *
-     * @param \Finatic\Server\Model\Currentbalance|null $current_balance current_balance
+     * @param string|null $current_balance current_balance
      *
      * @return $this
      */
-    public function setCurrentBalance(?\Finatic\Server\Model\Currentbalance $current_balance): static
+    public function setCurrentBalance(?string $current_balance): static
     {
         if (is_null($current_balance)) {
             array_push($this->openAPINullablesSetToNull, 'current_balance');
@@ -779,9 +779,9 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets initial_margin
      *
-     * @return \Finatic\Server\Model\Initialmargin|null
+     * @return string|null
      */
-    public function getInitialMargin(): ?\Finatic\Server\Model\Initialmargin
+    public function getInitialMargin(): ?string
     {
         return $this->container['initial_margin'];
     }
@@ -789,11 +789,11 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets initial_margin
      *
-     * @param \Finatic\Server\Model\Initialmargin|null $initial_margin initial_margin
+     * @param string|null $initial_margin initial_margin
      *
      * @return $this
      */
-    public function setInitialMargin(?\Finatic\Server\Model\Initialmargin $initial_margin): static
+    public function setInitialMargin(?string $initial_margin): static
     {
         if (is_null($initial_margin)) {
             array_push($this->openAPINullablesSetToNull, 'initial_margin');
@@ -847,9 +847,9 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets maintenance_margin
      *
-     * @return \Finatic\Server\Model\Maintenancemargin|null
+     * @return string|null
      */
-    public function getMaintenanceMargin(): ?\Finatic\Server\Model\Maintenancemargin
+    public function getMaintenanceMargin(): ?string
     {
         return $this->container['maintenance_margin'];
     }
@@ -857,11 +857,11 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets maintenance_margin
      *
-     * @param \Finatic\Server\Model\Maintenancemargin|null $maintenance_margin maintenance_margin
+     * @param string|null $maintenance_margin maintenance_margin
      *
      * @return $this
      */
-    public function setMaintenanceMargin(?\Finatic\Server\Model\Maintenancemargin $maintenance_margin): static
+    public function setMaintenanceMargin(?string $maintenance_margin): static
     {
         if (is_null($maintenance_margin)) {
             array_push($this->openAPINullablesSetToNull, 'maintenance_margin');
@@ -881,9 +881,9 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets net_liquidation_value
      *
-     * @return \Finatic\Server\Model\Netliquidationvalue|null
+     * @return string|null
      */
-    public function getNetLiquidationValue(): ?\Finatic\Server\Model\Netliquidationvalue
+    public function getNetLiquidationValue(): ?string
     {
         return $this->container['net_liquidation_value'];
     }
@@ -891,11 +891,11 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets net_liquidation_value
      *
-     * @param \Finatic\Server\Model\Netliquidationvalue|null $net_liquidation_value net_liquidation_value
+     * @param string|null $net_liquidation_value net_liquidation_value
      *
      * @return $this
      */
-    public function setNetLiquidationValue(?\Finatic\Server\Model\Netliquidationvalue $net_liquidation_value): static
+    public function setNetLiquidationValue(?string $net_liquidation_value): static
     {
         if (is_null($net_liquidation_value)) {
             array_push($this->openAPINullablesSetToNull, 'net_liquidation_value');
@@ -915,9 +915,9 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets pending_balance
      *
-     * @return \Finatic\Server\Model\Pendingbalance|null
+     * @return string|null
      */
-    public function getPendingBalance(): ?\Finatic\Server\Model\Pendingbalance
+    public function getPendingBalance(): ?string
     {
         return $this->container['pending_balance'];
     }
@@ -925,11 +925,11 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets pending_balance
      *
-     * @param \Finatic\Server\Model\Pendingbalance|null $pending_balance pending_balance
+     * @param string|null $pending_balance pending_balance
      *
      * @return $this
      */
-    public function setPendingBalance(?\Finatic\Server\Model\Pendingbalance $pending_balance): static
+    public function setPendingBalance(?string $pending_balance): static
     {
         if (is_null($pending_balance)) {
             array_push($this->openAPINullablesSetToNull, 'pending_balance');
@@ -949,9 +949,9 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets total_cash_value
      *
-     * @return \Finatic\Server\Model\Totalcashvalue|null
+     * @return string|null
      */
-    public function getTotalCashValue(): ?\Finatic\Server\Model\Totalcashvalue
+    public function getTotalCashValue(): ?string
     {
         return $this->container['total_cash_value'];
     }
@@ -959,11 +959,11 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets total_cash_value
      *
-     * @param \Finatic\Server\Model\Totalcashvalue|null $total_cash_value total_cash_value
+     * @param string|null $total_cash_value total_cash_value
      *
      * @return $this
      */
-    public function setTotalCashValue(?\Finatic\Server\Model\Totalcashvalue $total_cash_value): static
+    public function setTotalCashValue(?string $total_cash_value): static
     {
         if (is_null($total_cash_value)) {
             array_push($this->openAPINullablesSetToNull, 'total_cash_value');
@@ -983,9 +983,9 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets total_realized_pnl
      *
-     * @return \Finatic\Server\Model\Totalrealizedpnl|null
+     * @return string|null
      */
-    public function getTotalRealizedPnl(): ?\Finatic\Server\Model\Totalrealizedpnl
+    public function getTotalRealizedPnl(): ?string
     {
         return $this->container['total_realized_pnl'];
     }
@@ -993,11 +993,11 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets total_realized_pnl
      *
-     * @param \Finatic\Server\Model\Totalrealizedpnl|null $total_realized_pnl total_realized_pnl
+     * @param string|null $total_realized_pnl total_realized_pnl
      *
      * @return $this
      */
-    public function setTotalRealizedPnl(?\Finatic\Server\Model\Totalrealizedpnl $total_realized_pnl): static
+    public function setTotalRealizedPnl(?string $total_realized_pnl): static
     {
         if (is_null($total_realized_pnl)) {
             array_push($this->openAPINullablesSetToNull, 'total_realized_pnl');
@@ -1017,9 +1017,9 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets unrealized_profit_loss
      *
-     * @return \Finatic\Server\Model\Unrealizedprofitloss1|null
+     * @return string|null
      */
-    public function getUnrealizedProfitLoss(): ?\Finatic\Server\Model\Unrealizedprofitloss1
+    public function getUnrealizedProfitLoss(): ?string
     {
         return $this->container['unrealized_profit_loss'];
     }
@@ -1027,11 +1027,11 @@ class FDXV1Balance implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets unrealized_profit_loss
      *
-     * @param \Finatic\Server\Model\Unrealizedprofitloss1|null $unrealized_profit_loss unrealized_profit_loss
+     * @param string|null $unrealized_profit_loss unrealized_profit_loss
      *
      * @return $this
      */
-    public function setUnrealizedProfitLoss(?\Finatic\Server\Model\Unrealizedprofitloss1 $unrealized_profit_loss): static
+    public function setUnrealizedProfitLoss(?string $unrealized_profit_loss): static
     {
         if (is_null($unrealized_profit_loss)) {
             array_push($this->openAPINullablesSetToNull, 'unrealized_profit_loss');

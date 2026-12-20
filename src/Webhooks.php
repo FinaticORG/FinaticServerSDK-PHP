@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Finatic\Server;
 
-use Finatic\Server\Model\FDXSyncSummaryData;
-
 /**
  * Verify Finatic webhook deliveries.
  *
@@ -20,10 +18,6 @@ final class Webhooks
 {
     public const DEFAULT_TOLERANCE_SECONDS = 300;
     public const SIGNATURE_HEADERS = ['finatic-signature', 'x-finatic-signature'];
-    public const GROUPED_SYNC_EVENT_RESOURCES = [
-        'account.orders.updated' => 'orders',
-        'account.transactions.updated' => 'transactions',
-    ];
 
     /** Constant-time check of "sha256=<hex>" against HMAC-SHA256(secret, rawBody). No replay window. */
     public static function verifySignature(string $rawBody, ?string $signatureHeader, string $secret): bool
@@ -87,56 +81,6 @@ final class Webhooks
         return self::validated($event, $rawBody, $createdAt);
     }
 
-    /**
-     * Typed sync summary of a grouped-sync event (decoded body). Checks the event
-     * type, resource scope and count variant; does not authenticate.
-     *
-     * @param array<string,mixed> $event
-     */
-    public static function decodeGroupedSync(array $event): FDXSyncSummaryData
-    {
-        $type = (string) ($event['eventType'] ?? '');
-        $expected = self::GROUPED_SYNC_EVENT_RESOURCES[$type] ?? null;
-        if ($expected === null) {
-            throw new \InvalidArgumentException("'$type' is not a grouped-sync event");
-        }
-        $resource = is_array($event['resource'] ?? null) ? $event['resource'] : [];
-        if (($resource['resourceType'] ?? null) !== $expected) {
-            throw new \InvalidArgumentException('grouped event resourceType does not match eventType');
-        }
-        if (empty($resource['accountId']) || empty($resource['grantId'])) {
-            throw new \InvalidArgumentException('grouped event resource requires accountId and grantId');
-        }
-        $data = $event['data'] ?? null;
-        if (!is_array($data)) {
-            throw new \InvalidArgumentException('grouped-sync event has no data object');
-        }
-        foreach (['batchId', 'changeCounts', 'completedAt', 'origin', 'result'] as $field) {
-            if (!array_key_exists($field, $data)) {
-                throw new \InvalidArgumentException("grouped-sync data is missing $field");
-            }
-        }
-        $hasFills = is_array($data['changeCounts']) && array_key_exists('fillsCreated', $data['changeCounts']);
-        if ($type === 'account.orders.updated' && !$hasFills) {
-            throw new \InvalidArgumentException('account.orders.updated requires changeCounts.fillsCreated');
-        }
-        if ($type === 'account.transactions.updated' && $hasFills) {
-            throw new \InvalidArgumentException('account.transactions.updated must not include changeCounts.fillsCreated');
-        }
-        try {
-            $summary = ObjectSerializer::deserialize(
-                json_decode((string) json_encode($data), false),
-                '\\' . FDXSyncSummaryData::class
-            );
-        } catch (\Throwable $e) {
-            throw new \InvalidArgumentException('invalid grouped-sync data: ' . $e->getMessage(), 0, $e);
-        }
-        if (!$summary instanceof FDXSyncSummaryData) {
-            throw new \InvalidArgumentException('invalid grouped-sync data');
-        }
-        return $summary;
-    }
-
     /** @param array<string,mixed> $event */
     private static function validated(array $event, string $rawBody, ?\DateTimeImmutable $createdAt): WebhookEvent
     {
@@ -160,14 +104,6 @@ final class Webhooks
         if ($data !== null && !is_array($data)) {
             throw $invalid('data must be an object');
         }
-        $summary = null;
-        if (isset(self::GROUPED_SYNC_EVENT_RESOURCES[$event['eventType']])) {
-            try {
-                $summary = self::decodeGroupedSync($event);
-            } catch (\InvalidArgumentException $e) {
-                throw new WebhookVerificationException(WebhookVerificationException::INVALID_PAYLOAD, 'invalid grouped-sync event: ' . $e->getMessage());
-            }
-        }
         $optional = static fn (string $k): ?string => is_string($event[$k] ?? null) ? $event[$k] : null;
         return new WebhookEvent(
             $event['eventId'],
@@ -182,7 +118,6 @@ final class Webhooks
             $optional('schemaVersion'),
             $event,
             $rawBody,
-            $summary,
         );
     }
 

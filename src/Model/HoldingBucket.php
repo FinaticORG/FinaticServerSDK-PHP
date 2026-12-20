@@ -60,8 +60,8 @@ class HoldingBucket implements ModelInterface, ArrayAccess, JsonSerializable
     protected static array $openAPITypes = [
         'key' => 'string',
         'label' => 'string',
-        'net_pnl' => 'float',
-        'share' => 'float',
+        'net_pnl' => 'string',
+        'share' => 'string',
         'trades' => 'int',
         'wins' => 'int'
     ];
@@ -397,9 +397,9 @@ class HoldingBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets net_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getNetPnl(): ?float
+    public function getNetPnl(): ?string
     {
         return $this->container['net_pnl'];
     }
@@ -407,11 +407,11 @@ class HoldingBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets net_pnl
      *
-     * @param float $net_pnl net_pnl
+     * @param string $net_pnl net_pnl
      *
      * @return $this
      */
-    public function setNetPnl(?float $net_pnl): static
+    public function setNetPnl(?string $net_pnl): static
     {
         if (is_null($net_pnl)) {
             array_push($this->openAPINullablesSetToNull, 'net_pnl');
@@ -431,9 +431,9 @@ class HoldingBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets share
      *
-     * @return float
+     * @return string
      */
-    public function getShare(): ?float
+    public function getShare(): ?string
     {
         return $this->container['share'];
     }
@@ -441,11 +441,11 @@ class HoldingBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets share
      *
-     * @param float $share share
+     * @param string $share share
      *
      * @return $this
      */
-    public function setShare(?float $share): static
+    public function setShare(?string $share): static
     {
         if (is_null($share)) {
             array_push($this->openAPINullablesSetToNull, 'share');

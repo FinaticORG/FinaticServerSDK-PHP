@@ -59,7 +59,7 @@ class SuccessPayloadListDictStrAny2 implements ModelInterface, ArrayAccess, Json
       */
     protected static array $openAPITypes = [
         'data' => '\Finatic\Server\Model\FDXV1Transaction[]',
-        'meta' => 'array<string,mixed>'
+        'meta' => '\Finatic\Server\Model\PageMeta'
     ];
 
     /**
@@ -331,9 +331,9 @@ class SuccessPayloadListDictStrAny2 implements ModelInterface, ArrayAccess, Json
     /**
      * Gets meta
      *
-     * @return array<string,mixed>|null
+     * @return \Finatic\Server\Model\PageMeta|null
      */
-    public function getMeta(): ?array
+    public function getMeta(): ?\Finatic\Server\Model\PageMeta
     {
         return $this->container['meta'];
     }
@@ -341,11 +341,11 @@ class SuccessPayloadListDictStrAny2 implements ModelInterface, ArrayAccess, Json
     /**
      * Sets meta
      *
-     * @param array<string,mixed>|null $meta meta
+     * @param \Finatic\Server\Model\PageMeta|null $meta meta
      *
      * @return $this
      */
-    public function setMeta(?array $meta): static
+    public function setMeta(?\Finatic\Server\Model\PageMeta $meta): static
     {
         if (is_null($meta)) {
             array_push($this->openAPINullablesSetToNull, 'meta');
