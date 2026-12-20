@@ -24,7 +24,7 @@ final class FinaticApiExceptionTest extends TestCase
         ], 400, ['Retry-After' => ['7']]);
         self::assertSame(400, $e->statusCode);
         self::assertSame('invalid_request', $e->errorCode);
-        self::assertSame('validation_error', $e->category);
+        self::assertSame('INTERNAL', $e->category); // unknown category/code, status 400: normalized
         self::assertSame('quantity', $e->field);
         self::assertSame('tr_1', $e->traceId);
         self::assertSame(1, $e->details['details']['x']);
@@ -38,7 +38,7 @@ final class FinaticApiExceptionTest extends TestCase
         self::assertSame('b', self::from(['error' => ['details' => ['field' => 'b'], 'fields' => [['path' => 'c']]]])->field);
         self::assertSame('c', self::from(['error' => ['fields' => [['path' => 'c'], ['path' => 'd']]]])->field);
         self::assertNull(self::from(['error' => ['message' => 'm']])->field);
-        self::assertSame('category-x', self::from(['error' => ['category' => 'category-x', 'type' => 't']])->category);
+        self::assertSame('CONFLICT', self::from(['error' => ['category' => 'CONFLICT', 'type' => 't']])->category);
     }
 
     public function testValidationDetailBody(): void
@@ -46,7 +46,8 @@ final class FinaticApiExceptionTest extends TestCase
         $e = self::from(['detail' => [['loc' => ['body', 'order', 'symbol'], 'msg' => 'required', 'type' => 'missing']]], 422);
         self::assertSame(422, $e->statusCode);
         self::assertSame('body.order.symbol', $e->field);
-        self::assertNull($e->errorCode);
+        self::assertSame('VALIDATION', $e->errorCode); // code defaults to the category
+        self::assertSame('VALIDATION', $e->category);
     }
 
     public function testNonEnvelopeBodies(): void

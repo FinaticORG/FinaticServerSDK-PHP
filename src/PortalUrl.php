@@ -10,6 +10,7 @@ final class PortalUrl
     /**
      * Options (all optional):
      *  - theme: preset name (string) or ['preset' => 'dark'] or ['custom' => [...]] (base64 JSON themeObject)
+     *  - custom_theme: array, same as theme['custom']; wins over any preset
      *  - brokers: list<string> broker ids
      *  - kind: 'broker' | 'exchange'
      *  - asset_classes / asset_types (deprecated alias): list<string>, AND-filtered
@@ -30,15 +31,15 @@ final class PortalUrl
         parse_str($parts['query'] ?? '', $query);
 
         $theme = $options['theme'] ?? null;
-        if (is_string($theme) && $theme !== '') {
+        $custom = $options['custom_theme'] ?? (is_array($theme) ? ($theme['custom'] ?? null) : null);
+        if (!empty($custom) && is_array($custom)) {
+            // A custom theme wins over any preset.
+            $query['theme'] = 'custom';
+            $query['themeObject'] = base64_encode((string) json_encode($custom, JSON_UNESCAPED_SLASHES));
+        } elseif (is_string($theme) && $theme !== '') {
             $query['theme'] = $theme;
-        } elseif (is_array($theme)) {
-            if (!empty($theme['preset'])) {
-                $query['theme'] = (string) $theme['preset'];
-            } elseif (!empty($theme['custom'])) {
-                $query['theme'] = 'custom';
-                $query['themeObject'] = base64_encode((string) json_encode($theme['custom'], JSON_UNESCAPED_SLASHES));
-            }
+        } elseif (is_array($theme) && !empty($theme['preset'])) {
+            $query['theme'] = (string) $theme['preset'];
         }
         if (!empty($options['brokers'])) {
             $query['brokers'] = base64_encode((string) json_encode(array_values($options['brokers'])));
