@@ -349,19 +349,26 @@ final class FinaticServer
     }
 
     /**
-     * Money-like order fields (orderQty, quantity, price, limitPrice, stopPrice, notional, amount ...) are sent as
-     * the exact decimal text. A string is kept as is; a PHP float (already binary) becomes its shortest round-trip
-     * text ("187.25") instead of json_encode's serialize_precision form. Pass strings for anything beyond a double
-     * ('12345678901234567.89'): the digits go to the API untouched (COV15-04).
+     * Order inputs take a decimal string (kept as is), an int, or for compatibility a PHP float. A float (already
+     * binary) becomes its shortest round-trip text in plain notation ("0.1", "187.25", "0.0000001"), never
+     * json_encode's serialize_precision form and never the binary expansion; it is sent with the decimals as exact
+     * text. NaN and INF are rejected with an InvalidArgumentException. Every float in an order body is converted
+     * (nested legs included), so no field list has to be kept in step with the API. Pass strings for anything beyond
+     * a double ('12345678901234567.89'): the digits go to the API untouched (COV15-04).
      *
-     * @param array<string,mixed> $order
-     * @return array<string,mixed>
+     * @param array<array-key,mixed> $order
+     * @return array<array-key,mixed>
      */
     private static function exactDecimalFields(array $order): array
     {
         foreach ($order as $key => $value) {
-            if (is_float($value) && is_string($key) && preg_match('/(qty|quantity|price|amount|notional|value|fee|commission|rate)$/i', $key) === 1 && is_finite($value)) {
+            if (is_float($value)) {
+                if (!is_finite($value)) {
+                    throw new \InvalidArgumentException(sprintf('order field %s is not a finite decimal amount', (string) $key));
+                }
                 $order[$key] = DecimalText::fromNumber($value);
+            } elseif (is_array($value)) {
+                $order[$key] = self::exactDecimalFields($value);
             }
         }
         return $order;

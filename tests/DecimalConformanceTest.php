@@ -168,7 +168,15 @@ final class DecimalConformanceTest extends TestCase
         self::assertSame($case['value'], $back['orderQty']);
     }
 
-    public function testFloatOrderFieldsBecomeShortestTextNotSerializePrecision(): void
+    /** @return iterable<string,array{0:array<string,mixed>}> */
+    public static function floatCases(): iterable
+    {
+        foreach (self::vectors()['serialize_float'] as $case) {
+            yield $case['name'] => [$case];
+        }
+    }
+
+    private function sendOrder(array $order): string
     {
         $captured = null;
         $handler = function (RequestInterface $r, array $o) use (&$captured) {
@@ -177,9 +185,45 @@ final class DecimalConformanceTest extends TestCase
         };
         $c = new FinaticServer('key_123', ['base_url' => 'https://api.test', 'handler' => $handler, 'max_retries' => 0]);
         try {
-            $c->placeOrder('acct_1', ['symbol' => 'AAPL', 'assetType' => 'equity', 'orderType' => 'limit', 'action' => 'buy', 'orderQty' => 1, 'price' => 187.25], 'idem-2');
+            $c->placeOrder('acct_1', $order, 'idem-2');
+        } catch (\InvalidArgumentException $e) {
+            throw $e;
         } catch (\Throwable) {
+            // the stub answer need not decode; only the request body matters
         }
-        self::assertStringContainsString('"price":"187.25"', (string) $captured);
+        self::assertIsString($captured);
+        return $captured;
+    }
+
+    /** @param array<string,mixed> $case */
+    #[DataProvider('floatCases')]
+    public function testNativeFloatIsSentAsItsShortestDigits(array $case): void
+    {
+        $d = (float) $case['double'];
+        $wire = $this->sendOrder(['symbol' => 'AAPL', 'orderType' => 'limit', 'orderQty' => $d, 'price' => $d, 'legs' => [['quantity' => $d]]]);
+        // This SDK writes decimals as JSON strings (the endpoint takes both); a float follows the same path.
+        $want = $case['expect_wire_number'];
+        self::assertStringContainsString('"price":"' . $want . '"', $wire);
+        self::assertStringContainsString('"orderQty":"' . $want . '"', $wire);
+        self::assertStringContainsString('"quantity":"' . $want . '"', $wire);
+    }
+
+    public function testNonFiniteFloatsAreRejected(): void
+    {
+        foreach (self::vectors()['serialize_float_reject'] as $text) {
+            $d = (float) $text;
+            try {
+                $this->sendOrder(['symbol' => 'AAPL', 'price' => $text === 'NaN' ? NAN : ($text === 'Infinity' ? INF : -INF)]);
+                self::fail("$text was not rejected");
+            } catch (\InvalidArgumentException) {
+                self::assertTrue(true);
+            }
+        }
+    }
+
+    public function testFloatOrderFieldsBecomeShortestTextNotSerializePrecision(): void
+    {
+        self::assertStringContainsString('"price":"187.25"', $this->sendOrder(['symbol' => 'AAPL', 'orderQty' => 1, 'price' => 187.25]));
+        self::assertStringNotContainsString('0.1000000000000000055511', $this->sendOrder(['symbol' => 'AAPL', 'price' => 0.1]));
     }
 }

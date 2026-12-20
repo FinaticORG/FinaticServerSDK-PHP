@@ -91,7 +91,8 @@ $finatic->cancelOrder($accountId, $orderId, idempotencyKey: FinaticServer::newId
 
 Prices and quantities are decimal strings (`'190.25'`, `'0.000000000000000001'`); the digits go to the API
 untouched, and responses give money back as exact text. Never build a price with float arithmetic (`0.1 + 0.2`);
-use `bcadd('0.1', '0.2', 2)` and friends.
+use `bcadd('0.1', '0.2', 2)` and friends. A PHP float is still accepted for compatibility and converted by its
+shortest round-trip digits (`0.1` is sent as `"0.1"`); `NaN`/`INF` throw.
 
 The order is a plain associative array sent as `{"order": ...}` with every key
 preserved, including provider-specific fields and `finaticInstrumentId` /
