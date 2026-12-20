@@ -36,6 +36,11 @@ final class DecimalText
     }
 
     /** "1.8725e+02" -> "187.25"; "-1e-18" -> "-0.000000000000000001". */
+    public static function fromScientific(string $scientific): string
+    {
+        return self::expand($scientific);
+    }
+
     private static function expand(string $scientific): string
     {
         [$mantissa, $exponent] = explode('e', strtolower($scientific));
