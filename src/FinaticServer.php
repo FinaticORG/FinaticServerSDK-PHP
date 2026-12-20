@@ -349,6 +349,25 @@ final class FinaticServer
     }
 
     /**
+     * Money-like order fields (orderQty, quantity, price, limitPrice, stopPrice, notional, amount ...) are sent as
+     * the exact decimal text. A string is kept as is; a PHP float (already binary) becomes its shortest round-trip
+     * text ("187.25") instead of json_encode's serialize_precision form. Pass strings for anything beyond a double
+     * ('12345678901234567.89'): the digits go to the API untouched (COV15-04).
+     *
+     * @param array<string,mixed> $order
+     * @return array<string,mixed>
+     */
+    private static function exactDecimalFields(array $order): array
+    {
+        foreach ($order as $key => $value) {
+            if (is_float($value) && is_string($key) && preg_match('/(qty|quantity|price|amount|notional|value|fee|commission|rate)$/i', $key) === 1 && is_finite($value)) {
+                $order[$key] = DecimalText::fromNumber($value);
+            }
+        }
+        return $order;
+    }
+
+    /**
      * Known assetType / asset_type values (including uppercase aliases such as OPTION) become the
      * lowercase wire value; unknown values pass through and the API decides. An Event Contract
      * order needs positionEffect "open" or "close" and fails here, before any request.
@@ -358,6 +377,7 @@ final class FinaticServer
      */
     private static function prepareOrderFields(array $order): array
     {
+        $order = self::exactDecimalFields($order);
         foreach (['assetType', 'asset_type'] as $key) {
             $wire = array_key_exists($key, $order) ? self::toOrderAssetTypeWire($order[$key]) : null;
             if ($wire !== null) {

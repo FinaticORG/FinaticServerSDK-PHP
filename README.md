@@ -82,12 +82,16 @@ $key = FinaticServer::newIdempotencyKey(); // store it with your order record
 $schema = FinaticServer::call(fn () => $finatic->accounts()->getOrderSchemas($accountId, 'place'));
 $result = $finatic->placeOrder(
     $accountId,
-    ['symbol' => 'AAPL', 'assetType' => 'equity', 'orderType' => 'market', 'action' => 'buy', 'orderQty' => 1, 'timeInForce' => 'day'],
+    ['symbol' => 'AAPL', 'assetType' => 'equity', 'orderType' => 'market', 'action' => 'buy', 'orderQty' => '1', 'timeInForce' => 'day'],
     idempotencyKey: $key,
 );
 $finatic->modifyOrder($accountId, $orderId, ['orderQty' => 2, 'price' => '190.25'], idempotencyKey: FinaticServer::newIdempotencyKey());
 $finatic->cancelOrder($accountId, $orderId, idempotencyKey: FinaticServer::newIdempotencyKey());
 ```
+
+Prices and quantities are decimal strings (`'190.25'`, `'0.000000000000000001'`); the digits go to the API
+untouched, and responses give money back as exact text. Never build a price with float arithmetic (`0.1 + 0.2`);
+use `bcadd('0.1', '0.2', 2)` and friends.
 
 The order is a plain associative array sent as `{"order": ...}` with every key
 preserved, including provider-specific fields and `finaticInstrumentId` /

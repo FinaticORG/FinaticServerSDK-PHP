@@ -51,3 +51,16 @@ if "DecimalText::fromNumber" not in text:
         raise SystemExit("post_generate: ObjectSerializer primitive branch not found")
     path.write_text(text.replace(old, new))
 PY
+
+# COV15-04: REST response bodies are decoded with ExactJson::decodeObject so a fractional money number reaches the
+# models as its exact text, never a binary float (json_decode() would round it before DecimalText saw it).
+python3 - <<'PY'
+import pathlib
+for path in list(pathlib.Path("src/Api").glob("*.php")) + [pathlib.Path("src/ObjectSerializer.php")]:
+    text = path.read_text()
+    fixed = text.replace("json_decode($content, false, 512, JSON_THROW_ON_ERROR)", "\\Finatic\\Server\\ExactJson::decodeObject($content, JSON_THROW_ON_ERROR)")
+    fixed = fixed.replace("json_decode($content);", "\\Finatic\\Server\\ExactJson::decodeObject($content);")
+    fixed = fixed.replace("is_string($data) ? json_decode($data) : $data", "is_string($data) ? \\Finatic\\Server\\ExactJson::decodeObject($data) : $data")
+    if fixed != text:
+        path.write_text(fixed)
+PY
