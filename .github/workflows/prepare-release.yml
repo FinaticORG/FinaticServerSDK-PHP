@@ -19,9 +19,9 @@ permissions:
 
 jobs:
   prepare:
-    uses: FinaticORG/.github/.github/workflows/sdk-prepare-release.yml@932428bb70fd7b99c52920ede9640ca9d455d971
+    uses: FinaticORG/.github/.github/workflows/sdk-prepare-release.yml@6ba415388bce8fa192f6e07a0b2e2e0fe1f7c394
     with:
-      tooling_ref: 932428bb70fd7b99c52920ede9640ca9d455d971
+      tooling_ref: 6ba415388bce8fa192f6e07a0b2e2e0fe1f7c394
       version: ${{ inputs.version }}
       toolchain: php
       toolchain_version: "8.3"
