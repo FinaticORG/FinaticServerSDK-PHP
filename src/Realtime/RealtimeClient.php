@@ -296,8 +296,8 @@ final class RealtimeClient
             }
             return;
         }
-        $base = $ticket['url'];
-        $url = $base . (str_contains($base, '?') ? '&' : '?') . 'ticket=' . rawurlencode($ticket['ticket']);
+        // The ticket goes in the first message, never in the URL (proxy and access logs).
+        $url = $ticket['url'];
         try {
             $this->socketFactory ??= self::defaultSocketFactory($this->websocketClass);
         } catch (\LogicException $e) {
@@ -306,7 +306,10 @@ final class RealtimeClient
         }
         try {
             $this->socket = ($this->socketFactory)($url);
+            $this->socket->send((string) json_encode(['type' => 'auth', 'ticket' => $ticket['ticket']]));
         } catch (\Throwable) {
+            $this->socket?->close(1000);
+            $this->socket = null;
             $this->scheduleReconnect(false);
             return;
         }

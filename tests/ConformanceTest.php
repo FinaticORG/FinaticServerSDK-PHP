@@ -22,8 +22,14 @@ final class ConformanceSocket implements RealtimeSocket
     public function __construct(private array $script)
     {
     }
+    /** @var list<string> */
+    public array $auth = [];
     public function send(string $text): void
     {
+        if ((json_decode($text, true)['type'] ?? null) === 'auth') {
+            $this->auth[] = $text;
+            return;
+        }
         $this->sent[] = $text;
     }
     public function receive(float $timeoutSeconds): string|int|null
@@ -282,17 +288,19 @@ final class ConformanceTest extends TestCase
         self::assertSame(self::vectors('realtime')['fatal_ticket_statuses'], $fatal->getValue());
 
         $urls = [];
-        $client = new RealtimeClient(fn () => ['ticket' => 'a b', 'url' => 'wss://rt.test/ws'], ['socket_factory' => function (string $url) use (&$urls, &$client) {
+        $socket = new ConformanceSocket([1000]);
+        $client = new RealtimeClient(fn () => ['ticket' => 'a b', 'url' => 'wss://rt.test/ws'], ['socket_factory' => function (string $url) use (&$urls, &$client, $socket) {
             $urls[] = $url;
             $client->close();
-            return new ConformanceSocket([1000]);
+            return $socket;
         }]);
         $client->subscribe(static function (array $m): void {
         });
         $client->run();
-        $q = [];
-        parse_str((string) parse_url($urls[0], PHP_URL_QUERY), $q);
-        self::assertSame('a b', $q[$c['ticket_query_parameter']]);
+        // The ticket now travels in the first auth message, not the URL; the vector
+        // parameter stays for the deprecated legacy path.
+        self::assertSame('wss://rt.test/ws', $urls[0]);
+        self::assertSame('a b', json_decode($socket->auth[0], true)['ticket']);
     }
 
     /** @return iterable<string,array{0:array<string,mixed>}> */

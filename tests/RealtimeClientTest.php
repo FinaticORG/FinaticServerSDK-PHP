@@ -18,12 +18,21 @@ final class FakeSocket implements RealtimeSocket
 {
     /** @var list<string> */
     public array $sent = [];
+    /** @var list<string> */
+    public array $auth = [];
     public bool $closed = false;
     /** @param list<string|int|callable> $script */
     public function __construct(private array $script, private \Closure $advance)
     {
     }
-    public function send(string $text): void { $this->sent[] = $text; }
+    public function send(string $text): void
+    {
+        if ((json_decode($text, true)['type'] ?? null) === 'auth') {
+            $this->auth[] = $text;
+            return;
+        }
+        $this->sent[] = $text;
+    }
     public function receive(float $timeoutSeconds): string|int|null
     {
         if ($this->script === []) {
@@ -150,7 +159,8 @@ final class RealtimeClientTest extends TestCase
         self::assertSame([['action' => 'refresh_via_rest', 'fromSequence' => 11, 'earliestSequence' => 20, 'latestSequence' => 30]], $gaps);
         self::assertSame(['connecting', 'open', 'closed'], $statuses);
         self::assertSame('closed', $client->status());
-        self::assertSame('wss://rt.test/ws?ticket=tk%201', $this->urls[0]);
+        self::assertSame('wss://rt.test/ws', $this->urls[0]);
+        self::assertSame('tk 1', json_decode($this->sockets[0]->auth[0], true)['ticket']);
         $frames = array_values(array_filter($this->sockets[0]->frames()));
         self::assertSame(['type' => 'subscribe', 'requestId' => 's1', 'subscriptionId' => 's1', 'eventTypes' => ['account.orders.updated'], 'accountIds' => ['acct_1']], $frames[0]);
         self::assertSame(['type' => 'subscribe', 'requestId' => 's2', 'subscriptionId' => 's2'], $frames[1]);
@@ -277,7 +287,7 @@ final class RealtimeClientTest extends TestCase
                         $fail = false;
                         throw new \RuntimeException('refused');
                     }
-                    self::assertSame('wss://x/y?a=1&ticket=t', $url);
+                    self::assertSame('wss://x/y?a=1', $url);
                     return new FakeSocket([1000], fn () => null);
                 },
                 'sleep' => fn (float $s) => $this->slept[] = $s,
@@ -407,7 +417,7 @@ final class RealtimeClientTest extends TestCase
         }]);
         $client->subscribe(fn () => null);
         $client->run();
-        self::assertSame(['wss://rt.test/ws?ticket=tk_1'], $this->urls);
+        self::assertSame(['wss://rt.test/ws'], $this->urls);
         self::assertSame('POST', $seen[0]->getMethod());
         self::assertSame('/api/v1/realtime/ticket', $seen[0]->getUri()->getPath());
         self::assertSame('sess_1', $seen[0]->getHeaderLine('x-session-id'));
