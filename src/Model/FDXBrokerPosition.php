@@ -60,37 +60,37 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
       */
     protected static array $openAPITypes = [
         'account_id' => 'string',
-        'asset_type' => '\Finatic\Server\Model\Assettype',
-        'average_buy_price' => '\Finatic\Server\Model\Averagebuyprice',
-        'average_sell_price' => '\Finatic\Server\Model\Averagesellprice',
+        'asset_type' => 'string',
+        'average_buy_price' => 'string',
+        'average_sell_price' => 'string',
         'broker_position_id' => 'string',
         'connection_id' => 'string',
-        'cost_basis' => '\Finatic\Server\Model\Costbasis',
-        'cost_basis_with_commission' => '\Finatic\Server\Model\Costbasiswithcommission',
-        'current_price' => '\Finatic\Server\Model\Currentprice',
+        'cost_basis' => 'string',
+        'cost_basis_with_commission' => 'string',
+        'current_price' => 'string',
         'id' => 'string',
         'instrument' => '\Finatic\Server\Model\FDXInstrumentDescriptor',
         'instrument_key' => 'string',
         'internal_account_id' => 'string',
-        'market_value' => '\Finatic\Server\Model\Marketvalue',
+        'market_value' => 'string',
         'metadata' => 'array<string,mixed>',
         'position_closed_at' => '\DateTime',
         'position_created_at' => '\DateTime',
         'position_group_id' => 'string',
         'position_updated_at' => '\DateTime',
         'price_source' => 'string',
-        'quantity' => '\Finatic\Server\Model\Quantity1',
-        'realized_profit_loss' => '\Finatic\Server\Model\Realizedprofitloss',
-        'realized_profit_loss_percent' => '\Finatic\Server\Model\Realizedprofitlosspercent',
-        'realized_profit_loss_with_commission' => '\Finatic\Server\Model\Realizedprofitlosswithcommission',
+        'quantity' => 'string',
+        'realized_profit_loss' => 'string',
+        'realized_profit_loss_percent' => 'string',
+        'realized_profit_loss_with_commission' => 'string',
         'security_id' => 'string',
-        'security_id_type' => '\Finatic\Server\Model\Securityidtype',
-        'side' => '\Finatic\Server\Model\Side1',
+        'security_id_type' => 'string',
+        'side' => 'string',
         'snapshot_date' => '\DateTime',
-        'status' => '\Finatic\Server\Model\Status1',
-        'units' => '\Finatic\Server\Model\Units',
-        'unrealized_profit_loss' => '\Finatic\Server\Model\Unrealizedprofitloss',
-        'unrealized_profit_loss_percent' => '\Finatic\Server\Model\Unrealizedprofitlosspercent'
+        'status' => 'string',
+        'units' => 'string',
+        'unrealized_profit_loss' => 'string',
+        'unrealized_profit_loss_percent' => 'string'
     ];
 
     /**
@@ -553,9 +553,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets asset_type
      *
-     * @return \Finatic\Server\Model\Assettype
+     * @return string
      */
-    public function getAssetType(): \Finatic\Server\Model\Assettype
+    public function getAssetType(): string
     {
         return $this->container['asset_type'];
     }
@@ -563,11 +563,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets asset_type
      *
-     * @param \Finatic\Server\Model\Assettype $asset_type asset_type
+     * @param string $asset_type Asset type Known values: EQUITY, OPTION, CRYPTO, FOREX, FUTURE, FUTURE_OPTION, BOND, CFD, EVENT_CONTRACT.
      *
      * @return $this
      */
-    public function setAssetType(\Finatic\Server\Model\Assettype $asset_type): static
+    public function setAssetType(string $asset_type): static
     {
         if (is_null($asset_type)) {
             throw new InvalidArgumentException('non-nullable asset_type cannot be null');
@@ -580,9 +580,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets average_buy_price
      *
-     * @return \Finatic\Server\Model\Averagebuyprice|null
+     * @return string|null
      */
-    public function getAverageBuyPrice(): ?\Finatic\Server\Model\Averagebuyprice
+    public function getAverageBuyPrice(): ?string
     {
         return $this->container['average_buy_price'];
     }
@@ -590,11 +590,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets average_buy_price
      *
-     * @param \Finatic\Server\Model\Averagebuyprice|null $average_buy_price average_buy_price
+     * @param string|null $average_buy_price average_buy_price
      *
      * @return $this
      */
-    public function setAverageBuyPrice(?\Finatic\Server\Model\Averagebuyprice $average_buy_price): static
+    public function setAverageBuyPrice(?string $average_buy_price): static
     {
         if (is_null($average_buy_price)) {
             array_push($this->openAPINullablesSetToNull, 'average_buy_price');
@@ -614,9 +614,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets average_sell_price
      *
-     * @return \Finatic\Server\Model\Averagesellprice|null
+     * @return string|null
      */
-    public function getAverageSellPrice(): ?\Finatic\Server\Model\Averagesellprice
+    public function getAverageSellPrice(): ?string
     {
         return $this->container['average_sell_price'];
     }
@@ -624,11 +624,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets average_sell_price
      *
-     * @param \Finatic\Server\Model\Averagesellprice|null $average_sell_price average_sell_price
+     * @param string|null $average_sell_price average_sell_price
      *
      * @return $this
      */
-    public function setAverageSellPrice(?\Finatic\Server\Model\Averagesellprice $average_sell_price): static
+    public function setAverageSellPrice(?string $average_sell_price): static
     {
         if (is_null($average_sell_price)) {
             array_push($this->openAPINullablesSetToNull, 'average_sell_price');
@@ -709,9 +709,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets cost_basis
      *
-     * @return \Finatic\Server\Model\Costbasis|null
+     * @return string|null
      */
-    public function getCostBasis(): ?\Finatic\Server\Model\Costbasis
+    public function getCostBasis(): ?string
     {
         return $this->container['cost_basis'];
     }
@@ -719,11 +719,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets cost_basis
      *
-     * @param \Finatic\Server\Model\Costbasis|null $cost_basis cost_basis
+     * @param string|null $cost_basis cost_basis
      *
      * @return $this
      */
-    public function setCostBasis(?\Finatic\Server\Model\Costbasis $cost_basis): static
+    public function setCostBasis(?string $cost_basis): static
     {
         if (is_null($cost_basis)) {
             array_push($this->openAPINullablesSetToNull, 'cost_basis');
@@ -743,9 +743,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets cost_basis_with_commission
      *
-     * @return \Finatic\Server\Model\Costbasiswithcommission|null
+     * @return string|null
      */
-    public function getCostBasisWithCommission(): ?\Finatic\Server\Model\Costbasiswithcommission
+    public function getCostBasisWithCommission(): ?string
     {
         return $this->container['cost_basis_with_commission'];
     }
@@ -753,11 +753,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets cost_basis_with_commission
      *
-     * @param \Finatic\Server\Model\Costbasiswithcommission|null $cost_basis_with_commission cost_basis_with_commission
+     * @param string|null $cost_basis_with_commission cost_basis_with_commission
      *
      * @return $this
      */
-    public function setCostBasisWithCommission(?\Finatic\Server\Model\Costbasiswithcommission $cost_basis_with_commission): static
+    public function setCostBasisWithCommission(?string $cost_basis_with_commission): static
     {
         if (is_null($cost_basis_with_commission)) {
             array_push($this->openAPINullablesSetToNull, 'cost_basis_with_commission');
@@ -777,9 +777,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets current_price
      *
-     * @return \Finatic\Server\Model\Currentprice|null
+     * @return string|null
      */
-    public function getCurrentPrice(): ?\Finatic\Server\Model\Currentprice
+    public function getCurrentPrice(): ?string
     {
         return $this->container['current_price'];
     }
@@ -787,11 +787,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets current_price
      *
-     * @param \Finatic\Server\Model\Currentprice|null $current_price current_price
+     * @param string|null $current_price current_price
      *
      * @return $this
      */
-    public function setCurrentPrice(?\Finatic\Server\Model\Currentprice $current_price): static
+    public function setCurrentPrice(?string $current_price): static
     {
         if (is_null($current_price)) {
             array_push($this->openAPINullablesSetToNull, 'current_price');
@@ -940,9 +940,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets market_value
      *
-     * @return \Finatic\Server\Model\Marketvalue|null
+     * @return string|null
      */
-    public function getMarketValue(): ?\Finatic\Server\Model\Marketvalue
+    public function getMarketValue(): ?string
     {
         return $this->container['market_value'];
     }
@@ -950,11 +950,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets market_value
      *
-     * @param \Finatic\Server\Model\Marketvalue|null $market_value market_value
+     * @param string|null $market_value market_value
      *
      * @return $this
      */
-    public function setMarketValue(?\Finatic\Server\Model\Marketvalue $market_value): static
+    public function setMarketValue(?string $market_value): static
     {
         if (is_null($market_value)) {
             array_push($this->openAPINullablesSetToNull, 'market_value');
@@ -1178,9 +1178,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets quantity
      *
-     * @return \Finatic\Server\Model\Quantity1
+     * @return string
      */
-    public function getQuantity(): \Finatic\Server\Model\Quantity1
+    public function getQuantity(): string
     {
         return $this->container['quantity'];
     }
@@ -1188,11 +1188,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets quantity
      *
-     * @param \Finatic\Server\Model\Quantity1 $quantity quantity
+     * @param string $quantity Current position quantity (can be negative for short)
      *
      * @return $this
      */
-    public function setQuantity(\Finatic\Server\Model\Quantity1 $quantity): static
+    public function setQuantity(string $quantity): static
     {
         if (is_null($quantity)) {
             throw new InvalidArgumentException('non-nullable quantity cannot be null');
@@ -1205,9 +1205,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets realized_profit_loss
      *
-     * @return \Finatic\Server\Model\Realizedprofitloss|null
+     * @return string|null
      */
-    public function getRealizedProfitLoss(): ?\Finatic\Server\Model\Realizedprofitloss
+    public function getRealizedProfitLoss(): ?string
     {
         return $this->container['realized_profit_loss'];
     }
@@ -1215,11 +1215,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets realized_profit_loss
      *
-     * @param \Finatic\Server\Model\Realizedprofitloss|null $realized_profit_loss realized_profit_loss
+     * @param string|null $realized_profit_loss realized_profit_loss
      *
      * @return $this
      */
-    public function setRealizedProfitLoss(?\Finatic\Server\Model\Realizedprofitloss $realized_profit_loss): static
+    public function setRealizedProfitLoss(?string $realized_profit_loss): static
     {
         if (is_null($realized_profit_loss)) {
             array_push($this->openAPINullablesSetToNull, 'realized_profit_loss');
@@ -1239,9 +1239,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets realized_profit_loss_percent
      *
-     * @return \Finatic\Server\Model\Realizedprofitlosspercent|null
+     * @return string|null
      */
-    public function getRealizedProfitLossPercent(): ?\Finatic\Server\Model\Realizedprofitlosspercent
+    public function getRealizedProfitLossPercent(): ?string
     {
         return $this->container['realized_profit_loss_percent'];
     }
@@ -1249,11 +1249,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets realized_profit_loss_percent
      *
-     * @param \Finatic\Server\Model\Realizedprofitlosspercent|null $realized_profit_loss_percent realized_profit_loss_percent
+     * @param string|null $realized_profit_loss_percent realized_profit_loss_percent
      *
      * @return $this
      */
-    public function setRealizedProfitLossPercent(?\Finatic\Server\Model\Realizedprofitlosspercent $realized_profit_loss_percent): static
+    public function setRealizedProfitLossPercent(?string $realized_profit_loss_percent): static
     {
         if (is_null($realized_profit_loss_percent)) {
             array_push($this->openAPINullablesSetToNull, 'realized_profit_loss_percent');
@@ -1273,9 +1273,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets realized_profit_loss_with_commission
      *
-     * @return \Finatic\Server\Model\Realizedprofitlosswithcommission|null
+     * @return string|null
      */
-    public function getRealizedProfitLossWithCommission(): ?\Finatic\Server\Model\Realizedprofitlosswithcommission
+    public function getRealizedProfitLossWithCommission(): ?string
     {
         return $this->container['realized_profit_loss_with_commission'];
     }
@@ -1283,11 +1283,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets realized_profit_loss_with_commission
      *
-     * @param \Finatic\Server\Model\Realizedprofitlosswithcommission|null $realized_profit_loss_with_commission realized_profit_loss_with_commission
+     * @param string|null $realized_profit_loss_with_commission realized_profit_loss_with_commission
      *
      * @return $this
      */
-    public function setRealizedProfitLossWithCommission(?\Finatic\Server\Model\Realizedprofitlosswithcommission $realized_profit_loss_with_commission): static
+    public function setRealizedProfitLossWithCommission(?string $realized_profit_loss_with_commission): static
     {
         if (is_null($realized_profit_loss_with_commission)) {
             array_push($this->openAPINullablesSetToNull, 'realized_profit_loss_with_commission');
@@ -1334,9 +1334,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets security_id_type
      *
-     * @return \Finatic\Server\Model\Securityidtype
+     * @return string
      */
-    public function getSecurityIdType(): \Finatic\Server\Model\Securityidtype
+    public function getSecurityIdType(): string
     {
         return $this->container['security_id_type'];
     }
@@ -1344,11 +1344,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets security_id_type
      *
-     * @param \Finatic\Server\Model\Securityidtype $security_id_type security_id_type
+     * @param string $security_id_type Security ID type (SYMBOL, CUSIP, ISIN, etc.) Known values: SYMBOL, CUSIP, ISIN, CONTRACT_CODE.
      *
      * @return $this
      */
-    public function setSecurityIdType(\Finatic\Server\Model\Securityidtype $security_id_type): static
+    public function setSecurityIdType(string $security_id_type): static
     {
         if (is_null($security_id_type)) {
             throw new InvalidArgumentException('non-nullable security_id_type cannot be null');
@@ -1361,9 +1361,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets side
      *
-     * @return \Finatic\Server\Model\Side1|null
+     * @return string|null
      */
-    public function getSide(): ?\Finatic\Server\Model\Side1
+    public function getSide(): ?string
     {
         return $this->container['side'];
     }
@@ -1371,11 +1371,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets side
      *
-     * @param \Finatic\Server\Model\Side1|null $side side
+     * @param string|null $side side
      *
      * @return $this
      */
-    public function setSide(?\Finatic\Server\Model\Side1 $side): static
+    public function setSide(?string $side): static
     {
         if (is_null($side)) {
             array_push($this->openAPINullablesSetToNull, 'side');
@@ -1429,9 +1429,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets status
      *
-     * @return \Finatic\Server\Model\Status1|null
+     * @return string|null
      */
-    public function getStatus(): ?\Finatic\Server\Model\Status1
+    public function getStatus(): ?string
     {
         return $this->container['status'];
     }
@@ -1439,11 +1439,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets status
      *
-     * @param \Finatic\Server\Model\Status1|null $status status
+     * @param string|null $status status
      *
      * @return $this
      */
-    public function setStatus(?\Finatic\Server\Model\Status1 $status): static
+    public function setStatus(?string $status): static
     {
         if (is_null($status)) {
             array_push($this->openAPINullablesSetToNull, 'status');
@@ -1463,9 +1463,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets units
      *
-     * @return \Finatic\Server\Model\Units|null
+     * @return string|null
      */
-    public function getUnits(): ?\Finatic\Server\Model\Units
+    public function getUnits(): ?string
     {
         return $this->container['units'];
     }
@@ -1473,11 +1473,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets units
      *
-     * @param \Finatic\Server\Model\Units|null $units units
+     * @param string|null $units units
      *
      * @return $this
      */
-    public function setUnits(?\Finatic\Server\Model\Units $units): static
+    public function setUnits(?string $units): static
     {
         if (is_null($units)) {
             array_push($this->openAPINullablesSetToNull, 'units');
@@ -1497,9 +1497,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets unrealized_profit_loss
      *
-     * @return \Finatic\Server\Model\Unrealizedprofitloss|null
+     * @return string|null
      */
-    public function getUnrealizedProfitLoss(): ?\Finatic\Server\Model\Unrealizedprofitloss
+    public function getUnrealizedProfitLoss(): ?string
     {
         return $this->container['unrealized_profit_loss'];
     }
@@ -1507,11 +1507,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets unrealized_profit_loss
      *
-     * @param \Finatic\Server\Model\Unrealizedprofitloss|null $unrealized_profit_loss unrealized_profit_loss
+     * @param string|null $unrealized_profit_loss unrealized_profit_loss
      *
      * @return $this
      */
-    public function setUnrealizedProfitLoss(?\Finatic\Server\Model\Unrealizedprofitloss $unrealized_profit_loss): static
+    public function setUnrealizedProfitLoss(?string $unrealized_profit_loss): static
     {
         if (is_null($unrealized_profit_loss)) {
             array_push($this->openAPINullablesSetToNull, 'unrealized_profit_loss');
@@ -1531,9 +1531,9 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets unrealized_profit_loss_percent
      *
-     * @return \Finatic\Server\Model\Unrealizedprofitlosspercent|null
+     * @return string|null
      */
-    public function getUnrealizedProfitLossPercent(): ?\Finatic\Server\Model\Unrealizedprofitlosspercent
+    public function getUnrealizedProfitLossPercent(): ?string
     {
         return $this->container['unrealized_profit_loss_percent'];
     }
@@ -1541,11 +1541,11 @@ class FDXBrokerPosition implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets unrealized_profit_loss_percent
      *
-     * @param \Finatic\Server\Model\Unrealizedprofitlosspercent|null $unrealized_profit_loss_percent unrealized_profit_loss_percent
+     * @param string|null $unrealized_profit_loss_percent unrealized_profit_loss_percent
      *
      * @return $this
      */
-    public function setUnrealizedProfitLossPercent(?\Finatic\Server\Model\Unrealizedprofitlosspercent $unrealized_profit_loss_percent): static
+    public function setUnrealizedProfitLossPercent(?string $unrealized_profit_loss_percent): static
     {
         if (is_null($unrealized_profit_loss_percent)) {
             array_push($this->openAPINullablesSetToNull, 'unrealized_profit_loss_percent');

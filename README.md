@@ -82,12 +82,18 @@ $key = FinaticServer::newIdempotencyKey(); // store it with your order record
 $schema = FinaticServer::call(fn () => $finatic->accounts()->getOrderSchemas($accountId, 'place'));
 $result = $finatic->placeOrder(
     $accountId,
-    ['symbol' => 'AAPL', 'assetType' => 'equity', 'orderType' => 'market', 'action' => 'buy', 'orderQty' => 1, 'timeInForce' => 'day'],
+    ['symbol' => 'AAPL', 'assetType' => 'equity', 'orderType' => 'market', 'action' => 'buy', 'orderQty' => '1', 'timeInForce' => 'day'],
     idempotencyKey: $key,
 );
-$finatic->modifyOrder($accountId, $orderId, ['limitPrice' => '190.25'], idempotencyKey: FinaticServer::newIdempotencyKey());
+$finatic->modifyOrder($accountId, $orderId, ['orderQty' => 2, 'price' => '190.25'], idempotencyKey: FinaticServer::newIdempotencyKey());
 $finatic->cancelOrder($accountId, $orderId, idempotencyKey: FinaticServer::newIdempotencyKey());
 ```
+
+Prices and quantities are decimal strings (`'190.25'`, `'0.000000000000000001'`); the digits go to the API
+untouched, and responses give money back as exact text. Never build a price with float arithmetic (`0.1 + 0.2`);
+use `bcadd('0.1', '0.2', 2)` and friends. A PHP float is still accepted for compatibility and converted by its
+shortest round-trip digits (`0.1` is sent as the number `0.1`); `NaN`/`INF` throw. Amounts are written as exact JSON
+numbers, never quoted text.
 
 The order is a plain associative array sent as `{"order": ...}` with every key
 preserved, including provider-specific fields and `finaticInstrumentId` /
@@ -137,22 +143,29 @@ echo $event->eventType, ' ', $event->eventId;
   `$request->getHeaders()`; names are matched case-insensitively.
 - **Deduplicate on `eventId`.** Delivery is at-least-once: retries and
   redeliveries send the same `eventId` and `createdAt`.
-- **Replay window.** The `Finatic-Timestamp` header is not signed, so the
-  window is measured from the signed body's `createdAt` (300 seconds by
-  default, either direction). Pass `null` (or `0`) as `$toleranceSeconds` for a manual redelivery of an old event and rely on
-  `eventId` deduplication.
+- **Signing (v2) and replay window.** Each delivery carries a signed send-time
+  timestamp: `Finatic-Signature-Timestamp` (Unix seconds of this attempt) and
+  `Finatic-Signature-V2: v2=<hex>`, an HMAC-SHA256 of `"<timestamp>.<raw body>"`.
+  The window (300 seconds by default, either direction) is checked against that
+  signed send time, never against the event time, so a late or backlog delivery
+  is still accepted. Pass `null` (or `0`) as `$toleranceSeconds` to skip it. The
+  legacy `Finatic-Signature: sha256=<hex>` header is still sent and is verified
+  when a delivery has no v2 headers (no window applies then). A delivery with
+  only one of the two v2 headers is rejected.
+- **Secret rotation.** `$secret` may be a list:
+  `Webhooks::verify($body, $headers, [$newSecret, $oldSecret])`. A delivery is
+  accepted if any listed secret matches any signature entry (during a rotation
+  Finatic sends one entry per active secret).
 - Failure reasons are stable: `missing_signature`, `invalid_signature_format`,
-  `signature_mismatch`, `invalid_payload`, `missing_timestamp`,
-  `timestamp_outside_tolerance`.
+  `signature_mismatch`, `invalid_payload`, `timestamp_outside_tolerance`.
 - An `eventType` newer than this SDK is accepted (`$event->isKnownEventType()`
-  is then false); unknown fields stay in `$event->raw`. Grouped-sync events
-  (`account.orders.updated`, `account.transactions.updated`) carry the decoded
-  `FDXSyncSummaryData` in `$event->syncSummary`; `Webhooks::decodeGroupedSync()`
-  decodes an already-parsed body.
+  is then false); unknown fields stay in `$event->raw`, and `$event->data` is the
+  decoded body data whatever its shape.
+  The summary events (`account.orders.updated`, `account.transactions.updated`) no longer exist: use the per-item `order.*` and `account.transaction.created` events, and `account.sync.succeeded` for the first sync.
 
 The tests verify deliveries signed by the Finatic webhook sender
-(`tests/fixtures/webhook-signature-fixtures.json`, shared with the Python, Node
-and Go SDKs).
+(`tests/fixtures/webhook-signature-fixtures.json`, byte-identical in all server
+SDKs).
 
 ## Errors and retries
 
@@ -192,8 +205,8 @@ foreach (Pagination::paginate(fn (?string $token) => $api->listOrders('acct_123'
 ```
 
 Errors surface as `FinaticApiException`. The ready-made
-`iterateOrders`, `iteratePositions`, `iterateBalances`, `iterateTransactions`
-and `iterateAccountResource` are generators that follow
+`iterateOrders`, `iteratePositions`, `iterateBalances` and `iterateTransactions`
+are generators that follow
 `meta.next_page_token`; `iterateOrderFills` follows `meta.next_offset`.
 Iteration stops on a repeated token or a non-advancing offset.
 
@@ -213,7 +226,7 @@ $rt->onResumeGap(fn (array $gap) => reloadFromRest());
 $rt->onError(fn ($e) => error_log($e->getMessage()));
 $sub = $rt->subscribe(function (array $m) {
     echo $m['sequence'], ' ', $m['event']['eventType'], "\n"; // $m['event'] is the webhook body
-}, ['account.orders.updated'], ['acct_123']); // events and accounts are optional filters
+}, ['order.created'], ['acct_123']); // events and accounts are optional filters
 $rt->run(); // blocks; call $rt->close() from a handler to stop
 ```
 
@@ -237,7 +250,17 @@ can tell which SDK versions are in use. It carries no user data.
 | `src/FinaticServer.php`, `Session.php`, `PortalUrl.php`, `RetryMiddleware.php`, `Pagination.php`, `FinaticApiException.php`, `Realtime/`, `Webhooks.php`, `WebhookEvent.php`, `Version.php` | Hand-written client, retries, iterators, webhook verification |
 | `src/Api/`, `src/Model/`, `src/Configuration.php`, `src/ObjectSerializer.php`, ... | Generated from the FinaticAPI OpenAPI contract (openapi-generator 7.18.0, `php-nextgen`) |
 | `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated server spec |
-| `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |
+| `scripts/` | `generate.sh`, `tooling.sh` (shared sdk-tooling: curate, drift, pull, version, changelog) |
+
+## Hand-written vs generated files
+
+| Kind | Files |
+|------|-------|
+| Hand-written (edit these) | `src/`: `FinaticServer`, `Session`, `PortalUrl`, `RetryMiddleware`, `Pagination`, `PaginationException`, `FinaticApiException`, `Realtime/*`, `Webhooks`, `WebhookEvent`, `WebhookEventTypes`, `WebhookVerificationException`, `DecimalFields`, `DecimalText`, `ExactJson`, `Version` |
+| Generated from the FinaticAPI OpenAPI contract (do not edit; regenerate with `scripts/generate.sh`) | `src/{Api,Model}/**`, `ApiException`, `Configuration`, `FormDataProcessor`, `HeaderSelector`, `ObjectSerializer` |
+| Pinned spec | `spec/` (artifact, provenance, curated server spec) |
+
+`.gitattributes` marks the generated paths `linguist-generated`, so GitHub collapses them in diffs and leaves them out of language statistics. Keep it in step with this table when generated paths change.
 
 ## Common commands
 
@@ -245,7 +268,7 @@ can tell which SDK versions are in use. It carries no user data.
 |------|---------|
 | Test | `composer install && vendor/bin/phpunit` |
 | Regenerate | `scripts/generate.sh` (needs Docker) |
-| Drift check | `scripts/check_drift.sh` |
+| Drift check | `scripts/tooling.sh check_drift` |
 | Smoke vs mock | `mock/run.sh server && php examples/smoke.php` |
 
 ## Documentation

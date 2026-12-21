@@ -18,12 +18,21 @@ final class FakeSocket implements RealtimeSocket
 {
     /** @var list<string> */
     public array $sent = [];
+    /** @var list<string> */
+    public array $auth = [];
     public bool $closed = false;
     /** @param list<string|int|callable> $script */
     public function __construct(private array $script, private \Closure $advance)
     {
     }
-    public function send(string $text): void { $this->sent[] = $text; }
+    public function send(string $text): void
+    {
+        if ((json_decode($text, true)['type'] ?? null) === 'auth') {
+            $this->auth[] = $text;
+            return;
+        }
+        $this->sent[] = $text;
+    }
     public function receive(float $timeoutSeconds): string|int|null
     {
         if ($this->script === []) {
@@ -83,7 +92,7 @@ final class RealtimeClientTest extends TestCase
 
     private static function event(string $sub, int $seq, string $id): string
     {
-        return (string) json_encode(['type' => 'event', 'subscriptionId' => $sub, 'sequence' => $seq, 'event' => ['eventId' => $id, 'eventType' => 'account.orders.updated']]);
+        return (string) json_encode(['type' => 'event', 'subscriptionId' => $sub, 'sequence' => $seq, 'event' => ['eventId' => $id, 'eventType' => 'order.created']]);
     }
 
     /**
@@ -140,7 +149,7 @@ final class RealtimeClientTest extends TestCase
                 throw new \RuntimeException('handler failed');
             }
             $got[] = [$m['subscriptionId'], $m['sequence'], $m['event']['eventId']];
-        }, ['account.orders.updated'], ['acct_1']);
+        }, ['order.created'], ['acct_1']);
         $client->subscribe(function (array $m) use (&$got) { $got[] = [$m['subscriptionId'], $m['sequence'], $m['event']['eventId']]; });
         $client->run();
 
@@ -150,10 +159,69 @@ final class RealtimeClientTest extends TestCase
         self::assertSame([['action' => 'refresh_via_rest', 'fromSequence' => 11, 'earliestSequence' => 20, 'latestSequence' => 30]], $gaps);
         self::assertSame(['connecting', 'open', 'closed'], $statuses);
         self::assertSame('closed', $client->status());
-        self::assertSame('wss://rt.test/ws?ticket=tk%201', $this->urls[0]);
+        self::assertSame('wss://rt.test/ws', $this->urls[0]);
+        self::assertSame('tk 1', json_decode($this->sockets[0]->auth[0], true)['ticket']);
         $frames = array_values(array_filter($this->sockets[0]->frames()));
-        self::assertSame(['type' => 'subscribe', 'requestId' => 's1', 'subscriptionId' => 's1', 'eventTypes' => ['account.orders.updated'], 'accountIds' => ['acct_1']], $frames[0]);
+        self::assertSame(['type' => 'subscribe', 'requestId' => 's1', 'subscriptionId' => 's1', 'eventTypes' => ['order.created'], 'accountIds' => ['acct_1']], $frames[0]);
         self::assertSame(['type' => 'subscribe', 'requestId' => 's2', 'subscriptionId' => 's2'], $frames[1]);
+    }
+
+    public function testEventsWithoutEventIdAreNotDeduped(): void
+    {
+        $noId = fn (int $seq) => (string) json_encode(['type' => 'event', 'subscriptionId' => 's1', 'sequence' => $seq, 'event' => ['eventType' => 'account.orders.updated']]);
+        $client = $this->client([[self::ready(), $noId(6), $noId(7), (string) json_encode(['type' => 'event', 'subscriptionId' => 's1', 'sequence' => 8, 'event' => ['eventId' => '']]), 1000]]);
+        $got = [];
+        $client->subscribe(function (array $m) use (&$got) { $got[] = $m['sequence']; });
+        $client->run();
+        self::assertSame([6, 7, 8], $got);
+    }
+
+    public function testEventDecimalsAreExactTextNotFloats(): void
+    {
+        $raw = '{"type":"event","subscriptionId":"s1","sequence":6,"event":{"eventId":"e1","quantity":0.1234567890123456789012,"big":12345678901234567890,"count":3,"note":"1.5"}}';
+        $client = $this->client([[self::ready(), $raw, 1000]]);
+        $got = [];
+        $client->subscribe(function (array $m) use (&$got) { $got = $m['event']; });
+        $client->run();
+        self::assertSame('0.1234567890123456789012', $got['quantity']);
+        self::assertSame('12345678901234567890', $got['big']);
+        self::assertSame(3, $got['count']);
+        self::assertSame('1.5', $got['note']);
+    }
+
+    public function testHandlerFailureIsReplayedOnResume(): void
+    {
+        $client = $this->client([
+            [self::ready(), self::event('s1', 6, 'e1'), self::event('s1', 7, 'boom'), 1006],
+            [self::ready(), self::event('s1', 7, 'boom'), 1000],
+        ]);
+        $fail = true;
+        $got = [];
+        $client->onError(fn () => null);
+        $client->subscribe(function (array $m) use (&$got, &$fail) {
+            if ($m['event']['eventId'] === 'boom' && $fail) {
+                $fail = false;
+                throw new \RuntimeException('handler failed');
+            }
+            $got[] = $m['event']['eventId'];
+        });
+        $client->run();
+        self::assertContains(['type' => 'resume', 'fromSequence' => 6], $this->sockets[1]->frames(), 'the failed event is not the resume position');
+        self::assertSame(['e1', 'boom'], $got, 'the failed event is not marked as seen');
+    }
+
+    public function testNoReadyFrameReconnects(): void
+    {
+        $client = $this->client([[], [self::ready(), 1000]]);
+        $client->subscribe(fn () => null);
+        $statuses = [];
+        $client->onStatusChange(function (string $s) use (&$statuses) { $statuses[] = $s; });
+        $start = $this->clock;
+        $client->run();
+        self::assertSame(2, $this->tickets);
+        self::assertGreaterThanOrEqual($start + 60.0, $this->clock, 'waits two heartbeats for ready');
+        self::assertLessThan($start + 61.0, $this->clock);
+        self::assertSame(['connecting', 'reconnecting', 'open', 'closed'], $statuses);
     }
 
     public function testReconnectGetsNewTicketAndResumes(): void
@@ -232,7 +300,7 @@ final class RealtimeClientTest extends TestCase
                         $fail = false;
                         throw new \RuntimeException('refused');
                     }
-                    self::assertSame('wss://x/y?a=1&ticket=t', $url);
+                    self::assertSame('wss://x/y?a=1', $url);
                     return new FakeSocket([1000], fn () => null);
                 },
                 'sleep' => fn (float $s) => $this->slept[] = $s,
@@ -362,15 +430,69 @@ final class RealtimeClientTest extends TestCase
         }]);
         $client->subscribe(fn () => null);
         $client->run();
-        self::assertSame(['wss://rt.test/ws?ticket=tk_1'], $this->urls);
+        self::assertSame(['wss://rt.test/ws'], $this->urls);
         self::assertSame('POST', $seen[0]->getMethod());
         self::assertSame('/api/v1/realtime/ticket', $seen[0]->getUri()->getPath());
         self::assertSame('sess_1', $seen[0]->getHeaderLine('x-session-id'));
     }
 
+    public function testFramesPastTheServerLimitWaitInOrder(): void
+    {
+        $counts = [];
+        $client = $this->client([[
+            self::ready(['limits' => ['maxMessagesPerSecond' => 2]]),
+            function () use (&$counts) { $counts[] = count($this->sockets[0]->sent); return null; },
+            function () { $this->clock += 1.06; return null; },
+            function () use (&$counts) { $counts[] = count($this->sockets[0]->sent); return null; },
+            1000,
+        ]]);
+        foreach (['s1', 's2', 's3'] as $ignored) {
+            $client->subscribe(fn () => null);
+        }
+        $client->run();
+        // Two frames fit in the first second; the third waits for the window (plus margin) to pass.
+        self::assertSame([2, 3], $counts);
+        self::assertSame(['s1', 's2', 's3'], array_column($this->sockets[0]->frames(), 'subscriptionId'));
+    }
+
+    public function testResumeGapWithNothingBufferedHasANullEarliestSequence(): void
+    {
+        $client = $this->client([[
+            self::ready(),
+            (string) json_encode(['type' => 'resume_gap', 'fromSequence' => 7, 'earliestSequence' => null, 'latestSequence' => 9]),
+            (string) json_encode(['type' => 'resume_gap', 'fromSequence' => 7, 'earliestSequence' => 'x', 'latestSequence' => 9]),
+            1000,
+        ]]);
+        $gaps = [];
+        $client->onResumeGap(function (array $g) use (&$gaps) { $gaps[] = $g; });
+        $client->subscribe(fn () => null);
+        $client->run();
+        self::assertSame([['action' => 'refresh_via_rest', 'fromSequence' => 7, 'earliestSequence' => null, 'latestSequence' => 9]], $gaps);
+    }
+
+    public function testMalformedEventsAreIgnoredWholeAndDoNotMoveThePosition(): void
+    {
+        $got = [];
+        $bad = [
+            ['type' => 'event', 'subscriptionId' => 's1', 'sequence' => 'x', 'event' => ['eventId' => 'b1']],
+            ['type' => 'event', 'subscriptionId' => 's1', 'sequence' => 99, 'event' => 'not an object'],
+            ['type' => 'event', 'subscriptionId' => 's1', 'sequence' => true, 'event' => ['eventId' => 'b3']],
+            ['type' => 'event', 'sequence' => 98, 'event' => ['eventId' => 'b4']],
+        ];
+        $client = $this->client([
+            [self::ready(), ...array_map(fn ($f) => (string) json_encode($f), $bad), self::event('s1', 6, 'e1'), 1006],
+            [self::ready(), 1000],
+        ]);
+        $client->subscribe(function (array $m) use (&$got) { $got[] = $m['event']['eventId']; });
+        $client->run();
+        self::assertSame(['e1'], $got);
+        $resume = array_values(array_filter($this->sockets[1]->frames(), fn ($f) => $f['type'] === 'resume'));
+        self::assertSame(6, $resume[0]['fromSequence']);
+    }
+
     public function testMissingWebsocketLibraryIsAFatalError(): void
     {
-        $client = new RealtimeClient(fn () => ['ticket' => 't', 'url' => 'wss://rt.test/ws'], []);
+        $client = new RealtimeClient(fn () => ['ticket' => 't', 'url' => 'wss://rt.test/ws'], ['websocket_class' => '\\Missing\\WebSocketClient']);
         $client->subscribe(fn () => null);
         $client->run();
         self::assertSame(RealtimeClient::STATUS_ERROR, $client->status());

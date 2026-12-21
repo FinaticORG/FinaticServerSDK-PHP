@@ -6,6 +6,7 @@ namespace Finatic\Server\Tests;
 use Finatic\Server\ApiException;
 use Finatic\Server\FinaticApiException;
 use Finatic\Server\Pagination;
+use Finatic\Server\PaginationException;
 use PHPUnit\Framework\TestCase;
 
 final class PaginationTest extends TestCase
@@ -60,22 +61,43 @@ final class PaginationTest extends TestCase
         self::assertSame([0, 2], $seen);
     }
 
-    public function testStopsOnRepeatedTokenEmptyTokenAndStuckOffset(): void
+    /** @return list<mixed> rows yielded before the PaginationException */
+    private static function rowsUntilError(\Generator $gen): array
+    {
+        $got = [];
+        try {
+            foreach ($gen as $row) {
+                $got[] = $row;
+            }
+        } catch (PaginationException) {
+            return $got;
+        }
+        self::fail('expected a PaginationException');
+    }
+
+    public function testThrowsOnRepeatedMissingEmptyOrStuckCursor(): void
     {
         $calls = 0;
-        $repeat = fn () => self::page([1], ['has_more' => true, 'next_page_token' => 'same']);
-        self::assertCount(2, iterator_to_array(Pagination::paginate(function (?string $t) use (&$calls, $repeat) {
+        self::assertSame([1, 1], self::rowsUntilError(Pagination::paginate(function (?string $t) use (&$calls) {
             $calls++;
-            return $repeat();
-        }), false));
+            return self::page([1], ['has_more' => true, 'next_page_token' => 'same']);
+        })));
         self::assertSame(2, $calls);
-        self::assertCount(1, iterator_to_array(Pagination::paginate(fn () => self::page([1], ['has_more' => true, 'next_page_token' => ''])), false));
+        // A-B-A loop.
+        $tokens = ['a', 'b', 'a'];
         $calls = 0;
-        self::assertCount(2, iterator_to_array(Pagination::paginate(function (int $o) use (&$calls) {
+        self::assertCount(3, self::rowsUntilError(Pagination::paginate(function (?string $t) use (&$calls, $tokens) {
+            return self::page([1], ['has_more' => true, 'next_page_token' => $tokens[$calls++]]);
+        })));
+        self::assertSame([1], self::rowsUntilError(Pagination::paginate(fn () => self::page([1], ['has_more' => true, 'next_page_token' => '']))));
+        self::assertSame([1], self::rowsUntilError(Pagination::paginate(fn () => self::page([1], ['has_more' => true]))));
+        $calls = 0;
+        self::assertCount(2, self::rowsUntilError(Pagination::paginate(function (int $o) use (&$calls) {
             $calls++;
             return self::page([1], ['has_more' => true, 'next_offset' => 5]);
-        }, Pagination::OFFSET), false));
+        }, Pagination::OFFSET)));
         self::assertSame(2, $calls);
+        self::assertSame([1], self::rowsUntilError(Pagination::paginate(fn () => self::page([1], ['has_more' => true]), Pagination::OFFSET)));
     }
 
     public function testErrorMidWayAndBadMode(): void

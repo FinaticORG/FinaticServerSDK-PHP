@@ -64,8 +64,9 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         'instrument_id' => 'string',
         'key' => 'string',
         'positions' => 'int',
-        'value' => 'float',
-        'weight' => 'float'
+        'value' => 'string',
+        'value_source' => 'string',
+        'weight' => 'string'
     ];
 
     /**
@@ -80,6 +81,7 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         'key' => null,
         'positions' => null,
         'value' => null,
+        'value_source' => null,
         'weight' => null
     ];
 
@@ -95,6 +97,7 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         'key' => false,
         'positions' => false,
         'value' => false,
+        'value_source' => true,
         'weight' => true
     ];
 
@@ -190,6 +193,7 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         'key' => 'key',
         'positions' => 'positions',
         'value' => 'value',
+        'value_source' => 'valueSource',
         'weight' => 'weight'
     ];
 
@@ -205,6 +209,7 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         'key' => 'setKey',
         'positions' => 'setPositions',
         'value' => 'setValue',
+        'value_source' => 'setValueSource',
         'weight' => 'setWeight'
     ];
 
@@ -220,6 +225,7 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         'key' => 'getKey',
         'positions' => 'getPositions',
         'value' => 'getValue',
+        'value_source' => 'getValueSource',
         'weight' => 'getWeight'
     ];
 
@@ -264,6 +270,21 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         return self::$openAPIModelName;
     }
 
+    public const VALUE_SOURCE_BROKER = 'broker';
+    public const VALUE_SOURCE_CALCULATED = 'calculated';
+
+    /**
+     * Gets allowable values of the enum
+     *
+     * @return string[]
+     */
+    public static function getValueSourceAllowableValues()
+    {
+        return [
+            self::VALUE_SOURCE_BROKER,
+            self::VALUE_SOURCE_CALCULATED,
+        ];
+    }
 
     /**
      * Associative array for storing property values
@@ -285,6 +306,7 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         $this->setIfExists('key', $data ?? [], null);
         $this->setIfExists('positions', $data ?? [], null);
         $this->setIfExists('value', $data ?? [], null);
+        $this->setIfExists('value_source', $data ?? [], null);
         $this->setIfExists('weight', $data ?? [], null);
     }
 
@@ -324,6 +346,15 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         if ($this->container['value'] === null) {
             $invalidProperties[] = "'value' can't be null";
         }
+        $allowedValues = self::getValueSourceAllowableValues();
+        if (!is_null($this->container['value_source']) && !in_array($this->container['value_source'], $allowedValues, true)) {
+            $invalidProperties[] = sprintf(
+                "invalid value '%s' for 'value_source', must be one of '%s'",
+                $this->container['value_source'],
+                implode("', '", $allowedValues)
+            );
+        }
+
         if ($this->container['weight'] === null) {
             $invalidProperties[] = "'weight' can't be null";
         }
@@ -501,9 +532,9 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets value
      *
-     * @return float
+     * @return string
      */
-    public function getValue(): float
+    public function getValue(): string
     {
         return $this->container['value'];
     }
@@ -511,11 +542,11 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets value
      *
-     * @param float $value Broker-reported value of the slice.
+     * @param string $value Broker-reported value of the slice.
      *
      * @return $this
      */
-    public function setValue(float $value): static
+    public function setValue(string $value): static
     {
         if (is_null($value)) {
             throw new InvalidArgumentException('non-nullable value cannot be null');
@@ -526,11 +557,55 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
     }
 
     /**
+     * Gets value_source
+     *
+     * @return string|null
+     */
+    public function getValueSource(): ?string
+    {
+        return $this->container['value_source'];
+    }
+
+    /**
+     * Sets value_source
+     *
+     * @param string|null $value_source value_source
+     *
+     * @return $this
+     */
+    public function setValueSource(?string $value_source): static
+    {
+        if (is_null($value_source)) {
+            array_push($this->openAPINullablesSetToNull, 'value_source');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('value_source', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $allowedValues = self::getValueSourceAllowableValues();
+        if (!is_null($value_source) && !in_array($value_source, $allowedValues, true)) {
+            throw new InvalidArgumentException(
+                sprintf(
+                    "Invalid value '%s' for 'value_source', must be one of '%s'",
+                    $value_source,
+                    implode("', '", $allowedValues)
+                )
+            );
+        }
+        $this->container['value_source'] = $value_source;
+
+        return $this;
+    }
+
+    /**
      * Gets weight
      *
-     * @return float
+     * @return string
      */
-    public function getWeight(): ?float
+    public function getWeight(): ?string
     {
         return $this->container['weight'];
     }
@@ -538,11 +613,11 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets weight
      *
-     * @param float $weight weight
+     * @param string $weight weight
      *
      * @return $this
      */
-    public function setWeight(?float $weight): static
+    public function setWeight(?string $weight): static
     {
         if (is_null($weight)) {
             array_push($this->openAPINullablesSetToNull, 'weight');

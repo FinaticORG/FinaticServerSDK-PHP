@@ -59,16 +59,16 @@ class PublicServiceHealth implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'fresh_connection_share' => 'float',
+        'fresh_connection_share' => 'string',
         'freshness_limit_seconds' => 'int',
         'freshness_window_seconds' => 'int',
-        'healthy_connection_share' => 'float',
+        'healthy_connection_share' => 'string',
         'measured_at' => '\DateTime',
         'reasons' => '\Finatic\Server\Model\ServiceReason[]',
         'status' => '\Finatic\Server\Model\HealthStatus',
         'status_label' => 'string',
-        'sync_success_rate1h' => 'float',
-        'sync_success_rate24h' => 'float'
+        'sync_success_rate1h' => 'string',
+        'sync_success_rate24h' => 'string'
     ];
 
     /**
@@ -394,9 +394,9 @@ class PublicServiceHealth implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets fresh_connection_share
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getFreshConnectionShare(): ?float
+    public function getFreshConnectionShare(): ?string
     {
         return $this->container['fresh_connection_share'];
     }
@@ -404,11 +404,11 @@ class PublicServiceHealth implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets fresh_connection_share
      *
-     * @param float|null $fresh_connection_share fresh_connection_share
+     * @param string|null $fresh_connection_share fresh_connection_share
      *
      * @return $this
      */
-    public function setFreshConnectionShare(?float $fresh_connection_share): static
+    public function setFreshConnectionShare(?string $fresh_connection_share): static
     {
         if (is_null($fresh_connection_share)) {
             array_push($this->openAPINullablesSetToNull, 'fresh_connection_share');
@@ -514,9 +514,9 @@ class PublicServiceHealth implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets healthy_connection_share
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getHealthyConnectionShare(): ?float
+    public function getHealthyConnectionShare(): ?string
     {
         return $this->container['healthy_connection_share'];
     }
@@ -524,11 +524,11 @@ class PublicServiceHealth implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets healthy_connection_share
      *
-     * @param float|null $healthy_connection_share healthy_connection_share
+     * @param string|null $healthy_connection_share healthy_connection_share
      *
      * @return $this
      */
-    public function setHealthyConnectionShare(?float $healthy_connection_share): static
+    public function setHealthyConnectionShare(?string $healthy_connection_share): static
     {
         if (is_null($healthy_connection_share)) {
             array_push($this->openAPINullablesSetToNull, 'healthy_connection_share');
@@ -671,9 +671,9 @@ class PublicServiceHealth implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets sync_success_rate1h
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getSyncSuccessRate1h(): ?float
+    public function getSyncSuccessRate1h(): ?string
     {
         return $this->container['sync_success_rate1h'];
     }
@@ -681,11 +681,11 @@ class PublicServiceHealth implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets sync_success_rate1h
      *
-     * @param float|null $sync_success_rate1h sync_success_rate1h
+     * @param string|null $sync_success_rate1h sync_success_rate1h
      *
      * @return $this
      */
-    public function setSyncSuccessRate1h(?float $sync_success_rate1h): static
+    public function setSyncSuccessRate1h(?string $sync_success_rate1h): static
     {
         if (is_null($sync_success_rate1h)) {
             array_push($this->openAPINullablesSetToNull, 'sync_success_rate1h');
@@ -713,9 +713,9 @@ class PublicServiceHealth implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets sync_success_rate24h
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getSyncSuccessRate24h(): ?float
+    public function getSyncSuccessRate24h(): ?string
     {
         return $this->container['sync_success_rate24h'];
     }
@@ -723,11 +723,11 @@ class PublicServiceHealth implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets sync_success_rate24h
      *
-     * @param float|null $sync_success_rate24h sync_success_rate24h
+     * @param string|null $sync_success_rate24h sync_success_rate24h
      *
      * @return $this
      */
-    public function setSyncSuccessRate24h(?float $sync_success_rate24h): static
+    public function setSyncSuccessRate24h(?string $sync_success_rate24h): static
     {
         if (is_null($sync_success_rate24h)) {
             array_push($this->openAPINullablesSetToNull, 'sync_success_rate24h');

@@ -62,22 +62,22 @@ class FDXBrokerOrder implements ModelInterface, ArrayAccess, JsonSerializable
         'account_id' => 'string',
         'broker_order_id' => 'string',
         'client_order_id' => 'string',
-        'commission' => '\Finatic\Server\Model\Commission',
+        'commission' => 'string',
         'connection_id' => 'string',
         'internal_account_id' => 'string',
         'legs' => '\Finatic\Server\Model\FDXOrderLeg[]',
         'metadata' => 'array<string,mixed>',
-        'order_class' => '\Finatic\Server\Model\Orderclass',
+        'order_class' => 'string',
         'order_created_at' => '\DateTime',
         'order_group_id' => 'string',
         'order_id' => 'string',
         'order_live_at' => '\DateTime',
         'order_terminal_at' => '\DateTime',
-        'order_type' => '\Finatic\Server\Model\Ordertype',
+        'order_type' => 'string',
         'order_updated_at' => '\DateTime',
         'state' => 'string',
-        'status' => '\Finatic\Server\Model\Status',
-        'time_in_force' => '\Finatic\Server\Model\Timeinforce1'
+        'status' => 'string',
+        'time_in_force' => 'string'
     ];
 
     /**
@@ -521,9 +521,9 @@ class FDXBrokerOrder implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets commission
      *
-     * @return \Finatic\Server\Model\Commission|null
+     * @return string|null
      */
-    public function getCommission(): ?\Finatic\Server\Model\Commission
+    public function getCommission(): ?string
     {
         return $this->container['commission'];
     }
@@ -531,11 +531,11 @@ class FDXBrokerOrder implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets commission
      *
-     * @param \Finatic\Server\Model\Commission|null $commission commission
+     * @param string|null $commission commission
      *
      * @return $this
      */
-    public function setCommission(?\Finatic\Server\Model\Commission $commission): static
+    public function setCommission(?string $commission): static
     {
         if (is_null($commission)) {
             array_push($this->openAPINullablesSetToNull, 'commission');
@@ -684,9 +684,9 @@ class FDXBrokerOrder implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets order_class
      *
-     * @return \Finatic\Server\Model\Orderclass|null
+     * @return string|null
      */
-    public function getOrderClass(): ?\Finatic\Server\Model\Orderclass
+    public function getOrderClass(): ?string
     {
         return $this->container['order_class'];
     }
@@ -694,11 +694,11 @@ class FDXBrokerOrder implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets order_class
      *
-     * @param \Finatic\Server\Model\Orderclass|null $order_class order_class
+     * @param string|null $order_class order_class
      *
      * @return $this
      */
-    public function setOrderClass(?\Finatic\Server\Model\Orderclass $order_class): static
+    public function setOrderClass(?string $order_class): static
     {
         if (is_null($order_class)) {
             array_push($this->openAPINullablesSetToNull, 'order_class');
@@ -881,9 +881,9 @@ class FDXBrokerOrder implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets order_type
      *
-     * @return \Finatic\Server\Model\Ordertype|null
+     * @return string|null
      */
-    public function getOrderType(): ?\Finatic\Server\Model\Ordertype
+    public function getOrderType(): ?string
     {
         return $this->container['order_type'];
     }
@@ -891,11 +891,11 @@ class FDXBrokerOrder implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets order_type
      *
-     * @param \Finatic\Server\Model\Ordertype|null $order_type order_type
+     * @param string|null $order_type order_type
      *
      * @return $this
      */
-    public function setOrderType(?\Finatic\Server\Model\Ordertype $order_type): static
+    public function setOrderType(?string $order_type): static
     {
         if (is_null($order_type)) {
             array_push($this->openAPINullablesSetToNull, 'order_type');
@@ -983,9 +983,9 @@ class FDXBrokerOrder implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets status
      *
-     * @return \Finatic\Server\Model\Status
+     * @return string
      */
-    public function getStatus(): \Finatic\Server\Model\Status
+    public function getStatus(): string
     {
         return $this->container['status'];
     }
@@ -993,11 +993,11 @@ class FDXBrokerOrder implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets status
      *
-     * @param \Finatic\Server\Model\Status $status status
+     * @param string $status Order status Known values: CREATED, SUBMITTED, RECEIVED, NEW, PARTIALLY_FILLED, FILLED, PENDING_CANCEL, PENDING_REPLACE, CANCELLED, REPLACED, REJECTED, EXPIRED, ASSIGNED, EXERCISED, CORRECTED.
      *
      * @return $this
      */
-    public function setStatus(\Finatic\Server\Model\Status $status): static
+    public function setStatus(string $status): static
     {
         if (is_null($status)) {
             throw new InvalidArgumentException('non-nullable status cannot be null');
@@ -1010,9 +1010,9 @@ class FDXBrokerOrder implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets time_in_force
      *
-     * @return \Finatic\Server\Model\Timeinforce1|null
+     * @return string|null
      */
-    public function getTimeInForce(): ?\Finatic\Server\Model\Timeinforce1
+    public function getTimeInForce(): ?string
     {
         return $this->container['time_in_force'];
     }
@@ -1020,11 +1020,11 @@ class FDXBrokerOrder implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets time_in_force
      *
-     * @param \Finatic\Server\Model\Timeinforce1|null $time_in_force time_in_force
+     * @param string|null $time_in_force time_in_force
      *
      * @return $this
      */
-    public function setTimeInForce(?\Finatic\Server\Model\Timeinforce1 $time_in_force): static
+    public function setTimeInForce(?string $time_in_force): static
     {
         if (is_null($time_in_force)) {
             array_push($this->openAPINullablesSetToNull, 'time_in_force');

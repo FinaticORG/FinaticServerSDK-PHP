@@ -11,7 +11,9 @@ namespace Finatic\Server;
  *
  * Rows come from `success.data`; paging state from `success.meta`
  * (`has_more`, `next_page_token`, `next_offset`). Errors surface as
- * FinaticApiException.
+ * FinaticApiException; `has_more` with no usable cursor (missing, empty,
+ * repeated or non-advancing) throws PaginationException after the rows
+ * already fetched, instead of ending silently with a truncated listing.
  */
 final class Pagination
 {
@@ -30,6 +32,8 @@ final class Pagination
             throw new \InvalidArgumentException("Unknown pagination mode '$mode'.");
         }
         $cursor = $mode === self::OFFSET ? 0 : null;
+        /** @var array<string,true> $usedTokens */
+        $usedTokens = [];
         while (true) {
             $page = FinaticServer::call(fn () => $fetchPage($cursor));
             $success = $page->getSuccess();
@@ -43,14 +47,15 @@ final class Pagination
             if ($mode === self::OFFSET) {
                 $next = $meta['next_offset'] ?? null;
                 if (!is_int($next) || $next <= $cursor) {
-                    return;
+                    throw new PaginationException('The API reported more rows (has_more) but next_offset is missing or does not advance; the listing is incomplete.');
                 }
             } else {
                 $next = $meta['next_page_token'] ?? null;
-                // A repeated token would loop forever; stop instead.
-                if (!is_string($next) || $next === '' || $next === $cursor) {
-                    return;
+                // A missing or reused token would stop early or loop forever.
+                if (!is_string($next) || $next === '' || isset($usedTokens[$next])) {
+                    throw new PaginationException('The API reported more rows (has_more) but next_page_token is missing, empty or already used; the listing is incomplete.');
                 }
+                $usedTokens[$next] = true;
             }
             $cursor = $next;
         }

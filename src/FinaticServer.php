@@ -6,7 +6,6 @@ namespace Finatic\Server;
 
 use Finatic\Server\Api\AccountGrantsApi;
 use Finatic\Server\Api\AccountsApi;
-use Finatic\Server\Api\CompanyApi;
 use Finatic\Server\Api\IntegrationsApi;
 use Finatic\Server\Api\RealtimeApi;
 use Finatic\Server\Api\SessionApi;
@@ -71,6 +70,7 @@ final class FinaticServer
             static fn (RequestInterface $r): RequestInterface => $r->hasHeader('X-Finatic-Environment')
                 ? $r : $r->withHeader('X-Finatic-Environment', $environment)
         ), 'finatic_environment');
+        $stack->push(Middleware::mapRequest(static fn (RequestInterface $r): RequestInterface => self::unquoteDecimals($r)), 'finatic_decimals');
         $this->http = new Client(['handler' => $stack] + ($options['guzzle'] ?? []));
         $this->config = (new Configuration())
             ->setHost(rtrim((string) ($options['base_url'] ?? self::DEFAULT_BASE_URL), '/'))
@@ -122,7 +122,6 @@ final class FinaticServer
 
     public function accounts(): AccountsApi { return $this->api(AccountsApi::class); }
     public function accountGrants(): AccountGrantsApi { return $this->api(AccountGrantsApi::class); }
-    public function company(): CompanyApi { return $this->api(CompanyApi::class); }
     /** The generated realtime ticket operation (RealtimeClient uses it). */
     public function realtimeApi(): RealtimeApi { return $this->api(RealtimeApi::class); }
 
@@ -262,8 +261,9 @@ final class FinaticServer
 
     /**
      * Place an order. $order is the broker order payload as an associative array
-     * (symbol, quantity, side, orderType, ... plus any provider-specific field;
-     * fetch the shape with accounts()->getOrderSchemas()). It is sent as
+     * using the wire field names (symbol, assetType, orderType, action, orderQty,
+     * price, stopPrice, timeInForce, ... plus any provider-specific field; fetch
+     * the shape with accounts()->getOrderSchemas()). It is sent as
      * {"order": ...} with every key preserved. $idempotencyKey is required and
      * makes the call safe to retry.
      *
@@ -276,7 +276,8 @@ final class FinaticServer
     }
 
     /**
-     * Modify an order (same payload rules as placeOrder()).
+     * Modify an order (same payload rules as placeOrder()). Send only the fields
+     * that change, by their wire names, e.g. ['orderQty' => 2, 'price' => '190.25'].
      *
      * @param array<string,mixed> $order
      */
@@ -316,11 +317,135 @@ final class FinaticServer
         if ($order === [] || array_is_list($order)) {
             throw new \InvalidArgumentException('The order payload must be a non-empty associative array.');
         }
-        $body = new AccountOrderCommandRequest(['order' => $order]);
+        $body = new AccountOrderCommandRequest(['order' => self::prepareOrderFields($order)]);
         if ($broker !== null) {
             $body->setBroker($broker);
         }
         return $body;
+    }
+
+    /** Canonical lowercase asset types the order API accepts (the wire contract). */
+    public const ORDER_ASSET_TYPES = ['equity', 'equity_option', 'crypto', 'future', 'future_option', 'forex', 'bond', 'cfd', 'event_contract'];
+
+    /** Deprecated uppercase read-model names mapped to the wire value; accepted on input, never sent. */
+    public const ORDER_ASSET_TYPE_ALIASES = [
+        'EQUITY' => 'equity', 'OPTION' => 'equity_option', 'CRYPTO' => 'crypto', 'FOREX' => 'forex',
+        'FUTURE' => 'future', 'FUTURE_OPTION' => 'future_option', 'BOND' => 'bond', 'CFD' => 'cfd',
+        'EVENT_CONTRACT' => 'event_contract',
+    ];
+
+    /** The canonical wire asset type for a canonical value or uppercase alias, or null when unknown. */
+    public static function toOrderAssetTypeWire(mixed $value): ?string
+    {
+        if (!is_string($value)) {
+            return null;
+        }
+        $trimmed = trim($value);
+        $alias = self::ORDER_ASSET_TYPE_ALIASES[strtoupper($trimmed)] ?? null;
+        if ($alias !== null) {
+            return $alias;
+        }
+        $lower = strtolower($trimmed);
+        return in_array($lower, self::ORDER_ASSET_TYPES, true) ? $lower : null;
+    }
+
+    /**
+     * Order inputs take a decimal string, an int, or for compatibility a PHP float. Amounts go out as exact JSON
+     * number literals (the order schema types them as numbers), never as quoted text. A float (already binary)
+     * becomes its shortest round-trip digits in plain notation ("0.1", "187.25", "0.0000001"), never
+     * json_encode's serialize_precision form and never the binary expansion; NaN and INF are rejected with an
+     * InvalidArgumentException. Every float in an order body is converted (nested legs included). A string under
+     * a decimal field name (the shared list in DecimalFields) that is a plain decimal keeps its digits and is
+     * written as a number; pass strings for anything beyond a double ('12345678901234567.89') (COV15-04).
+     *
+     * json_encode cannot emit a raw number token, so the amount travels as a marker string with a secret
+     * per-process token, and the request middleware writes the digits unquoted (see unquoteDecimals()).
+     *
+     * @param array<array-key,mixed> $order
+     * @return array<array-key,mixed>
+     */
+    private static function exactDecimalFields(array $order, ?string $key = null): array
+    {
+        foreach ($order as $name => $value) {
+            $field = is_string($name) ? $name : $key;
+            if (is_float($value)) {
+                if (!is_finite($value)) {
+                    throw new \InvalidArgumentException(sprintf('order field %s is not a finite decimal amount', (string) $field));
+                }
+                $order[$name] = self::decimalMarker(DecimalText::fromNumber($value));
+            } elseif (is_string($value) && $field !== null && self::isDecimalField($field) && preg_match(self::DECIMAL_TEXT, $value) === 1) {
+                $order[$name] = self::decimalMarker(DecimalText::fromScientific(stripos($value, 'e') === false ? $value . 'e0' : $value));
+            } elseif (is_int($value) && $field !== null && self::isDecimalField($field)) {
+                $order[$name] = $value;
+            } elseif (is_array($value)) {
+                $order[$name] = self::exactDecimalFields($value, is_string($name) ? $name : $key);
+            }
+        }
+        return $order;
+    }
+
+    private const DECIMAL_TEXT = '/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/';
+
+    private static ?string $decimalToken = null;
+
+    private static function token(): string
+    {
+        return self::$decimalToken ??= bin2hex(random_bytes(12));
+    }
+
+    private static function decimalMarker(string $digits): string
+    {
+        return 'finatic-dec:' . self::token() . ':' . $digits;
+    }
+
+    private static function isDecimalField(string $name): bool
+    {
+        static $set = null;
+        $set ??= array_flip(array_map(static fn (string $n): string => strtolower(str_replace('_', '', $n)), DecimalFields::NAMES));
+        return isset($set[strtolower(str_replace('_', '', $name))]);
+    }
+
+    /** Rewrites the decimal markers of an outgoing JSON body into bare number tokens. */
+    private static function unquoteDecimals(RequestInterface $request): RequestInterface
+    {
+        $body = (string) $request->getBody();
+        if (self::$decimalToken === null || !str_contains($body, 'finatic-dec:' . self::$decimalToken . ':')) {
+            return $request;
+        }
+        $out = preg_replace('/"finatic-dec:' . self::$decimalToken . ':(-?\d+(?:\.\d+)?)"/', '$1', $body);
+        if ($out === null) {
+            return $request;
+        }
+        return $request->withBody(\GuzzleHttp\Psr7\Utils::streamFor($out))->withHeader('Content-Length', (string) strlen($out));
+    }
+
+    /**
+     * Known assetType / asset_type values (including uppercase aliases such as OPTION) become the
+     * lowercase wire value; unknown values pass through and the API decides. An Event Contract
+     * order needs positionEffect "open" or "close" and fails here, before any request.
+     *
+     * @param array<string,mixed> $order
+     * @return array<string,mixed>
+     */
+    private static function prepareOrderFields(array $order): array
+    {
+        $order = self::exactDecimalFields($order);
+        foreach (['assetType', 'asset_type'] as $key) {
+            $wire = array_key_exists($key, $order) ? self::toOrderAssetTypeWire($order[$key]) : null;
+            if ($wire !== null) {
+                $order[$key] = $wire;
+            }
+        }
+        $assetKey = array_key_exists('assetType', $order) ? 'assetType' : 'asset_type';
+        if (($order[$assetKey] ?? null) === 'event_contract') {
+            $effectKey = array_key_exists('positionEffect', $order) ? 'positionEffect' : 'position_effect';
+            $effect = is_string($order[$effectKey] ?? null) ? strtolower(trim($order[$effectKey])) : '';
+            if ($effect !== 'open' && $effect !== 'close') {
+                throw new \InvalidArgumentException('Event Contract orders require positionEffect "open" or "close"; no request was sent.');
+            }
+            $order[$effectKey] = $effect;
+        }
+        return $order;
     }
 
     // ---- Pagination -------------------------------------------------------
@@ -351,16 +476,6 @@ final class FinaticServer
     public function iterateTransactions(string $accountId, ?int $limit = null): \Generator
     {
         return Pagination::paginate(fn (?string $t) => $this->accounts()->listTransactions($accountId, $limit, null, null, null, $t));
-    }
-
-    /**
-     * Every row of GET /api/v1/accounts/{accountId}/{resource}.
-     *
-     * @return \Generator<int,array<string,mixed>>
-     */
-    public function iterateAccountResource(string $accountId, string $resource, ?int $limit = null): \Generator
-    {
-        return Pagination::paginate(fn (?string $t) => $this->accounts()->getAccountResource($accountId, $resource, $limit, null, $t));
     }
 
     /**

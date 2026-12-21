@@ -65,17 +65,19 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         'by_broker' => '\Finatic\Server\Model\AllocationBucket[]',
         'by_symbol' => '\Finatic\Server\Model\AllocationBucket[]',
         'by_user' => '\Finatic\Server\Model\AllocationBucket[]',
-        'cash' => 'float',
+        'cash' => 'string',
         'concentration' => '\Finatic\Server\Model\Concentration',
         'currency' => 'string',
         'missing_account_ids' => 'string[]',
         'missing_accounts' => 'int',
         'notional_exposure' => '\Finatic\Server\Model\AllocationBucket[]',
-        'observed_total_value' => 'float',
+        'observed_total_value' => 'string',
+        'open_positions' => '\Finatic\Server\Model\OpenPosition[]',
+        'open_positions_total' => 'int',
         'partial' => 'bool',
-        'positions_value' => 'float',
-        'total_value' => 'float',
-        'unattributed_value' => 'float'
+        'positions_value' => 'string',
+        'total_value' => 'string',
+        'unattributed_value' => 'string'
     ];
 
     /**
@@ -97,6 +99,8 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         'missing_accounts' => null,
         'notional_exposure' => null,
         'observed_total_value' => null,
+        'open_positions' => null,
+        'open_positions_total' => null,
         'partial' => null,
         'positions_value' => null,
         'total_value' => null,
@@ -122,6 +126,8 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         'missing_accounts' => false,
         'notional_exposure' => false,
         'observed_total_value' => false,
+        'open_positions' => false,
+        'open_positions_total' => false,
         'partial' => false,
         'positions_value' => false,
         'total_value' => true,
@@ -227,6 +233,8 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         'missing_accounts' => 'missingAccounts',
         'notional_exposure' => 'notionalExposure',
         'observed_total_value' => 'observedTotalValue',
+        'open_positions' => 'openPositions',
+        'open_positions_total' => 'openPositionsTotal',
         'partial' => 'partial',
         'positions_value' => 'positionsValue',
         'total_value' => 'totalValue',
@@ -252,6 +260,8 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         'missing_accounts' => 'setMissingAccounts',
         'notional_exposure' => 'setNotionalExposure',
         'observed_total_value' => 'setObservedTotalValue',
+        'open_positions' => 'setOpenPositions',
+        'open_positions_total' => 'setOpenPositionsTotal',
         'partial' => 'setPartial',
         'positions_value' => 'setPositionsValue',
         'total_value' => 'setTotalValue',
@@ -277,6 +287,8 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         'missing_accounts' => 'getMissingAccounts',
         'notional_exposure' => 'getNotionalExposure',
         'observed_total_value' => 'getObservedTotalValue',
+        'open_positions' => 'getOpenPositions',
+        'open_positions_total' => 'getOpenPositionsTotal',
         'partial' => 'getPartial',
         'positions_value' => 'getPositionsValue',
         'total_value' => 'getTotalValue',
@@ -352,6 +364,8 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
         $this->setIfExists('missing_accounts', $data ?? [], 0);
         $this->setIfExists('notional_exposure', $data ?? [], null);
         $this->setIfExists('observed_total_value', $data ?? [], null);
+        $this->setIfExists('open_positions', $data ?? [], null);
+        $this->setIfExists('open_positions_total', $data ?? [], 0);
         $this->setIfExists('partial', $data ?? [], false);
         $this->setIfExists('positions_value', $data ?? [], null);
         $this->setIfExists('total_value', $data ?? [], null);
@@ -614,9 +628,9 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets cash
      *
-     * @return float
+     * @return string
      */
-    public function getCash(): ?float
+    public function getCash(): ?string
     {
         return $this->container['cash'];
     }
@@ -624,11 +638,11 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets cash
      *
-     * @param float $cash cash
+     * @param string $cash cash
      *
      * @return $this
      */
-    public function setCash(?float $cash): static
+    public function setCash(?string $cash): static
     {
         if (is_null($cash)) {
             array_push($this->openAPINullablesSetToNull, 'cash');
@@ -790,9 +804,9 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets observed_total_value
      *
-     * @return float
+     * @return string
      */
-    public function getObservedTotalValue(): float
+    public function getObservedTotalValue(): string
     {
         return $this->container['observed_total_value'];
     }
@@ -800,16 +814,70 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets observed_total_value
      *
-     * @param float $observed_total_value Sum of the accounts with a recent snapshot; the base of every weight. Equals totalValue unless partial.
+     * @param string $observed_total_value Sum of the accounts with a recent snapshot; the base of every weight. Equals totalValue unless partial.
      *
      * @return $this
      */
-    public function setObservedTotalValue(float $observed_total_value): static
+    public function setObservedTotalValue(string $observed_total_value): static
     {
         if (is_null($observed_total_value)) {
             throw new InvalidArgumentException('non-nullable observed_total_value cannot be null');
         }
         $this->container['observed_total_value'] = $observed_total_value;
+
+        return $this;
+    }
+
+    /**
+     * Gets open_positions
+     *
+     * @return \Finatic\Server\Model\OpenPosition[]|null
+     */
+    public function getOpenPositions(): ?array
+    {
+        return $this->container['open_positions'];
+    }
+
+    /**
+     * Sets open_positions
+     *
+     * @param \Finatic\Server\Model\OpenPosition[]|null $open_positions Every open position (up to 500): valued ones first by absolute value, then the ones without a value.
+     *
+     * @return $this
+     */
+    public function setOpenPositions(?array $open_positions): static
+    {
+        if (is_null($open_positions)) {
+            throw new InvalidArgumentException('non-nullable open_positions cannot be null');
+        }
+        $this->container['open_positions'] = $open_positions;
+
+        return $this;
+    }
+
+    /**
+     * Gets open_positions_total
+     *
+     * @return int|null
+     */
+    public function getOpenPositionsTotal(): ?int
+    {
+        return $this->container['open_positions_total'];
+    }
+
+    /**
+     * Sets open_positions_total
+     *
+     * @param int|null $open_positions_total Open positions before the row cap.
+     *
+     * @return $this
+     */
+    public function setOpenPositionsTotal(?int $open_positions_total): static
+    {
+        if (is_null($open_positions_total)) {
+            throw new InvalidArgumentException('non-nullable open_positions_total cannot be null');
+        }
+        $this->container['open_positions_total'] = $open_positions_total;
 
         return $this;
     }
@@ -844,9 +912,9 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets positions_value
      *
-     * @return float
+     * @return string
      */
-    public function getPositionsValue(): float
+    public function getPositionsValue(): string
     {
         return $this->container['positions_value'];
     }
@@ -854,11 +922,11 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets positions_value
      *
-     * @param float $positions_value Sum of valued positions.
+     * @param string $positions_value Sum of valued positions.
      *
      * @return $this
      */
-    public function setPositionsValue(float $positions_value): static
+    public function setPositionsValue(string $positions_value): static
     {
         if (is_null($positions_value)) {
             throw new InvalidArgumentException('non-nullable positions_value cannot be null');
@@ -871,9 +939,9 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets total_value
      *
-     * @return float
+     * @return string
      */
-    public function getTotalValue(): ?float
+    public function getTotalValue(): ?string
     {
         return $this->container['total_value'];
     }
@@ -881,11 +949,11 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets total_value
      *
-     * @param float $total_value total_value
+     * @param string $total_value total_value
      *
      * @return $this
      */
-    public function setTotalValue(?float $total_value): static
+    public function setTotalValue(?string $total_value): static
     {
         if (is_null($total_value)) {
             array_push($this->openAPINullablesSetToNull, 'total_value');
@@ -905,9 +973,9 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets unattributed_value
      *
-     * @return float
+     * @return string
      */
-    public function getUnattributedValue(): ?float
+    public function getUnattributedValue(): ?string
     {
         return $this->container['unattributed_value'];
     }
@@ -915,11 +983,11 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets unattributed_value
      *
-     * @param float $unattributed_value unattributed_value
+     * @param string $unattributed_value unattributed_value
      *
      * @return $this
      */
-    public function setUnattributedValue(?float $unattributed_value): static
+    public function setUnattributedValue(?string $unattributed_value): static
     {
         if (is_null($unattributed_value)) {
             array_push($this->openAPINullablesSetToNull, 'unattributed_value');

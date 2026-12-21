@@ -1,0 +1,29 @@
+{
+  "$comment": "Per-SDK settings for FinaticORG/.github sdk-tooling (see sdk-tooling/README.md). The tooling ref is pinned in .github/workflows/*.yml (tooling_ref), never here.",
+  "profile": "server",
+  "curate": {
+    "variants": [
+      {
+        "profile": "server",
+        "from": "oas31",
+        "output": "server.php.json",
+        "collapse_scalar_unions": true,
+        "freeform": [
+          "AccountOrderPayload"
+        ]
+      }
+    ]
+  },
+  "version": {
+    "source": {
+      "file": "src/Version.php",
+      "pattern": "(?m)^    public const VERSION = '(?P<v>[^']+)';$"
+    },
+    "mirrors": [
+      {
+        "file": "config/openapi-generator.yaml",
+        "pattern": "(?m)^  artifactVersion: (?P<v>\\S+)$"
+      }
+    ]
+  }
+}

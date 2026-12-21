@@ -59,7 +59,7 @@ class PeriodRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializable
       */
     protected static array $openAPITypes = [
         'period' => 'string',
-        'realized_pnl' => 'float',
+        'realized_pnl' => 'string',
         'trades' => 'int'
     ];
 
@@ -340,9 +340,9 @@ class PeriodRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets realized_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getRealizedPnl(): float
+    public function getRealizedPnl(): string
     {
         return $this->container['realized_pnl'];
     }
@@ -350,11 +350,11 @@ class PeriodRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets realized_pnl
      *
-     * @param float $realized_pnl realized_pnl
+     * @param string $realized_pnl realized_pnl
      *
      * @return $this
      */
-    public function setRealizedPnl(float $realized_pnl): static
+    public function setRealizedPnl(string $realized_pnl): static
     {
         if (is_null($realized_pnl)) {
             throw new InvalidArgumentException('non-nullable realized_pnl cannot be null');

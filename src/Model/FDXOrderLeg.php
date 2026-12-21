@@ -59,32 +59,32 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'asset_type' => '\Finatic\Server\Model\Assettype',
-        'average_fill_price' => '\Finatic\Server\Model\Averagefillprice',
+        'asset_type' => 'string',
+        'average_fill_price' => 'string',
         'broker_provided_symbol' => 'string',
         'contract_code' => 'string',
-        'contract_multiplier' => '\Finatic\Server\Model\Contractmultiplier1',
+        'contract_multiplier' => 'string',
         'crypto_base_symbol' => 'string',
         'crypto_quote_symbol' => 'string',
         'expiration_date' => '\DateTime',
-        'filled_quantity' => '\Finatic\Server\Model\Filledquantity',
-        'future_underlying_asset_type' => '\Finatic\Server\Model\Futureunderlyingassettype',
+        'filled_quantity' => 'string',
+        'future_underlying_asset_type' => 'string',
         'instrument' => '\Finatic\Server\Model\FDXInstrumentDescriptor',
         'leg_index' => 'int',
-        'limit_price' => '\Finatic\Server\Model\Limitprice',
-        'notional' => '\Finatic\Server\Model\Notional2',
+        'limit_price' => 'string',
+        'notional' => 'string',
         'option_type' => 'string',
-        'position_intent' => '\Finatic\Server\Model\Positionintent',
-        'quantity' => '\Finatic\Server\Model\Quantity2',
+        'position_intent' => 'string',
+        'quantity' => 'string',
         'quote_currency' => 'string',
-        'remaining_quantity' => '\Finatic\Server\Model\Remainingquantity',
+        'remaining_quantity' => 'string',
         'security_id' => 'string',
-        'security_id_type' => '\Finatic\Server\Model\Securityidtype',
-        'side' => '\Finatic\Server\Model\Side2',
-        'stop_price' => '\Finatic\Server\Model\Stopprice',
-        'strike_price' => '\Finatic\Server\Model\Strikeprice1',
-        'tick_size' => '\Finatic\Server\Model\Ticksize1',
-        'tick_value' => '\Finatic\Server\Model\Tickvalue1',
+        'security_id_type' => 'string',
+        'side' => 'string',
+        'stop_price' => 'string',
+        'strike_price' => 'string',
+        'tick_size' => 'string',
+        'tick_value' => 'string',
         'underlying_symbol' => 'string'
     ];
 
@@ -491,9 +491,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets asset_type
      *
-     * @return \Finatic\Server\Model\Assettype
+     * @return string
      */
-    public function getAssetType(): \Finatic\Server\Model\Assettype
+    public function getAssetType(): string
     {
         return $this->container['asset_type'];
     }
@@ -501,11 +501,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets asset_type
      *
-     * @param \Finatic\Server\Model\Assettype $asset_type asset_type
+     * @param string $asset_type Asset type Known values: EQUITY, OPTION, CRYPTO, FOREX, FUTURE, FUTURE_OPTION, BOND, CFD, EVENT_CONTRACT.
      *
      * @return $this
      */
-    public function setAssetType(\Finatic\Server\Model\Assettype $asset_type): static
+    public function setAssetType(string $asset_type): static
     {
         if (is_null($asset_type)) {
             throw new InvalidArgumentException('non-nullable asset_type cannot be null');
@@ -518,9 +518,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets average_fill_price
      *
-     * @return \Finatic\Server\Model\Averagefillprice|null
+     * @return string|null
      */
-    public function getAverageFillPrice(): ?\Finatic\Server\Model\Averagefillprice
+    public function getAverageFillPrice(): ?string
     {
         return $this->container['average_fill_price'];
     }
@@ -528,11 +528,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets average_fill_price
      *
-     * @param \Finatic\Server\Model\Averagefillprice|null $average_fill_price average_fill_price
+     * @param string|null $average_fill_price average_fill_price
      *
      * @return $this
      */
-    public function setAverageFillPrice(?\Finatic\Server\Model\Averagefillprice $average_fill_price): static
+    public function setAverageFillPrice(?string $average_fill_price): static
     {
         if (is_null($average_fill_price)) {
             array_push($this->openAPINullablesSetToNull, 'average_fill_price');
@@ -620,9 +620,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets contract_multiplier
      *
-     * @return \Finatic\Server\Model\Contractmultiplier1|null
+     * @return string|null
      */
-    public function getContractMultiplier(): ?\Finatic\Server\Model\Contractmultiplier1
+    public function getContractMultiplier(): ?string
     {
         return $this->container['contract_multiplier'];
     }
@@ -630,11 +630,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets contract_multiplier
      *
-     * @param \Finatic\Server\Model\Contractmultiplier1|null $contract_multiplier contract_multiplier
+     * @param string|null $contract_multiplier contract_multiplier
      *
      * @return $this
      */
-    public function setContractMultiplier(?\Finatic\Server\Model\Contractmultiplier1 $contract_multiplier): static
+    public function setContractMultiplier(?string $contract_multiplier): static
     {
         if (is_null($contract_multiplier)) {
             array_push($this->openAPINullablesSetToNull, 'contract_multiplier');
@@ -756,9 +756,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets filled_quantity
      *
-     * @return \Finatic\Server\Model\Filledquantity|null
+     * @return string|null
      */
-    public function getFilledQuantity(): ?\Finatic\Server\Model\Filledquantity
+    public function getFilledQuantity(): ?string
     {
         return $this->container['filled_quantity'];
     }
@@ -766,11 +766,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets filled_quantity
      *
-     * @param \Finatic\Server\Model\Filledquantity|null $filled_quantity filled_quantity
+     * @param string|null $filled_quantity filled_quantity
      *
      * @return $this
      */
-    public function setFilledQuantity(?\Finatic\Server\Model\Filledquantity $filled_quantity): static
+    public function setFilledQuantity(?string $filled_quantity): static
     {
         if (is_null($filled_quantity)) {
             array_push($this->openAPINullablesSetToNull, 'filled_quantity');
@@ -790,9 +790,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets future_underlying_asset_type
      *
-     * @return \Finatic\Server\Model\Futureunderlyingassettype|null
+     * @return string|null
      */
-    public function getFutureUnderlyingAssetType(): ?\Finatic\Server\Model\Futureunderlyingassettype
+    public function getFutureUnderlyingAssetType(): ?string
     {
         return $this->container['future_underlying_asset_type'];
     }
@@ -800,11 +800,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets future_underlying_asset_type
      *
-     * @param \Finatic\Server\Model\Futureunderlyingassettype|null $future_underlying_asset_type future_underlying_asset_type
+     * @param string|null $future_underlying_asset_type future_underlying_asset_type
      *
      * @return $this
      */
-    public function setFutureUnderlyingAssetType(?\Finatic\Server\Model\Futureunderlyingassettype $future_underlying_asset_type): static
+    public function setFutureUnderlyingAssetType(?string $future_underlying_asset_type): static
     {
         if (is_null($future_underlying_asset_type)) {
             array_push($this->openAPINullablesSetToNull, 'future_underlying_asset_type');
@@ -885,9 +885,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets limit_price
      *
-     * @return \Finatic\Server\Model\Limitprice|null
+     * @return string|null
      */
-    public function getLimitPrice(): ?\Finatic\Server\Model\Limitprice
+    public function getLimitPrice(): ?string
     {
         return $this->container['limit_price'];
     }
@@ -895,11 +895,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets limit_price
      *
-     * @param \Finatic\Server\Model\Limitprice|null $limit_price limit_price
+     * @param string|null $limit_price limit_price
      *
      * @return $this
      */
-    public function setLimitPrice(?\Finatic\Server\Model\Limitprice $limit_price): static
+    public function setLimitPrice(?string $limit_price): static
     {
         if (is_null($limit_price)) {
             array_push($this->openAPINullablesSetToNull, 'limit_price');
@@ -919,9 +919,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets notional
      *
-     * @return \Finatic\Server\Model\Notional2|null
+     * @return string|null
      */
-    public function getNotional(): ?\Finatic\Server\Model\Notional2
+    public function getNotional(): ?string
     {
         return $this->container['notional'];
     }
@@ -929,11 +929,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets notional
      *
-     * @param \Finatic\Server\Model\Notional2|null $notional notional
+     * @param string|null $notional notional
      *
      * @return $this
      */
-    public function setNotional(?\Finatic\Server\Model\Notional2 $notional): static
+    public function setNotional(?string $notional): static
     {
         if (is_null($notional)) {
             array_push($this->openAPINullablesSetToNull, 'notional');
@@ -987,9 +987,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets position_intent
      *
-     * @return \Finatic\Server\Model\Positionintent|null
+     * @return string|null
      */
-    public function getPositionIntent(): ?\Finatic\Server\Model\Positionintent
+    public function getPositionIntent(): ?string
     {
         return $this->container['position_intent'];
     }
@@ -997,11 +997,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets position_intent
      *
-     * @param \Finatic\Server\Model\Positionintent|null $position_intent position_intent
+     * @param string|null $position_intent position_intent
      *
      * @return $this
      */
-    public function setPositionIntent(?\Finatic\Server\Model\Positionintent $position_intent): static
+    public function setPositionIntent(?string $position_intent): static
     {
         if (is_null($position_intent)) {
             array_push($this->openAPINullablesSetToNull, 'position_intent');
@@ -1021,9 +1021,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets quantity
      *
-     * @return \Finatic\Server\Model\Quantity2
+     * @return string
      */
-    public function getQuantity(): \Finatic\Server\Model\Quantity2
+    public function getQuantity(): string
     {
         return $this->container['quantity'];
     }
@@ -1031,11 +1031,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets quantity
      *
-     * @param \Finatic\Server\Model\Quantity2 $quantity quantity
+     * @param string $quantity Requested quantity
      *
      * @return $this
      */
-    public function setQuantity(\Finatic\Server\Model\Quantity2 $quantity): static
+    public function setQuantity(string $quantity): static
     {
         if (is_null($quantity)) {
             throw new InvalidArgumentException('non-nullable quantity cannot be null');
@@ -1082,9 +1082,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets remaining_quantity
      *
-     * @return \Finatic\Server\Model\Remainingquantity|null
+     * @return string|null
      */
-    public function getRemainingQuantity(): ?\Finatic\Server\Model\Remainingquantity
+    public function getRemainingQuantity(): ?string
     {
         return $this->container['remaining_quantity'];
     }
@@ -1092,11 +1092,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets remaining_quantity
      *
-     * @param \Finatic\Server\Model\Remainingquantity|null $remaining_quantity remaining_quantity
+     * @param string|null $remaining_quantity remaining_quantity
      *
      * @return $this
      */
-    public function setRemainingQuantity(?\Finatic\Server\Model\Remainingquantity $remaining_quantity): static
+    public function setRemainingQuantity(?string $remaining_quantity): static
     {
         if (is_null($remaining_quantity)) {
             array_push($this->openAPINullablesSetToNull, 'remaining_quantity');
@@ -1143,9 +1143,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets security_id_type
      *
-     * @return \Finatic\Server\Model\Securityidtype
+     * @return string
      */
-    public function getSecurityIdType(): \Finatic\Server\Model\Securityidtype
+    public function getSecurityIdType(): string
     {
         return $this->container['security_id_type'];
     }
@@ -1153,11 +1153,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets security_id_type
      *
-     * @param \Finatic\Server\Model\Securityidtype $security_id_type security_id_type
+     * @param string $security_id_type Security ID type (SYMBOL, CUSIP, ISIN, etc.) Known values: SYMBOL, CUSIP, ISIN, CONTRACT_CODE.
      *
      * @return $this
      */
-    public function setSecurityIdType(\Finatic\Server\Model\Securityidtype $security_id_type): static
+    public function setSecurityIdType(string $security_id_type): static
     {
         if (is_null($security_id_type)) {
             throw new InvalidArgumentException('non-nullable security_id_type cannot be null');
@@ -1170,9 +1170,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets side
      *
-     * @return \Finatic\Server\Model\Side2
+     * @return string
      */
-    public function getSide(): \Finatic\Server\Model\Side2
+    public function getSide(): string
     {
         return $this->container['side'];
     }
@@ -1180,11 +1180,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets side
      *
-     * @param \Finatic\Server\Model\Side2 $side side
+     * @param string $side Order side (BUY, SELL) Known values: BUY, SELL, UNKNOWN.
      *
      * @return $this
      */
-    public function setSide(\Finatic\Server\Model\Side2 $side): static
+    public function setSide(string $side): static
     {
         if (is_null($side)) {
             throw new InvalidArgumentException('non-nullable side cannot be null');
@@ -1197,9 +1197,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets stop_price
      *
-     * @return \Finatic\Server\Model\Stopprice|null
+     * @return string|null
      */
-    public function getStopPrice(): ?\Finatic\Server\Model\Stopprice
+    public function getStopPrice(): ?string
     {
         return $this->container['stop_price'];
     }
@@ -1207,11 +1207,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets stop_price
      *
-     * @param \Finatic\Server\Model\Stopprice|null $stop_price stop_price
+     * @param string|null $stop_price stop_price
      *
      * @return $this
      */
-    public function setStopPrice(?\Finatic\Server\Model\Stopprice $stop_price): static
+    public function setStopPrice(?string $stop_price): static
     {
         if (is_null($stop_price)) {
             array_push($this->openAPINullablesSetToNull, 'stop_price');
@@ -1231,9 +1231,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets strike_price
      *
-     * @return \Finatic\Server\Model\Strikeprice1|null
+     * @return string|null
      */
-    public function getStrikePrice(): ?\Finatic\Server\Model\Strikeprice1
+    public function getStrikePrice(): ?string
     {
         return $this->container['strike_price'];
     }
@@ -1241,11 +1241,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets strike_price
      *
-     * @param \Finatic\Server\Model\Strikeprice1|null $strike_price strike_price
+     * @param string|null $strike_price strike_price
      *
      * @return $this
      */
-    public function setStrikePrice(?\Finatic\Server\Model\Strikeprice1 $strike_price): static
+    public function setStrikePrice(?string $strike_price): static
     {
         if (is_null($strike_price)) {
             array_push($this->openAPINullablesSetToNull, 'strike_price');
@@ -1265,9 +1265,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets tick_size
      *
-     * @return \Finatic\Server\Model\Ticksize1|null
+     * @return string|null
      */
-    public function getTickSize(): ?\Finatic\Server\Model\Ticksize1
+    public function getTickSize(): ?string
     {
         return $this->container['tick_size'];
     }
@@ -1275,11 +1275,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets tick_size
      *
-     * @param \Finatic\Server\Model\Ticksize1|null $tick_size tick_size
+     * @param string|null $tick_size tick_size
      *
      * @return $this
      */
-    public function setTickSize(?\Finatic\Server\Model\Ticksize1 $tick_size): static
+    public function setTickSize(?string $tick_size): static
     {
         if (is_null($tick_size)) {
             array_push($this->openAPINullablesSetToNull, 'tick_size');
@@ -1299,9 +1299,9 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets tick_value
      *
-     * @return \Finatic\Server\Model\Tickvalue1|null
+     * @return string|null
      */
-    public function getTickValue(): ?\Finatic\Server\Model\Tickvalue1
+    public function getTickValue(): ?string
     {
         return $this->container['tick_value'];
     }
@@ -1309,11 +1309,11 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets tick_value
      *
-     * @param \Finatic\Server\Model\Tickvalue1|null $tick_value tick_value
+     * @param string|null $tick_value tick_value
      *
      * @return $this
      */
-    public function setTickValue(?\Finatic\Server\Model\Tickvalue1 $tick_value): static
+    public function setTickValue(?string $tick_value): static
     {
         if (is_null($tick_value)) {
             array_push($this->openAPINullablesSetToNull, 'tick_value');

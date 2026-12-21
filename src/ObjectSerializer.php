@@ -392,7 +392,7 @@ class ObjectSerializer
         }
 
         if (strcasecmp(substr($class, -2), '[]') === 0) {
-            $data = is_string($data) ? json_decode($data) : $data;
+            $data = is_string($data) ? \Finatic\Server\ExactJson::decodeObject($data) : $data;
 
             if (!is_array($data)) {
                 throw new \InvalidArgumentException("Invalid array '$class'");
@@ -407,7 +407,7 @@ class ObjectSerializer
         }
 
         if (preg_match('/^(array<|map\[)/', $class)) { // for associative array e.g. array<string,int>
-            $data = is_string($data) ? json_decode($data) : $data;
+            $data = is_string($data) ? \Finatic\Server\ExactJson::decodeObject($data) : $data;
             settype($data, 'array');
             $inner = substr($class, 4, -1);
             $deserialized = [];
@@ -483,6 +483,9 @@ class ObjectSerializer
         } elseif (in_array($class, ['array', 'bool', 'boolean', 'float', 'double', 'int', 'integer', 'object', 'string', 'null'], true)) {
             // type ref: https://www.php.net/manual/en/function.settype.php
             // byte, mixed, void in the old php client were removed
+            if ($class === 'string' && (is_int($data) || is_float($data))) {
+                return \Finatic\Server\DecimalText::fromNumber($data);
+            }
             settype($data, $class);
             return $data;
         }
@@ -496,7 +499,7 @@ class ObjectSerializer
             }
             return $data;
         } else {
-            $data = is_string($data) ? json_decode($data) : $data;
+            $data = is_string($data) ? \Finatic\Server\ExactJson::decodeObject($data) : $data;
 
             if (is_array($data)) {
                 $data = (object)$data;

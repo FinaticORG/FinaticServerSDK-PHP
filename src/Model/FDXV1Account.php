@@ -75,7 +75,7 @@ class FDXV1Account implements ModelInterface, ArrayAccess, JsonSerializable
         'positions_synced_at' => '\DateTime',
         'provider_health' => 'string',
         'sync_error' => 'string',
-        'sync_status' => '\Finatic\Server\Model\Syncstatus',
+        'sync_status' => 'string',
         'transactions_synced_at' => '\DateTime',
         'unavailable_resource_reason' => 'string',
         'unavailable_resources' => 'string[]',
@@ -956,9 +956,9 @@ class FDXV1Account implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets sync_status
      *
-     * @return \Finatic\Server\Model\Syncstatus
+     * @return string
      */
-    public function getSyncStatus(): \Finatic\Server\Model\Syncstatus
+    public function getSyncStatus(): string
     {
         return $this->container['sync_status'];
     }
@@ -966,11 +966,11 @@ class FDXV1Account implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets sync_status
      *
-     * @param \Finatic\Server\Model\Syncstatus $sync_status sync_status
+     * @param string $sync_status Sync state. reauth_required means the user must reconnect in Connect. Known values: pending, syncing, ready, limited, reauth_required, failed, awaiting_agent.
      *
      * @return $this
      */
-    public function setSyncStatus(\Finatic\Server\Model\Syncstatus $sync_status): static
+    public function setSyncStatus(string $sync_status): static
     {
         if (is_null($sync_status)) {
             throw new InvalidArgumentException('non-nullable sync_status cannot be null');

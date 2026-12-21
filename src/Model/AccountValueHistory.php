@@ -59,11 +59,12 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
+        'converted' => '\Finatic\Server\Model\ConvertedTotal',
         'coverage_start' => '\DateTime',
         'currencies' => '\Finatic\Server\Model\CurrencyValueHistory[]',
         'end_date' => '\DateTime',
         'group_by' => 'string',
-        'latest_value' => 'float',
+        'latest_value' => 'string',
         'latest_value_by_currency' => 'array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>',
         'scope' => 'string',
         'start_date' => '\DateTime',
@@ -76,6 +77,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
+        'converted' => null,
         'coverage_start' => 'date',
         'currencies' => null,
         'end_date' => 'date',
@@ -93,6 +95,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
+        'converted' => true,
         'coverage_start' => true,
         'currencies' => false,
         'end_date' => true,
@@ -190,6 +193,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $attributeMap = [
+        'converted' => 'converted',
         'coverage_start' => 'coverageStart',
         'currencies' => 'currencies',
         'end_date' => 'endDate',
@@ -207,6 +211,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $setters = [
+        'converted' => 'setConverted',
         'coverage_start' => 'setCoverageStart',
         'currencies' => 'setCurrencies',
         'end_date' => 'setEndDate',
@@ -224,6 +229,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $getters = [
+        'converted' => 'getConverted',
         'coverage_start' => 'getCoverageStart',
         'currencies' => 'getCurrencies',
         'end_date' => 'getEndDate',
@@ -325,6 +331,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('converted', $data ?? [], null);
         $this->setIfExists('coverage_start', $data ?? [], null);
         $this->setIfExists('currencies', $data ?? [], null);
         $this->setIfExists('end_date', $data ?? [], null);
@@ -410,6 +417,40 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         return count($this->listInvalidProperties()) === 0;
     }
 
+
+    /**
+     * Gets converted
+     *
+     * @return \Finatic\Server\Model\ConvertedTotal|null
+     */
+    public function getConverted(): ?\Finatic\Server\Model\ConvertedTotal
+    {
+        return $this->container['converted'];
+    }
+
+    /**
+     * Sets converted
+     *
+     * @param \Finatic\Server\Model\ConvertedTotal|null $converted converted
+     *
+     * @return $this
+     */
+    public function setConverted(?\Finatic\Server\Model\ConvertedTotal $converted): static
+    {
+        if (is_null($converted)) {
+            array_push($this->openAPINullablesSetToNull, 'converted');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('converted', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['converted'] = $converted;
+
+        return $this;
+    }
 
     /**
      * Gets coverage_start
@@ -553,9 +594,9 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets latest_value
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getLatestValue(): ?float
+    public function getLatestValue(): ?string
     {
         return $this->container['latest_value'];
     }
@@ -563,11 +604,11 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets latest_value
      *
-     * @param float|null $latest_value latest_value
+     * @param string|null $latest_value latest_value
      *
      * @return $this
      */
-    public function setLatestValue(?float $latest_value): static
+    public function setLatestValue(?string $latest_value): static
     {
         if (is_null($latest_value)) {
             array_push($this->openAPINullablesSetToNull, 'latest_value');

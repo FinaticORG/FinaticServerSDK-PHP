@@ -59,11 +59,11 @@ class ValueHistoryRisk implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'current_drawdown' => 'float',
-        'max_drawdown' => 'float',
+        'current_drawdown' => 'string',
+        'max_drawdown' => 'string',
         'max_drawdown_peak' => '\DateTime',
         'max_drawdown_trough' => '\DateTime',
-        'volatility' => 'float',
+        'volatility' => 'string',
         'volatility_observations' => 'int'
     ];
 
@@ -344,9 +344,9 @@ class ValueHistoryRisk implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets current_drawdown
      *
-     * @return float
+     * @return string
      */
-    public function getCurrentDrawdown(): ?float
+    public function getCurrentDrawdown(): ?string
     {
         return $this->container['current_drawdown'];
     }
@@ -354,11 +354,11 @@ class ValueHistoryRisk implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets current_drawdown
      *
-     * @param float $current_drawdown current_drawdown
+     * @param string $current_drawdown current_drawdown
      *
      * @return $this
      */
-    public function setCurrentDrawdown(?float $current_drawdown): static
+    public function setCurrentDrawdown(?string $current_drawdown): static
     {
         if (is_null($current_drawdown)) {
             array_push($this->openAPINullablesSetToNull, 'current_drawdown');
@@ -378,9 +378,9 @@ class ValueHistoryRisk implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets max_drawdown
      *
-     * @return float
+     * @return string
      */
-    public function getMaxDrawdown(): ?float
+    public function getMaxDrawdown(): ?string
     {
         return $this->container['max_drawdown'];
     }
@@ -388,11 +388,11 @@ class ValueHistoryRisk implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets max_drawdown
      *
-     * @param float $max_drawdown max_drawdown
+     * @param string $max_drawdown max_drawdown
      *
      * @return $this
      */
-    public function setMaxDrawdown(?float $max_drawdown): static
+    public function setMaxDrawdown(?string $max_drawdown): static
     {
         if (is_null($max_drawdown)) {
             array_push($this->openAPINullablesSetToNull, 'max_drawdown');
@@ -480,9 +480,9 @@ class ValueHistoryRisk implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Gets volatility
      *
-     * @return float
+     * @return string
      */
-    public function getVolatility(): ?float
+    public function getVolatility(): ?string
     {
         return $this->container['volatility'];
     }
@@ -490,11 +490,11 @@ class ValueHistoryRisk implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets volatility
      *
-     * @param float $volatility volatility
+     * @param string $volatility volatility
      *
      * @return $this
      */
-    public function setVolatility(?float $volatility): static
+    public function setVolatility(?string $volatility): static
     {
         if (is_null($volatility)) {
             array_push($this->openAPINullablesSetToNull, 'volatility');

@@ -62,10 +62,10 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
         'by_symbol' => '\Finatic\Server\Model\SymbolRealizedPnl[]',
         'coverage' => '\Finatic\Server\Model\RealizedPnlCoverage',
         'currency' => 'string',
-        'fees' => 'float',
-        'gross_realized_pnl' => 'float',
-        'partial_realized_pnl' => 'float',
-        'realized_pnl' => 'float',
+        'fees' => 'string',
+        'gross_realized_pnl' => 'string',
+        'partial_realized_pnl' => 'string',
+        'realized_pnl' => 'string',
         'stats' => '\Finatic\Server\Model\TradeStats',
         'trades' => '\Finatic\Server\Model\RealizedTrade[]'
     ];
@@ -502,9 +502,9 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets fees
      *
-     * @return float
+     * @return string
      */
-    public function getFees(): ?float
+    public function getFees(): ?string
     {
         return $this->container['fees'];
     }
@@ -512,11 +512,11 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets fees
      *
-     * @param float $fees fees
+     * @param string $fees fees
      *
      * @return $this
      */
-    public function setFees(?float $fees): static
+    public function setFees(?string $fees): static
     {
         if (is_null($fees)) {
             array_push($this->openAPINullablesSetToNull, 'fees');
@@ -536,9 +536,9 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets gross_realized_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getGrossRealizedPnl(): ?float
+    public function getGrossRealizedPnl(): ?string
     {
         return $this->container['gross_realized_pnl'];
     }
@@ -546,11 +546,11 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets gross_realized_pnl
      *
-     * @param float $gross_realized_pnl gross_realized_pnl
+     * @param string $gross_realized_pnl gross_realized_pnl
      *
      * @return $this
      */
-    public function setGrossRealizedPnl(?float $gross_realized_pnl): static
+    public function setGrossRealizedPnl(?string $gross_realized_pnl): static
     {
         if (is_null($gross_realized_pnl)) {
             array_push($this->openAPINullablesSetToNull, 'gross_realized_pnl');
@@ -570,9 +570,9 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets partial_realized_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getPartialRealizedPnl(): float
+    public function getPartialRealizedPnl(): string
     {
         return $this->container['partial_realized_pnl'];
     }
@@ -580,11 +580,11 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets partial_realized_pnl
      *
-     * @param float $partial_realized_pnl Net realized P&L of instruments whose history is incomplete (not reconciled); not included in realizedPnl.
+     * @param string $partial_realized_pnl Net realized P&L of instruments whose history is incomplete (not reconciled); not included in realizedPnl.
      *
      * @return $this
      */
-    public function setPartialRealizedPnl(float $partial_realized_pnl): static
+    public function setPartialRealizedPnl(string $partial_realized_pnl): static
     {
         if (is_null($partial_realized_pnl)) {
             throw new InvalidArgumentException('non-nullable partial_realized_pnl cannot be null');
@@ -597,9 +597,9 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets realized_pnl
      *
-     * @return float
+     * @return string
      */
-    public function getRealizedPnl(): ?float
+    public function getRealizedPnl(): ?string
     {
         return $this->container['realized_pnl'];
     }
@@ -607,11 +607,11 @@ class CurrencyRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets realized_pnl
      *
-     * @param float $realized_pnl realized_pnl
+     * @param string $realized_pnl realized_pnl
      *
      * @return $this
      */
-    public function setRealizedPnl(?float $realized_pnl): static
+    public function setRealizedPnl(?string $realized_pnl): static
     {
         if (is_null($realized_pnl)) {
             array_push($this->openAPINullablesSetToNull, 'realized_pnl');

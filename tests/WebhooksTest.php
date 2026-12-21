@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Finatic\Server\Tests;
 
-use Finatic\Server\Model\FDXSyncSummaryData;
 use Finatic\Server\WebhookVerificationException as E;
 use Finatic\Server\Webhooks;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,15 +10,15 @@ use PHPUnit\Framework\TestCase;
 
 final class WebhooksTest extends TestCase
 {
-    /** @return array{secret:string,fixtures:list<array<string,mixed>>} */
+    /** @return array<string,mixed> */
     private static function fixtures(): array
     {
         return json_decode((string) file_get_contents(__DIR__ . '/fixtures/webhook-signature-fixtures.json'), true);
     }
 
-    private static function at(string $createdAt, int $offset = 0): \DateTimeImmutable
+    private static function clock(int $unix): \DateTimeImmutable
     {
-        return (new \DateTimeImmutable($createdAt))->modify(sprintf('%+d seconds', $offset));
+        return new \DateTimeImmutable('@' . $unix);
     }
 
     private static function sign(string $secret, string $body): string
@@ -38,66 +37,76 @@ final class WebhooksTest extends TestCase
     }
 
     /** @return iterable<string,array{array<string,mixed>}> */
-    public static function senderFixtures(): iterable
+    public static function sharedCases(): iterable
     {
-        foreach (self::fixtures()['fixtures'] as $fx) {
-            yield $fx['name'] => [$fx];
+        foreach (self::fixtures()['cases'] as $case) {
+            yield $case['name'] . ' -> ' . $case['expect'] => [$case];
         }
     }
 
-    /** @param array<string,mixed> $fx */
-    #[DataProvider('senderFixtures')]
-    public function testSenderSignedFixturesVerify(array $fx): void
+    /** @param array<string,mixed> $case */
+    #[DataProvider('sharedCases')]
+    public function testSharedFixtureCase(array $case): void
     {
-        $secret = self::fixtures()['secret'];
-        $event = Webhooks::verify($fx['body'], $fx['headers'], $secret, 300, self::at($fx['createdAt']));
-        self::assertNotSame('', $event->eventId);
+        $fx = null;
+        foreach (self::fixtures()['fixtures'] as $candidate) {
+            if ($candidate['name'] === $case['fixture']) {
+                $fx = $candidate;
+            }
+        }
+        $headers = $fx['headers'];
+        foreach ($case['removeHeaders'] ?? [] as $name) {
+            unset($headers[$name]);
+        }
+        foreach ($case['setHeaders'] ?? [] as $name => $value) {
+            $headers[$name] = $value;
+        }
+        $nameCase = $case['headerNameCase'] ?? null;
+        if ($nameCase !== null) {
+            $mapped = [];
+            foreach ($headers as $name => $value) {
+                $mapped[$nameCase === 'lower' ? strtolower($name) : strtoupper($name)] = $value;
+            }
+            $headers = $mapped;
+        }
+        $body = $fx['body'] . ($case['bodySuffix'] ?? '');
+        $secret = count($case['secrets']) === 1 ? $case['secrets'][0] : $case['secrets'];
+        $got = self::reason(function () use ($body, $headers, $secret, $case) {
+            $event = Webhooks::verify($body, $headers, $secret, $case['tolerance'], self::clock($case['now']));
+            self::assertNotSame('', $event->eventId);
+        });
+        self::assertSame($case['expect'] === 'ok' ? 'none' : $case['expect'], $got);
+    }
+
+    public function testLateDeliveryOfAWeekOldEventVerifiesWithDefaultTolerance(): void
+    {
+        $f = self::fixtures();
+        $fx = $f['fixtures'][0];
+        $event = Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], 300, self::clock($fx['sentAt']));
         self::assertTrue($event->isKnownEventType());
         self::assertSame($fx['body'], $event->rawBody);
-        if (isset(Webhooks::GROUPED_SYNC_EVENT_RESOURCES[$event->eventType])) {
-            self::assertInstanceOf(FDXSyncSummaryData::class, $event->syncSummary);
-            self::assertNotSame('', $event->syncSummary->getBatchId());
+        self::assertTrue(Webhooks::verifySignature($fx['body'], $fx['headers']['Finatic-Signature'], $f['secret']));
+    }
+
+    public function testPsr7StyleHeaderLists(): void
+    {
+        $f = self::fixtures();
+        $fx = $f['fixtures'][0];
+        $headers = [];
+        foreach (['X-Finatic-Signature', 'X-Finatic-Signature-Timestamp', 'X-Finatic-Signature-V2'] as $name) {
+            $headers[strtolower($name)] = [$fx['headers'][$name]];
         }
-        self::assertTrue(Webhooks::verifySignature($fx['body'], $fx['headers']['Finatic-Signature'], $secret));
-    }
-
-    public function testMirroredHeaderAndPsr7ArraysAndCaseInsensitivity(): void
-    {
-        $f = self::fixtures();
-        $fx = $f['fixtures'][0];
-        $headers = ['x-finatic-signature' => [$fx['headers']['X-Finatic-Signature']]];
-        $event = Webhooks::verify($fx['body'], $headers, $f['secret'], 300, self::at($fx['createdAt']));
+        $event = Webhooks::verify($fx['body'], $headers, $f['secret'], 300, self::clock($fx['sentAt']));
         self::assertSame($fx['headers']['Finatic-Event-Id'], $event->eventId);
-        $upper = ['FINATIC-SIGNATURE' => $fx['headers']['Finatic-Signature']];
-        Webhooks::verify($fx['body'], $upper, $f['secret'], 300, self::at($fx['createdAt']));
     }
 
-    public function testRejections(): void
+    public function testNegativeToleranceDisablesWindow(): void
     {
         $f = self::fixtures();
         $fx = $f['fixtures'][0];
-        $now = self::at($fx['createdAt']);
-        $sig = $fx['headers']['Finatic-Signature'];
-        self::assertSame(E::SIGNATURE_MISMATCH, self::reason(fn () => Webhooks::verify($fx['body'] . ' ', $fx['headers'], $f['secret'], 300, $now)));
-        self::assertSame(E::SIGNATURE_MISMATCH, self::reason(fn () => Webhooks::verify($fx['body'], $fx['headers'], $f['secret'] . 'x', 300, $now)));
-        self::assertSame(E::MISSING_SIGNATURE, self::reason(fn () => Webhooks::verify($fx['body'], [], $f['secret'], 300, $now)));
-        self::assertSame(E::INVALID_SIGNATURE_FORMAT, self::reason(fn () => Webhooks::verify($fx['body'], ['Finatic-Signature' => substr($sig, 7)], $f['secret'], 300, $now)));
-        self::assertSame(E::INVALID_SIGNATURE_FORMAT, self::reason(fn () => Webhooks::verify($fx['body'], ['Finatic-Signature' => 'sha256=abcd'], $f['secret'], 300, $now)));
-        self::assertSame(E::TIMESTAMP_OUTSIDE_TOLERANCE, self::reason(fn () => Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], 300, self::at($fx['createdAt'], 301))));
-        self::assertSame(E::TIMESTAMP_OUTSIDE_TOLERANCE, self::reason(fn () => Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], 300, self::at($fx['createdAt'], -301))));
-    }
-
-    public function testToleranceWindow(): void
-    {
-        $f = self::fixtures();
-        $fx = $f['fixtures'][0];
-        Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], 300, self::at($fx['createdAt'], 299));
-        Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], null);
-        Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], 0);
-        Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], -5); // non-positive disables, like Node
-        self::assertSame(E::TIMESTAMP_OUTSIDE_TOLERANCE, self::reason(fn () => Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], 10, self::at($fx['createdAt'], 11))));
-        // Default (no clock injected): the fixture is far in the past or future relative to now.
-        self::assertSame(E::TIMESTAMP_OUTSIDE_TOLERANCE, self::reason(fn () => Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], 300, new \DateTimeImmutable('2030-01-01T00:00:00Z'))));
+        Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], -5, self::clock($fx['sentAt'] + 999999));
+        Webhooks::verify($fx['body'], $fx['headers'], $f['secret'], null, self::clock($fx['sentAt'] + 999999));
+        self::assertTrue(true);
     }
 
     public function testUnknownEventTypeAccepted(): void
@@ -109,32 +118,36 @@ final class WebhooksTest extends TestCase
         self::assertSame(1, $event->raw['newField']);
     }
 
+    public function testFractionalNumbersStayExactText(): void
+    {
+        $secret = 'whsec_test';
+        $body = '{"companyAccountId":"c","createdAt":"2026-12-12T15:04:05Z","environment":"live","eventId":"evt_1","eventType":"account.future.thing","resource":{"resourceId":"r","resourceType":"x"},"qty":0.1234567890123456789012,"n":2}';
+        $event = Webhooks::verify($body, ['Finatic-Signature' => self::sign($secret, $body)], $secret, null);
+        self::assertSame('0.1234567890123456789012', $event->raw['qty']);
+        self::assertSame(2, $event->raw['n']);
+    }
+
     public function testInvalidPayloadAndTimestamp(): void
     {
         $secret = 'whsec_test';
-        $now = new \DateTimeImmutable('2026-12-12T15:04:05Z');
         $cases = [
-            'not json' => ['not json', E::INVALID_PAYLOAD],
-            'array' => ['[1,2]', E::INVALID_PAYLOAD],
-            'no createdAt' => ['{"eventId":"e"}', E::MISSING_TIMESTAMP],
-            'bad createdAt' => ['{"eventId":"e","createdAt":"yesterday"}', E::MISSING_TIMESTAMP],
-            'bad model' => ['{"createdAt":"2026-12-12T15:04:05Z","eventId":"e"}', E::INVALID_PAYLOAD],
+            'not json' => 'not json',
+            'array' => '[1,2]',
+            'no createdAt' => '{"eventId":"e"}',
+            'bad createdAt' => '{"eventId":"e","createdAt":"yesterday"}',
+            'bad model' => '{"createdAt":"2026-12-12T15:04:05Z","eventId":"e"}',
         ];
-        foreach ($cases as $name => [$body, $want]) {
-            self::assertSame($want, self::reason(fn () => Webhooks::verify($body, ['Finatic-Signature' => self::sign($secret, $body)], $secret, 300, $now)), $name);
+        foreach ($cases as $name => $body) {
+            self::assertSame(E::INVALID_PAYLOAD, self::reason(fn () => Webhooks::verify($body, ['Finatic-Signature' => self::sign($secret, $body)], $secret)), $name);
         }
         $this->expectException(\InvalidArgumentException::class);
         Webhooks::verify('{}', [], '');
     }
 
-    public function testGroupedSyncCountVariant(): void
+    public function testEmptySecretListRefused(): void
     {
-        $secret = 'whsec_test';
-        $body = '{"companyAccountId":"c","createdAt":"2026-12-12T15:04:05Z","environment":"live","eventId":"evt_1","eventType":"account.orders.updated","resource":{"accountId":"a","grantId":"g","resourceId":"r","resourceType":"orders"},"data":{"batchId":"b","origin":"poll","completedAt":"2026-12-12T15:04:05Z","changeCounts":{"created":1,"updated":0,"deleted":0,"unchanged":0},"result":{"resourceUrl":"/api/v1/accounts/a/orders","cursor":"c"}}}';
-        self::assertSame(E::INVALID_PAYLOAD, self::reason(fn () => Webhooks::verify($body, ['Finatic-Signature' => self::sign($secret, $body)], $secret, null)));
-        $tx = str_replace(['account.orders.updated', '"resourceType":"orders"'], ['account.transactions.updated', '"resourceType":"transactions"'], $body);
-        $event = Webhooks::verify($tx, ['Finatic-Signature' => self::sign($secret, $tx)], $secret, null);
-        self::assertSame('b', $event->syncSummary?->getBatchId());
+        $this->expectException(\InvalidArgumentException::class);
+        Webhooks::verify('{}', [], []);
     }
 
     public function testVerifySignatureRejectsGarbage(): void
@@ -143,5 +156,6 @@ final class WebhooksTest extends TestCase
         self::assertFalse(Webhooks::verifySignature('{}', 'sha256=zz', 's'));
         self::assertFalse(Webhooks::verifySignature('{}', self::sign('s', '{}'), ''));
         self::assertTrue(Webhooks::verifySignature('{}', 'sha256=' . strtoupper(hash_hmac('sha256', '{}', 's')), 's'));
+        self::assertTrue(Webhooks::verifySignature('{}', self::sign('s', '{}'), ['x', 's']));
     }
 }

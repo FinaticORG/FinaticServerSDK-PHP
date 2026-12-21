@@ -61,17 +61,17 @@ class FDXBrokerOrderEvent implements ModelInterface, ArrayAccess, JsonSerializab
     protected static array $openAPITypes = [
         'affected_instruments' => '\Finatic\Server\Model\FDXInstrumentDescriptor[]',
         'affected_legs' => 'int[]',
-        'confidence' => 'float',
+        'confidence' => 'string',
         'event_category' => 'string',
         'event_id' => 'string',
         'event_time' => '\DateTime',
-        'event_type' => '\Finatic\Server\Model\Eventtype',
+        'event_type' => 'string',
         'inferred' => 'bool',
         'metadata' => 'array<string,mixed>',
         'order_group_id' => 'string',
         'order_id' => 'string',
-        'order_status' => '\Finatic\Server\Model\Orderstatus',
-        'previous_status' => '\Finatic\Server\Model\Previousstatus',
+        'order_status' => 'string',
+        'previous_status' => 'string',
         'reason_code' => 'string',
         'recorded_at' => '\DateTime',
         'related_event_id' => 'string',
@@ -491,9 +491,9 @@ class FDXBrokerOrderEvent implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets confidence
      *
-     * @return float|null
+     * @return string|null
      */
-    public function getConfidence(): ?float
+    public function getConfidence(): ?string
     {
         return $this->container['confidence'];
     }
@@ -501,11 +501,11 @@ class FDXBrokerOrderEvent implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets confidence
      *
-     * @param float|null $confidence confidence
+     * @param string|null $confidence confidence
      *
      * @return $this
      */
-    public function setConfidence(?float $confidence): static
+    public function setConfidence(?string $confidence): static
     {
         if (is_null($confidence)) {
             array_push($this->openAPINullablesSetToNull, 'confidence');
@@ -621,9 +621,9 @@ class FDXBrokerOrderEvent implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets event_type
      *
-     * @return \Finatic\Server\Model\Eventtype
+     * @return string
      */
-    public function getEventType(): \Finatic\Server\Model\Eventtype
+    public function getEventType(): string
     {
         return $this->container['event_type'];
     }
@@ -631,11 +631,11 @@ class FDXBrokerOrderEvent implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets event_type
      *
-     * @param \Finatic\Server\Model\Eventtype $event_type event_type
+     * @param string $event_type Event type Known values: CREATED, SUBMITTED, RECEIVED, LIVE, PARTIAL_FILL, FILLED, CANCEL_REQUESTED, CANCELLED, REJECTED, EXPIRED, REPLACE_REQUESTED, REPLACED_BY, OCO_LINK, OTO_CHILD_CREATED, TRIGGER_FIRED, TRAILING_ADJUST, CONDITION_TRIGGERED, STRATEGY_COMPLETED.
      *
      * @return $this
      */
-    public function setEventType(\Finatic\Server\Model\Eventtype $event_type): static
+    public function setEventType(string $event_type): static
     {
         if (is_null($event_type)) {
             throw new InvalidArgumentException('non-nullable event_type cannot be null');
@@ -777,9 +777,9 @@ class FDXBrokerOrderEvent implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets order_status
      *
-     * @return \Finatic\Server\Model\Orderstatus|null
+     * @return string|null
      */
-    public function getOrderStatus(): ?\Finatic\Server\Model\Orderstatus
+    public function getOrderStatus(): ?string
     {
         return $this->container['order_status'];
     }
@@ -787,11 +787,11 @@ class FDXBrokerOrderEvent implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets order_status
      *
-     * @param \Finatic\Server\Model\Orderstatus|null $order_status order_status
+     * @param string|null $order_status order_status
      *
      * @return $this
      */
-    public function setOrderStatus(?\Finatic\Server\Model\Orderstatus $order_status): static
+    public function setOrderStatus(?string $order_status): static
     {
         if (is_null($order_status)) {
             array_push($this->openAPINullablesSetToNull, 'order_status');
@@ -811,9 +811,9 @@ class FDXBrokerOrderEvent implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Gets previous_status
      *
-     * @return \Finatic\Server\Model\Previousstatus|null
+     * @return string|null
      */
-    public function getPreviousStatus(): ?\Finatic\Server\Model\Previousstatus
+    public function getPreviousStatus(): ?string
     {
         return $this->container['previous_status'];
     }
@@ -821,11 +821,11 @@ class FDXBrokerOrderEvent implements ModelInterface, ArrayAccess, JsonSerializab
     /**
      * Sets previous_status
      *
-     * @param \Finatic\Server\Model\Previousstatus|null $previous_status previous_status
+     * @param string|null $previous_status previous_status
      *
      * @return $this
      */
-    public function setPreviousStatus(?\Finatic\Server\Model\Previousstatus $previous_status): static
+    public function setPreviousStatus(?string $previous_status): static
     {
         if (is_null($previous_status)) {
             array_push($this->openAPINullablesSetToNull, 'previous_status');

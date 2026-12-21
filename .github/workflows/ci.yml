@@ -43,7 +43,7 @@ jobs:
         if: matrix.php == '8.3'
         run: |
           vendor/bin/phpunit --coverage-clover build/clover.xml --coverage-text
-          php scripts/coverage_gate.php build/clover.xml 70
+          php scripts/coverage_gate.php build/clover.xml 94
       - name: Dependency audit
         if: matrix.php == '8.3'
         run: composer audit --no-dev
@@ -71,4 +71,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Regenerate from the pinned spec and compare
-        run: scripts/check_drift.sh
+        run: scripts/tooling.sh check_drift

@@ -59,9 +59,9 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
-        'asset_type' => '\Finatic\Server\Model\Assettype',
-        'commission' => '\Finatic\Server\Model\Commission1',
-        'contract_multiplier' => '\Finatic\Server\Model\Contractmultiplier',
+        'asset_type' => 'string',
+        'commission' => 'string',
+        'contract_multiplier' => 'string',
         'executed_at' => '\DateTime',
         'execution_id' => 'string',
         'fill_id' => 'string',
@@ -69,14 +69,14 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
         'leg_id' => 'string',
         'metadata' => 'array<string,mixed>',
         'order_id' => 'string',
-        'price' => '\Finatic\Server\Model\Price',
-        'quantity' => '\Finatic\Server\Model\Quantity',
+        'price' => 'string',
+        'quantity' => 'string',
         'quote_currency' => 'string',
         'security_id' => 'string',
-        'security_id_type' => '\Finatic\Server\Model\Securityidtype',
-        'side' => '\Finatic\Server\Model\Side',
-        'tick_size' => '\Finatic\Server\Model\Ticksize',
-        'tick_value' => '\Finatic\Server\Model\Tickvalue',
+        'security_id_type' => 'string',
+        'side' => 'string',
+        'tick_size' => 'string',
+        'tick_value' => 'string',
         'trade_id' => 'string',
         'venue' => 'string'
     ];
@@ -451,9 +451,9 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets asset_type
      *
-     * @return \Finatic\Server\Model\Assettype
+     * @return string
      */
-    public function getAssetType(): \Finatic\Server\Model\Assettype
+    public function getAssetType(): string
     {
         return $this->container['asset_type'];
     }
@@ -461,11 +461,11 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets asset_type
      *
-     * @param \Finatic\Server\Model\Assettype $asset_type asset_type
+     * @param string $asset_type Asset type Known values: EQUITY, OPTION, CRYPTO, FOREX, FUTURE, FUTURE_OPTION, BOND, CFD, EVENT_CONTRACT.
      *
      * @return $this
      */
-    public function setAssetType(\Finatic\Server\Model\Assettype $asset_type): static
+    public function setAssetType(string $asset_type): static
     {
         if (is_null($asset_type)) {
             throw new InvalidArgumentException('non-nullable asset_type cannot be null');
@@ -478,9 +478,9 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets commission
      *
-     * @return \Finatic\Server\Model\Commission1|null
+     * @return string|null
      */
-    public function getCommission(): ?\Finatic\Server\Model\Commission1
+    public function getCommission(): ?string
     {
         return $this->container['commission'];
     }
@@ -488,11 +488,11 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets commission
      *
-     * @param \Finatic\Server\Model\Commission1|null $commission commission
+     * @param string|null $commission commission
      *
      * @return $this
      */
-    public function setCommission(?\Finatic\Server\Model\Commission1 $commission): static
+    public function setCommission(?string $commission): static
     {
         if (is_null($commission)) {
             array_push($this->openAPINullablesSetToNull, 'commission');
@@ -512,9 +512,9 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets contract_multiplier
      *
-     * @return \Finatic\Server\Model\Contractmultiplier|null
+     * @return string|null
      */
-    public function getContractMultiplier(): ?\Finatic\Server\Model\Contractmultiplier
+    public function getContractMultiplier(): ?string
     {
         return $this->container['contract_multiplier'];
     }
@@ -522,11 +522,11 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets contract_multiplier
      *
-     * @param \Finatic\Server\Model\Contractmultiplier|null $contract_multiplier contract_multiplier
+     * @param string|null $contract_multiplier contract_multiplier
      *
      * @return $this
      */
-    public function setContractMultiplier(?\Finatic\Server\Model\Contractmultiplier $contract_multiplier): static
+    public function setContractMultiplier(?string $contract_multiplier): static
     {
         if (is_null($contract_multiplier)) {
             array_push($this->openAPINullablesSetToNull, 'contract_multiplier');
@@ -763,9 +763,9 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets price
      *
-     * @return \Finatic\Server\Model\Price
+     * @return string
      */
-    public function getPrice(): \Finatic\Server\Model\Price
+    public function getPrice(): string
     {
         return $this->container['price'];
     }
@@ -773,11 +773,11 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets price
      *
-     * @param \Finatic\Server\Model\Price $price price
+     * @param string $price Execution price
      *
      * @return $this
      */
-    public function setPrice(\Finatic\Server\Model\Price $price): static
+    public function setPrice(string $price): static
     {
         if (is_null($price)) {
             throw new InvalidArgumentException('non-nullable price cannot be null');
@@ -790,9 +790,9 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets quantity
      *
-     * @return \Finatic\Server\Model\Quantity
+     * @return string
      */
-    public function getQuantity(): \Finatic\Server\Model\Quantity
+    public function getQuantity(): string
     {
         return $this->container['quantity'];
     }
@@ -800,11 +800,11 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets quantity
      *
-     * @param \Finatic\Server\Model\Quantity $quantity quantity
+     * @param string $quantity Filled quantity
      *
      * @return $this
      */
-    public function setQuantity(\Finatic\Server\Model\Quantity $quantity): static
+    public function setQuantity(string $quantity): static
     {
         if (is_null($quantity)) {
             throw new InvalidArgumentException('non-nullable quantity cannot be null');
@@ -878,9 +878,9 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets security_id_type
      *
-     * @return \Finatic\Server\Model\Securityidtype
+     * @return string
      */
-    public function getSecurityIdType(): \Finatic\Server\Model\Securityidtype
+    public function getSecurityIdType(): string
     {
         return $this->container['security_id_type'];
     }
@@ -888,11 +888,11 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets security_id_type
      *
-     * @param \Finatic\Server\Model\Securityidtype $security_id_type security_id_type
+     * @param string $security_id_type Security ID type (SYMBOL, CUSIP, ISIN, etc.) Known values: SYMBOL, CUSIP, ISIN, CONTRACT_CODE.
      *
      * @return $this
      */
-    public function setSecurityIdType(\Finatic\Server\Model\Securityidtype $security_id_type): static
+    public function setSecurityIdType(string $security_id_type): static
     {
         if (is_null($security_id_type)) {
             throw new InvalidArgumentException('non-nullable security_id_type cannot be null');
@@ -905,9 +905,9 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets side
      *
-     * @return \Finatic\Server\Model\Side
+     * @return string
      */
-    public function getSide(): \Finatic\Server\Model\Side
+    public function getSide(): string
     {
         return $this->container['side'];
     }
@@ -915,11 +915,11 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets side
      *
-     * @param \Finatic\Server\Model\Side $side side
+     * @param string $side Execution side (BUY, SELL) Known values: BUY, SELL, UNKNOWN.
      *
      * @return $this
      */
-    public function setSide(\Finatic\Server\Model\Side $side): static
+    public function setSide(string $side): static
     {
         if (is_null($side)) {
             throw new InvalidArgumentException('non-nullable side cannot be null');
@@ -932,9 +932,9 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets tick_size
      *
-     * @return \Finatic\Server\Model\Ticksize|null
+     * @return string|null
      */
-    public function getTickSize(): ?\Finatic\Server\Model\Ticksize
+    public function getTickSize(): ?string
     {
         return $this->container['tick_size'];
     }
@@ -942,11 +942,11 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets tick_size
      *
-     * @param \Finatic\Server\Model\Ticksize|null $tick_size tick_size
+     * @param string|null $tick_size tick_size
      *
      * @return $this
      */
-    public function setTickSize(?\Finatic\Server\Model\Ticksize $tick_size): static
+    public function setTickSize(?string $tick_size): static
     {
         if (is_null($tick_size)) {
             array_push($this->openAPINullablesSetToNull, 'tick_size');
@@ -966,9 +966,9 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Gets tick_value
      *
-     * @return \Finatic\Server\Model\Tickvalue|null
+     * @return string|null
      */
-    public function getTickValue(): ?\Finatic\Server\Model\Tickvalue
+    public function getTickValue(): ?string
     {
         return $this->container['tick_value'];
     }
@@ -976,11 +976,11 @@ class FDXBrokerOrderFill implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets tick_value
      *
-     * @param \Finatic\Server\Model\Tickvalue|null $tick_value tick_value
+     * @param string|null $tick_value tick_value
      *
      * @return $this
      */
-    public function setTickValue(?\Finatic\Server\Model\Tickvalue $tick_value): static
+    public function setTickValue(?string $tick_value): static
     {
         if (is_null($tick_value)) {
             array_push($this->openAPINullablesSetToNull, 'tick_value');
