@@ -527,12 +527,15 @@ final class ConformanceTest extends TestCase
         self::assertSame($expect['rows'], $rows);
         self::assertSame($expect['fetch_cursors'], $cursors);
         if (isset($expect['error_code'])) {
-            self::assertInstanceOf(FinaticApiException::class, $failure);
-            self::assertSame($expect['error_code'], $failure->errorCode);
-        } elseif ($failure !== null) {
-            // The vector says "stop"; this SDK refuses to end silently on a page it cannot trust (a
-            // truncated listing must not look complete), so it throws PaginationException instead.
-            self::assertInstanceOf(PaginationException::class, $failure);
+            if ($expect['error_code'] === PaginationException::CODE) {
+                self::assertInstanceOf(PaginationException::class, $failure);
+                self::assertSame($expect['error_code'], $failure->errorCode);
+            } else {
+                self::assertInstanceOf(FinaticApiException::class, $failure);
+                self::assertSame($expect['error_code'], $failure->errorCode);
+            }
+        } else {
+            self::assertNull($failure);
         }
     }
 }
