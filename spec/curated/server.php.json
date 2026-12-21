@@ -3856,7 +3856,7 @@
                 "type": "null"
               }
             ],
-            "description": "Order type (MARKET, LIMIT, STOP, etc.) Known values: MARKET, LIMIT, STOP, STOP_LIMIT, TRAILING_STOP, MARKET_IF_TOUCHED.",
+            "description": "Order type (MARKET, LIMIT, STOP, etc.) Known values: MARKET, LIMIT, STOP, STOP_LIMIT, TRAILING_STOP, MARKET_IF_TOUCHED, LIMIT_IF_TOUCHED, TRAILING_STOP_LIMIT.",
             "title": "Ordertype"
           },
           "orderUpdatedAt": {
@@ -4428,7 +4428,7 @@
           "commission": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -4440,7 +4440,7 @@
           "contractMultiplier": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -4516,12 +4516,12 @@
           "price": {
             "description": "Execution price",
             "title": "Price",
-            "type": "string"
+            "type": "number"
           },
           "quantity": {
             "description": "Filled quantity",
             "title": "Quantity",
-            "type": "string"
+            "type": "number"
           },
           "quoteCurrency": {
             "anyOf": [
@@ -4553,7 +4553,7 @@
           "tickSize": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -4565,7 +4565,7 @@
           "tickValue": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -4828,7 +4828,7 @@
           "averageBuyPrice": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -4840,7 +4840,7 @@
           "averageSellPrice": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -4869,7 +4869,7 @@
           "costBasis": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -4881,7 +4881,7 @@
           "costBasisWithCommission": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -4893,7 +4893,7 @@
           "currentPrice": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -4946,7 +4946,7 @@
           "marketValue": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -5034,12 +5034,12 @@
           "quantity": {
             "description": "Current position quantity (can be negative for short)",
             "title": "Quantity",
-            "type": "string"
+            "type": "number"
           },
           "realizedProfitLoss": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -5051,7 +5051,7 @@
           "realizedProfitLossPercent": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -5063,7 +5063,7 @@
           "realizedProfitLossWithCommission": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -5122,7 +5122,7 @@
           "units": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -5134,7 +5134,7 @@
           "unrealizedProfitLoss": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -5146,7 +5146,7 @@
           "unrealizedProfitLossPercent": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -5458,7 +5458,7 @@
           },
           "strikePrice": {
             "title": "Strikeprice",
-            "type": "string"
+            "type": "number"
           },
           "underlyingFinaticInstrumentId": {
             "title": "Underlyingfinaticinstrumentid",
@@ -5866,7 +5866,9 @@
           "STOP",
           "STOP_LIMIT",
           "TRAILING_STOP",
-          "MARKET_IF_TOUCHED"
+          "MARKET_IF_TOUCHED",
+          "LIMIT_IF_TOUCHED",
+          "TRAILING_STOP_LIMIT"
         ],
         "title": "FDXOrderType",
         "type": "string"
@@ -5893,7 +5895,7 @@
           },
           "strikePrice": {
             "title": "Strikeprice",
-            "type": "string"
+            "type": "number"
           }
         },
         "required": [
@@ -5903,6 +5905,138 @@
           "contractMultiplier"
         ],
         "title": "FDXPartialOptionInstrumentDetails",
+        "type": "object"
+      },
+      "FDXPositionActionResult": {
+        "description": "Result of a position action (exercise or do-not-exercise an option).\n\n``accepted`` means the broker took the instruction; the position settles at\nthe broker afterwards, so read positions for the outcome. No order is\ncreated by a position action.",
+        "properties": {
+          "accepted": {
+            "description": "Whether the broker accepted the instruction.",
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "action": {
+            "description": "Command that was executed.",
+            "enum": [
+              "EXERCISE",
+              "DO_NOT_EXERCISE"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "brokerId": {
+            "description": "Broker that took the instruction.",
+            "title": "Brokerid",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Human-readable broker or Finatic message.",
+            "title": "Message"
+          },
+          "positionId": {
+            "description": "The broker position id (symbol or contract id) acted on.",
+            "title": "Positionid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "accepted",
+          "positionId",
+          "brokerId"
+        ],
+        "title": "FDXPositionActionResult",
+        "type": "object",
+        "x-fdx-extension": "broker-trading"
+      },
+      "FDXPositionActionResultEnvelope": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional error object with message, code, status, and details",
+            "title": "Error"
+          },
+          "success": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FDXPositionActionResultPayload"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Success payload containing data and optional meta. None when error is present."
+          },
+          "trace_id": {
+            "default": "",
+            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional array of warning objects",
+            "title": "Warning"
+          }
+        },
+        "title": "FinaticResponse[FDXPositionActionResult]",
+        "type": "object"
+      },
+      "FDXPositionActionResultPayload": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FDXPositionActionResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The response data (None when error is present)"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional metadata (pagination, etc.)",
+            "title": "Meta"
+          }
+        },
+        "title": "SuccessPayload[FDXPositionActionResult]",
         "type": "object"
       },
       "FDXPositionSide": {
@@ -6346,7 +6480,7 @@
           "availableBalance": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -6357,7 +6491,7 @@
           "availableToWithdraw": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -6400,7 +6534,7 @@
           "buyingPower": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -6411,7 +6545,7 @@
           "cashBalance": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -6433,7 +6567,7 @@
           "currentBalance": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -6444,7 +6578,7 @@
           "initialMargin": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -6467,7 +6601,7 @@
           "maintenanceMargin": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -6478,7 +6612,7 @@
           "netLiquidationValue": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -6489,7 +6623,7 @@
           "pendingBalance": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -6500,7 +6634,7 @@
           "totalCashValue": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -6511,7 +6645,7 @@
           "totalRealizedPnl": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -6522,7 +6656,7 @@
           "unrealizedProfitLoss": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -6686,7 +6820,7 @@
           "transactionAmount": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -9920,6 +10054,10 @@
             "$ref": "#/components/schemas/PublicFeatureCapability",
             "description": "Whether orders can be placed through this integration."
           },
+          "positionActions": {
+            "$ref": "#/components/schemas/PublicFeatureCapability",
+            "description": "Whether position actions (exercise, do not exercise an option position) can be sent; these are not orders."
+          },
           "resources": {
             "additionalProperties": {
               "$ref": "#/components/schemas/PublicResourceCapability"
@@ -9954,7 +10092,8 @@
           "placeOrder",
           "modifyOrder",
           "cancelOrder",
-          "streaming"
+          "streaming",
+          "positionActions"
         ],
         "title": "PublicIntegrationCapabilities",
         "type": "object"
@@ -14856,7 +14995,7 @@
             }
           },
           {
-            "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+            "description": "live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.",
             "in": "query",
             "name": "accountMode",
             "required": false,
@@ -14865,7 +15004,8 @@
                 {
                   "enum": [
                     "live",
-                    "paper"
+                    "paper",
+                    "all"
                   ],
                   "type": "string"
                 },
@@ -14873,7 +15013,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+              "description": "live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.",
               "title": "Accountmode"
             }
           },
@@ -15096,7 +15236,7 @@
             }
           },
           {
-            "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+            "description": "live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.",
             "in": "query",
             "name": "accountMode",
             "required": false,
@@ -15105,7 +15245,8 @@
                 {
                   "enum": [
                     "live",
-                    "paper"
+                    "paper",
+                    "all"
                   ],
                   "type": "string"
                 },
@@ -15113,7 +15254,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+              "description": "live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.",
               "title": "Accountmode"
             }
           },
@@ -15313,7 +15454,7 @@
             }
           },
           {
-            "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+            "description": "live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.",
             "in": "query",
             "name": "accountMode",
             "required": false,
@@ -15322,7 +15463,8 @@
                 {
                   "enum": [
                     "live",
-                    "paper"
+                    "paper",
+                    "all"
                   ],
                   "type": "string"
                 },
@@ -15330,7 +15472,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+              "description": "live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.",
               "title": "Accountmode"
             }
           },
@@ -15555,7 +15697,7 @@
             }
           },
           {
-            "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+            "description": "live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.",
             "in": "query",
             "name": "accountMode",
             "required": false,
@@ -15564,7 +15706,8 @@
                 {
                   "enum": [
                     "live",
-                    "paper"
+                    "paper",
+                    "all"
                   ],
                   "type": "string"
                 },
@@ -15572,7 +15715,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+              "description": "live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.",
               "title": "Accountmode"
             }
           },
@@ -15800,7 +15943,7 @@
             }
           },
           {
-            "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+            "description": "live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.",
             "in": "query",
             "name": "accountMode",
             "required": false,
@@ -15809,7 +15952,8 @@
                 {
                   "enum": [
                     "live",
-                    "paper"
+                    "paper",
+                    "all"
                   ],
                   "type": "string"
                 },
@@ -15817,7 +15961,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+              "description": "live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.",
               "title": "Accountmode"
             }
           },
@@ -16041,7 +16185,7 @@
             }
           },
           {
-            "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+            "description": "live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.",
             "in": "query",
             "name": "accountMode",
             "required": false,
@@ -16050,7 +16194,8 @@
                 {
                   "enum": [
                     "live",
-                    "paper"
+                    "paper",
+                    "all"
                   ],
                   "type": "string"
                 },
@@ -16058,7 +16203,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+              "description": "live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.",
               "title": "Accountmode"
             }
           },
@@ -18878,6 +19023,8 @@
             "name": "Idempotency-Key",
             "required": true,
             "schema": {
+              "maxLength": 255,
+              "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
             }
@@ -19099,6 +19246,8 @@
             "name": "Idempotency-Key",
             "required": true,
             "schema": {
+              "maxLength": 255,
+              "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
             }
@@ -19472,6 +19621,8 @@
             "name": "Idempotency-Key",
             "required": true,
             "schema": {
+              "maxLength": 255,
+              "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
             }
@@ -20252,6 +20403,436 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1GetAccountsAccountIdPositions",
+        "x-finatic-response-envelope": {
+          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
+        },
+        "x-mcp-export": true,
+        "x-sdk-audiences": [
+          "sdk"
+        ]
+      }
+    },
+    "/api/v1/accounts/{accountId}/positions/{position_id}/do-not-exercise": {
+      "post": {
+        "description": "Tell the broker not to auto-exercise an option position.",
+        "operationId": "doNotExercisePosition",
+        "parameters": [
+          {
+            "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
+            "in": "path",
+            "name": "accountId",
+            "required": true,
+            "schema": {
+              "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Broker position or contract id from GET positions.",
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "description": "Broker position or contract id from GET positions.",
+              "title": "Position Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional broker id hint; must match account grant if set.",
+            "in": "query",
+            "name": "broker",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional broker id hint; must match account grant if set.",
+              "title": "Broker"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Finatic-Environment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Finatic-Environment"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FDXPositionActionResultEnvelope"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ERROR with error.details.broker_rejection_confirmed=true, for example a cancel that arrived after the order filled). The order state did not change; retrying the same command will not succeed."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Broker Error - Broker API error (BROKER_ERROR) where the broker did not confirm a refusal: transport, schema, indeterminate or unconfirmed failures. See error.code and error.details."
+          }
+        },
+        "security": [
+          {
+            "FinaticSession": []
+          },
+          {
+            "FinaticSessionBearer": []
+          }
+        ],
+        "summary": "Do Not Exercise Account Position",
+        "tags": [
+          "accounts"
+        ],
+        "x-finatic-environment-header": "X-Finatic-Environment",
+        "x-finatic-environments": [
+          "live",
+          "sandbox"
+        ],
+        "x-finatic-error-taxonomy": [
+          "AUTHENTICATION",
+          "AUTHORIZATION",
+          "VALIDATION",
+          "RATE_LIMITED",
+          "REAUTH_REQUIRED",
+          "PROVIDER_ERROR",
+          "CONFLICT",
+          "NOT_FOUND",
+          "INTERNAL"
+        ],
+        "x-finatic-extension": "fdx-account-first",
+        "x-finatic-operation-id": "finaticV1PostAccountsAccountIdPositionsPositionIdDoNotExercise",
+        "x-finatic-response-envelope": {
+          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
+        },
+        "x-mcp-export": true,
+        "x-sdk-audiences": [
+          "sdk"
+        ]
+      }
+    },
+    "/api/v1/accounts/{accountId}/positions/{position_id}/exercise": {
+      "post": {
+        "description": "Exercise a long option position (needs trading permission).",
+        "operationId": "exercisePosition",
+        "parameters": [
+          {
+            "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
+            "in": "path",
+            "name": "accountId",
+            "required": true,
+            "schema": {
+              "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Broker position or contract id from GET positions.",
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "description": "Broker position or contract id from GET positions.",
+              "title": "Position Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional broker id hint; must match account grant if set.",
+            "in": "query",
+            "name": "broker",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional broker id hint; must match account grant if set.",
+              "title": "Broker"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Finatic-Environment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Finatic-Environment"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FDXPositionActionResultEnvelope"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ERROR with error.details.broker_rejection_confirmed=true, for example a cancel that arrived after the order filled). The order state did not change; retrying the same command will not succeed."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Broker Error - Broker API error (BROKER_ERROR) where the broker did not confirm a refusal: transport, schema, indeterminate or unconfirmed failures. See error.code and error.details."
+          }
+        },
+        "security": [
+          {
+            "FinaticSession": []
+          },
+          {
+            "FinaticSessionBearer": []
+          }
+        ],
+        "summary": "Exercise Account Position",
+        "tags": [
+          "accounts"
+        ],
+        "x-finatic-environment-header": "X-Finatic-Environment",
+        "x-finatic-environments": [
+          "live",
+          "sandbox"
+        ],
+        "x-finatic-error-taxonomy": [
+          "AUTHENTICATION",
+          "AUTHORIZATION",
+          "VALIDATION",
+          "RATE_LIMITED",
+          "REAUTH_REQUIRED",
+          "PROVIDER_ERROR",
+          "CONFLICT",
+          "NOT_FOUND",
+          "INTERNAL"
+        ],
+        "x-finatic-extension": "fdx-account-first",
+        "x-finatic-operation-id": "finaticV1PostAccountsAccountIdPositionsPositionIdExercise",
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
