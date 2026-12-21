@@ -11,4 +11,14 @@ namespace Finatic\Server;
  */
 final class PaginationException extends \UnexpectedValueException
 {
+    /** Error code shared by every Finatic SDK for a stalled cursor. */
+    public const CODE = 'PAGINATION_STALLED';
+
+    public readonly string $errorCode;
+
+    public function __construct(string $message = '', ?\Throwable $previous = null)
+    {
+        parent::__construct($message, 0, $previous);
+        $this->errorCode = self::CODE;
+    }
 }

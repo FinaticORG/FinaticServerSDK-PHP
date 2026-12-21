@@ -6,6 +6,8 @@ namespace Finatic\Server\Tests;
 use Finatic\Server\ApiException;
 use Finatic\Server\FinaticApiException;
 use Finatic\Server\FinaticServer;
+use Finatic\Server\Pagination;
+use Finatic\Server\PaginationException;
 use Finatic\Server\PortalUrl;
 use Finatic\Server\Realtime\RealtimeClient;
 use Finatic\Server\Realtime\RealtimeSocket;
@@ -456,6 +458,84 @@ final class ConformanceTest extends TestCase
         }
         if (isset($expect['gap'])) {
             self::assertSame($expect['gap'], $gap);
+        }
+    }
+
+    // ---- pagination.json ----
+
+    /** @return iterable<string,array{0:array<string,mixed>}> */
+    public static function paginationCases(): iterable
+    {
+        return self::cases('pagination', 'cases');
+    }
+
+    /** @param array<string,mixed> $case */
+    #[\PHPUnit\Framework\Attributes\DataProvider('paginationCases')]
+    public function testPagination(array $case): void
+    {
+        $cursors = [];
+        $fetched = 0;
+        $fetch = function (string|int|null $cursor) use ($case, &$cursors, &$fetched): object {
+            $cursors[] = $cursor === 0 || $cursor === '' ? null : $cursor; // a zero offset counts as none
+            self::assertLessThan(count($case['pages']), $fetched, 'fetched past the vector\'s last page');
+            $page = $case['pages'][$fetched++];
+            return new class ($page) {
+                /** @param array<string,mixed> $page */
+                public function __construct(private array $page)
+                {
+                }
+                public function getError(): ?array
+                {
+                    return $this->page['error'] ?? null;
+                }
+                public function getTraceId(): ?string
+                {
+                    return null;
+                }
+                public function getSuccess(): object
+                {
+                    $page = $this->page;
+                    return new class ($page) {
+                        /** @param array<string,mixed> $page */
+                        public function __construct(private array $page)
+                        {
+                        }
+                        /** @return list<mixed> */
+                        public function getData(): array
+                        {
+                            return $this->page['rows'] ?? [];
+                        }
+                        /** @return array<string,mixed> */
+                        public function getMeta(): array
+                        {
+                            return $this->page['meta'] ?? [];
+                        }
+                    };
+                }
+            };
+        };
+        $rows = [];
+        $failure = null;
+        try {
+            foreach (Pagination::paginate($fetch, $case['mode']) as $row) {
+                $rows[] = $row;
+            }
+        } catch (FinaticApiException | PaginationException $e) {
+            $failure = $e;
+        }
+        $expect = $case['expect'];
+        self::assertSame($expect['rows'], $rows);
+        self::assertSame($expect['fetch_cursors'], $cursors);
+        if (isset($expect['error_code'])) {
+            if ($expect['error_code'] === PaginationException::CODE) {
+                self::assertInstanceOf(PaginationException::class, $failure);
+                self::assertSame($expect['error_code'], $failure->errorCode);
+            } else {
+                self::assertInstanceOf(FinaticApiException::class, $failure);
+                self::assertSame($expect['error_code'], $failure->errorCode);
+            }
+        } else {
+            self::assertNull($failure);
         }
     }
 }
