@@ -409,7 +409,7 @@ class RealtimeApi
                     } else {
                         $content = (string) $response->getBody();
                         if ($returnType !== 'string') {
-                            $content = json_decode($content);
+                            $content = \Finatic\Server\ExactJson::decodeObject($content);
                         }
                     }
 
@@ -561,7 +561,7 @@ class RealtimeApi
             $content = (string) $response->getBody();
             if ($dataType !== 'string') {
                 try {
-                    $content = json_decode($content, false, 512, JSON_THROW_ON_ERROR);
+                    $content = \Finatic\Server\ExactJson::decodeObject($content, JSON_THROW_ON_ERROR);
                 } catch (\JsonException $exception) {
                     throw new ApiException(
                         sprintf(

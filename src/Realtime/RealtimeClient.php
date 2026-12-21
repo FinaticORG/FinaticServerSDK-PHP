@@ -388,6 +388,14 @@ final class RealtimeClient
     private function handleMessage(string $data): void
     {
         $frame = json_decode($data, true);
+        if (is_array($frame) && ($frame['type'] ?? null) === 'event') {
+            // Money in an event stays exact text; protocol numbers such as heartbeatSeconds stay numbers.
+            try {
+                $frame = \Finatic\Server\ExactJson::decode($data);
+            } catch (\JsonException) {
+                return;
+            }
+        }
         if (!is_array($frame)) {
             return;
         }

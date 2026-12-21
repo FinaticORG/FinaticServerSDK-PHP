@@ -27,9 +27,9 @@ concurrency:
 
 jobs:
   sync:
-    uses: FinaticORG/.github/.github/workflows/sdk-spec-sync.yml@43f8603ca3d7c4d559bc52540e68be6cead34817
+    uses: FinaticORG/.github/.github/workflows/sdk-spec-sync.yml@ca4c80900f1ab788c01b640c4dc0bc5e2e79059d
     with:
-      tooling_ref: 43f8603ca3d7c4d559bc52540e68be6cead34817
+      tooling_ref: ca4c80900f1ab788c01b640c4dc0bc5e2e79059d
       toolchain: php
       toolchain_version: "8.3"
       test_cmd: |
