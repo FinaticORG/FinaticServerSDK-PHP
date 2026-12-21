@@ -102,6 +102,9 @@ src/Model/FDXOrderSide.php
 src/Model/FDXOrderStatus.php
 src/Model/FDXOrderType.php
 src/Model/FDXPartialOptionInstrumentDetails.php
+src/Model/FDXPositionActionResult.php
+src/Model/FDXPositionActionResultEnvelope.php
+src/Model/FDXPositionActionResultPayload.php
 src/Model/FDXPositionSide.php
 src/Model/FDXPositionStatus.php
 src/Model/FDXSecurityIdType.php

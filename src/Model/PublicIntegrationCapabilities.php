@@ -64,6 +64,7 @@ class PublicIntegrationCapabilities implements ModelInterface, ArrayAccess, Json
         'modify_order' => '\Finatic\Server\Model\PublicFeatureCapability',
         'order_execution' => '\Finatic\Server\Model\PublicOrderExecutionCapability',
         'place_order' => '\Finatic\Server\Model\PublicFeatureCapability',
+        'position_actions' => '\Finatic\Server\Model\PublicFeatureCapability',
         'resources' => 'array<string,\Finatic\Server\Model\PublicResourceCapability>',
         'streaming' => '\Finatic\Server\Model\PublicFeatureCapability',
         'trading' => 'array<string,\Finatic\Server\Model\PublicTradeCapability>'
@@ -80,6 +81,7 @@ class PublicIntegrationCapabilities implements ModelInterface, ArrayAccess, Json
         'modify_order' => null,
         'order_execution' => null,
         'place_order' => null,
+        'position_actions' => null,
         'resources' => null,
         'streaming' => null,
         'trading' => null
@@ -96,6 +98,7 @@ class PublicIntegrationCapabilities implements ModelInterface, ArrayAccess, Json
         'modify_order' => false,
         'order_execution' => false,
         'place_order' => false,
+        'position_actions' => false,
         'resources' => false,
         'streaming' => false,
         'trading' => false
@@ -192,6 +195,7 @@ class PublicIntegrationCapabilities implements ModelInterface, ArrayAccess, Json
         'modify_order' => 'modifyOrder',
         'order_execution' => 'orderExecution',
         'place_order' => 'placeOrder',
+        'position_actions' => 'positionActions',
         'resources' => 'resources',
         'streaming' => 'streaming',
         'trading' => 'trading'
@@ -208,6 +212,7 @@ class PublicIntegrationCapabilities implements ModelInterface, ArrayAccess, Json
         'modify_order' => 'setModifyOrder',
         'order_execution' => 'setOrderExecution',
         'place_order' => 'setPlaceOrder',
+        'position_actions' => 'setPositionActions',
         'resources' => 'setResources',
         'streaming' => 'setStreaming',
         'trading' => 'setTrading'
@@ -224,6 +229,7 @@ class PublicIntegrationCapabilities implements ModelInterface, ArrayAccess, Json
         'modify_order' => 'getModifyOrder',
         'order_execution' => 'getOrderExecution',
         'place_order' => 'getPlaceOrder',
+        'position_actions' => 'getPositionActions',
         'resources' => 'getResources',
         'streaming' => 'getStreaming',
         'trading' => 'getTrading'
@@ -290,6 +296,7 @@ class PublicIntegrationCapabilities implements ModelInterface, ArrayAccess, Json
         $this->setIfExists('modify_order', $data ?? [], null);
         $this->setIfExists('order_execution', $data ?? [], null);
         $this->setIfExists('place_order', $data ?? [], null);
+        $this->setIfExists('position_actions', $data ?? [], null);
         $this->setIfExists('resources', $data ?? [], null);
         $this->setIfExists('streaming', $data ?? [], null);
         $this->setIfExists('trading', $data ?? [], null);
@@ -336,6 +343,9 @@ class PublicIntegrationCapabilities implements ModelInterface, ArrayAccess, Json
         }
         if ($this->container['place_order'] === null) {
             $invalidProperties[] = "'place_order' can't be null";
+        }
+        if ($this->container['position_actions'] === null) {
+            $invalidProperties[] = "'position_actions' can't be null";
         }
         if ($this->container['resources'] === null) {
             $invalidProperties[] = "'resources' can't be null";
@@ -500,6 +510,33 @@ class PublicIntegrationCapabilities implements ModelInterface, ArrayAccess, Json
             throw new InvalidArgumentException('non-nullable place_order cannot be null');
         }
         $this->container['place_order'] = $place_order;
+
+        return $this;
+    }
+
+    /**
+     * Gets position_actions
+     *
+     * @return \Finatic\Server\Model\PublicFeatureCapability
+     */
+    public function getPositionActions(): \Finatic\Server\Model\PublicFeatureCapability
+    {
+        return $this->container['position_actions'];
+    }
+
+    /**
+     * Sets position_actions
+     *
+     * @param \Finatic\Server\Model\PublicFeatureCapability $position_actions Whether position actions (exercise, do not exercise an option position) can be sent; these are not orders.
+     *
+     * @return $this
+     */
+    public function setPositionActions(\Finatic\Server\Model\PublicFeatureCapability $position_actions): static
+    {
+        if (is_null($position_actions)) {
+            throw new InvalidArgumentException('non-nullable position_actions cannot be null');
+        }
+        $this->container['position_actions'] = $position_actions;
 
         return $this;
     }
