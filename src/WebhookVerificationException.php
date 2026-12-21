@@ -11,6 +11,7 @@ final class WebhookVerificationException extends \RuntimeException
     public const INVALID_SIGNATURE_FORMAT = 'invalid_signature_format';
     public const SIGNATURE_MISMATCH = 'signature_mismatch';
     public const INVALID_PAYLOAD = 'invalid_payload';
+    /** Kept for compatibility; no longer raised (freshness uses the signed send time). */
     public const MISSING_TIMESTAMP = 'missing_timestamp';
     public const TIMESTAMP_OUTSIDE_TOLERANCE = 'timestamp_outside_tolerance';
 

@@ -92,7 +92,7 @@ final class RealtimeClientTest extends TestCase
 
     private static function event(string $sub, int $seq, string $id): string
     {
-        return (string) json_encode(['type' => 'event', 'subscriptionId' => $sub, 'sequence' => $seq, 'event' => ['eventId' => $id, 'eventType' => 'account.orders.updated']]);
+        return (string) json_encode(['type' => 'event', 'subscriptionId' => $sub, 'sequence' => $seq, 'event' => ['eventId' => $id, 'eventType' => 'order.created']]);
     }
 
     /**
@@ -149,7 +149,7 @@ final class RealtimeClientTest extends TestCase
                 throw new \RuntimeException('handler failed');
             }
             $got[] = [$m['subscriptionId'], $m['sequence'], $m['event']['eventId']];
-        }, ['account.orders.updated'], ['acct_1']);
+        }, ['order.created'], ['acct_1']);
         $client->subscribe(function (array $m) use (&$got) { $got[] = [$m['subscriptionId'], $m['sequence'], $m['event']['eventId']]; });
         $client->run();
 
@@ -162,7 +162,7 @@ final class RealtimeClientTest extends TestCase
         self::assertSame('wss://rt.test/ws', $this->urls[0]);
         self::assertSame('tk 1', json_decode($this->sockets[0]->auth[0], true)['ticket']);
         $frames = array_values(array_filter($this->sockets[0]->frames()));
-        self::assertSame(['type' => 'subscribe', 'requestId' => 's1', 'subscriptionId' => 's1', 'eventTypes' => ['account.orders.updated'], 'accountIds' => ['acct_1']], $frames[0]);
+        self::assertSame(['type' => 'subscribe', 'requestId' => 's1', 'subscriptionId' => 's1', 'eventTypes' => ['order.created'], 'accountIds' => ['acct_1']], $frames[0]);
         self::assertSame(['type' => 'subscribe', 'requestId' => 's2', 'subscriptionId' => 's2'], $frames[1]);
     }
 
