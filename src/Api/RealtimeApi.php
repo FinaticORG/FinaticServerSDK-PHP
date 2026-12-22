@@ -130,6 +130,7 @@ class RealtimeApi
      *
      * Create Realtime Ticket
      *
+     * @param  string|null $purpose &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to 'connect')
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createRealtimeTicket'] to see the possible values for this operation
      *
@@ -138,11 +139,12 @@ class RealtimeApi
      * @return \Finatic\Server\Model\RealtimeTicketResponseEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
      */
     public function createRealtimeTicket(
+        ?string $purpose = 'connect',
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['createRealtimeTicket'][0]
     ): \Finatic\Server\Model\RealtimeTicketResponseEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
-        list($response) = $this->createRealtimeTicketWithHttpInfo($x_finatic_environment, $contentType);
+        list($response) = $this->createRealtimeTicketWithHttpInfo($purpose, $x_finatic_environment, $contentType);
         return $response;
     }
 
@@ -151,6 +153,7 @@ class RealtimeApi
      *
      * Create Realtime Ticket
      *
+     * @param  string|null $purpose &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to 'connect')
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createRealtimeTicket'] to see the possible values for this operation
      *
@@ -159,11 +162,12 @@ class RealtimeApi
      * @return array of \Finatic\Server\Model\RealtimeTicketResponseEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse|\Finatic\Server\Model\FinaticAPIErrorResponse, HTTP status code, HTTP response headers (array of strings)
      */
     public function createRealtimeTicketWithHttpInfo(
+        ?string $purpose = 'connect',
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['createRealtimeTicket'][0]
     ): array
     {
-        $request = $this->createRealtimeTicketRequest($x_finatic_environment, $contentType);
+        $request = $this->createRealtimeTicketRequest($purpose, $x_finatic_environment, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -362,6 +366,7 @@ class RealtimeApi
      *
      * Create Realtime Ticket
      *
+     * @param  string|null $purpose &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to 'connect')
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createRealtimeTicket'] to see the possible values for this operation
      *
@@ -369,11 +374,12 @@ class RealtimeApi
      * @return PromiseInterface
      */
     public function createRealtimeTicketAsync(
+        ?string $purpose = 'connect',
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['createRealtimeTicket'][0]
     ): PromiseInterface
     {
-        return $this->createRealtimeTicketAsyncWithHttpInfo($x_finatic_environment, $contentType)
+        return $this->createRealtimeTicketAsyncWithHttpInfo($purpose, $x_finatic_environment, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -386,6 +392,7 @@ class RealtimeApi
      *
      * Create Realtime Ticket
      *
+     * @param  string|null $purpose &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to 'connect')
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createRealtimeTicket'] to see the possible values for this operation
      *
@@ -393,12 +400,13 @@ class RealtimeApi
      * @return PromiseInterface
      */
     public function createRealtimeTicketAsyncWithHttpInfo(
+        ?string $purpose = 'connect',
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['createRealtimeTicket'][0]
     ): PromiseInterface
     {
         $returnType = '\Finatic\Server\Model\RealtimeTicketResponseEnvelope';
-        $request = $this->createRealtimeTicketRequest($x_finatic_environment, $contentType);
+        $request = $this->createRealtimeTicketRequest($purpose, $x_finatic_environment, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -439,6 +447,7 @@ class RealtimeApi
     /**
      * Create request for operation 'createRealtimeTicket'
      *
+     * @param  string|null $purpose &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to 'connect')
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createRealtimeTicket'] to see the possible values for this operation
      *
@@ -446,10 +455,12 @@ class RealtimeApi
      * @return \GuzzleHttp\Psr7\Request
      */
     public function createRealtimeTicketRequest(
+        ?string $purpose = 'connect',
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['createRealtimeTicket'][0]
     ): Request
     {
+
 
 
 
@@ -460,6 +471,15 @@ class RealtimeApi
         $httpBody = '';
         $multipart = false;
 
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $purpose,
+            'purpose', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
 
         // header params
         if ($x_finatic_environment !== null) {
