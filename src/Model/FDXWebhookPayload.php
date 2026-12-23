@@ -288,6 +288,7 @@ class FDXWebhookPayload implements ModelInterface, ArrayAccess, JsonSerializable
     public const EVENT_TYPE_ACCOUNT_GRANT_UPDATED = 'account.grant.updated';
     public const EVENT_TYPE_ACCOUNT_GRANT_REVOKED = 'account.grant.revoked';
     public const EVENT_TYPE_ACCOUNT_SYNC_STARTED = 'account.sync.started';
+    public const EVENT_TYPE_ACCOUNT_SYNC_RECENT_READY = 'account.sync.recent_ready';
     public const EVENT_TYPE_ACCOUNT_SYNC_SUCCEEDED = 'account.sync.succeeded';
     public const EVENT_TYPE_ACCOUNT_SYNC_FAILED = 'account.sync.failed';
     public const EVENT_TYPE_ACCOUNT_BALANCE_UPDATED = 'account.balance.updated';
@@ -329,6 +330,7 @@ class FDXWebhookPayload implements ModelInterface, ArrayAccess, JsonSerializable
             self::EVENT_TYPE_ACCOUNT_GRANT_UPDATED,
             self::EVENT_TYPE_ACCOUNT_GRANT_REVOKED,
             self::EVENT_TYPE_ACCOUNT_SYNC_STARTED,
+            self::EVENT_TYPE_ACCOUNT_SYNC_RECENT_READY,
             self::EVENT_TYPE_ACCOUNT_SYNC_SUCCEEDED,
             self::EVENT_TYPE_ACCOUNT_SYNC_FAILED,
             self::EVENT_TYPE_ACCOUNT_BALANCE_UPDATED,
