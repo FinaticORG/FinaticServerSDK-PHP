@@ -59,6 +59,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
+        'account_cap' => 'int',
         'as_of_date' => '\DateTime',
         'converted' => '\Finatic\Server\Model\ConvertedTotal',
         'currencies' => '\Finatic\Server\Model\CurrencyAllocation[]',
@@ -67,7 +68,8 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         'scope' => 'string',
         'total_currency' => 'string',
         'total_value' => 'string',
-        'total_value_by_currency' => 'array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>'
+        'total_value_by_currency' => 'array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>',
+        'truncated' => 'bool'
     ];
 
     /**
@@ -76,6 +78,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
+        'account_cap' => null,
         'as_of_date' => 'date',
         'converted' => null,
         'currencies' => null,
@@ -84,7 +87,8 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         'scope' => null,
         'total_currency' => null,
         'total_value' => null,
-        'total_value_by_currency' => null
+        'total_value_by_currency' => null,
+        'truncated' => null
     ];
 
     /**
@@ -93,6 +97,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
+        'account_cap' => true,
         'as_of_date' => false,
         'converted' => true,
         'currencies' => false,
@@ -101,7 +106,8 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         'scope' => false,
         'total_currency' => true,
         'total_value' => true,
-        'total_value_by_currency' => false
+        'total_value_by_currency' => false,
+        'truncated' => false
     ];
 
     /**
@@ -190,6 +196,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $attributeMap = [
+        'account_cap' => 'accountCap',
         'as_of_date' => 'asOfDate',
         'converted' => 'converted',
         'currencies' => 'currencies',
@@ -198,7 +205,8 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         'scope' => 'scope',
         'total_currency' => 'totalCurrency',
         'total_value' => 'totalValue',
-        'total_value_by_currency' => 'totalValueByCurrency'
+        'total_value_by_currency' => 'totalValueByCurrency',
+        'truncated' => 'truncated'
     ];
 
     /**
@@ -207,6 +215,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $setters = [
+        'account_cap' => 'setAccountCap',
         'as_of_date' => 'setAsOfDate',
         'converted' => 'setConverted',
         'currencies' => 'setCurrencies',
@@ -215,7 +224,8 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         'scope' => 'setScope',
         'total_currency' => 'setTotalCurrency',
         'total_value' => 'setTotalValue',
-        'total_value_by_currency' => 'setTotalValueByCurrency'
+        'total_value_by_currency' => 'setTotalValueByCurrency',
+        'truncated' => 'setTruncated'
     ];
 
     /**
@@ -224,6 +234,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
      * @var array<string, string>
      */
     protected static array $getters = [
+        'account_cap' => 'getAccountCap',
         'as_of_date' => 'getAsOfDate',
         'converted' => 'getConverted',
         'currencies' => 'getCurrencies',
@@ -232,7 +243,8 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         'scope' => 'getScope',
         'total_currency' => 'getTotalCurrency',
         'total_value' => 'getTotalValue',
-        'total_value_by_currency' => 'getTotalValueByCurrency'
+        'total_value_by_currency' => 'getTotalValueByCurrency',
+        'truncated' => 'getTruncated'
     ];
 
     /**
@@ -310,6 +322,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('account_cap', $data ?? [], null);
         $this->setIfExists('as_of_date', $data ?? [], null);
         $this->setIfExists('converted', $data ?? [], null);
         $this->setIfExists('currencies', $data ?? [], null);
@@ -319,6 +332,7 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         $this->setIfExists('total_currency', $data ?? [], null);
         $this->setIfExists('total_value', $data ?? [], null);
         $this->setIfExists('total_value_by_currency', $data ?? [], null);
+        $this->setIfExists('truncated', $data ?? [], false);
     }
 
     /**
@@ -383,6 +397,40 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
         return count($this->listInvalidProperties()) === 0;
     }
 
+
+    /**
+     * Gets account_cap
+     *
+     * @return int|null
+     */
+    public function getAccountCap(): ?int
+    {
+        return $this->container['account_cap'];
+    }
+
+    /**
+     * Sets account_cap
+     *
+     * @param int|null $account_cap account_cap
+     *
+     * @return $this
+     */
+    public function setAccountCap(?int $account_cap): static
+    {
+        if (is_null($account_cap)) {
+            array_push($this->openAPINullablesSetToNull, 'account_cap');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('account_cap', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['account_cap'] = $account_cap;
+
+        return $this;
+    }
 
     /**
      * Gets as_of_date
@@ -661,6 +709,33 @@ class AccountAllocation implements ModelInterface, ArrayAccess, JsonSerializable
             throw new InvalidArgumentException('non-nullable total_value_by_currency cannot be null');
         }
         $this->container['total_value_by_currency'] = $total_value_by_currency;
+
+        return $this;
+    }
+
+    /**
+     * Gets truncated
+     *
+     * @return bool|null
+     */
+    public function getTruncated(): ?bool
+    {
+        return $this->container['truncated'];
+    }
+
+    /**
+     * Sets truncated
+     *
+     * @param bool|null $truncated True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+     *
+     * @return $this
+     */
+    public function setTruncated(?bool $truncated): static
+    {
+        if (is_null($truncated)) {
+            throw new InvalidArgumentException('non-nullable truncated cannot be null');
+        }
+        $this->container['truncated'] = $truncated;
 
         return $this;
     }

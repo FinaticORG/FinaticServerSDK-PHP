@@ -321,6 +321,7 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
     public const SOURCE_OBSERVED = 'observed';
     public const SOURCE_RECONSTRUCTED = 'reconstructed';
     public const SOURCE_MIXED = 'mixed';
+    public const SOURCE_SYNTHETIC = 'synthetic';
 
     /**
      * Gets allowable values of the enum
@@ -333,6 +334,7 @@ class ValueHistoryPoint implements ModelInterface, ArrayAccess, JsonSerializable
             self::SOURCE_OBSERVED,
             self::SOURCE_RECONSTRUCTED,
             self::SOURCE_MIXED,
+            self::SOURCE_SYNTHETIC,
         ];
     }
 
