@@ -7,7 +7,7 @@ gitRepoId: FinaticServerSDK-PHP
 additionalProperties:
   invokerPackage: Finatic\Server
   composerPackageName: finatic/server-sdk
-  artifactVersion: 0.6.0
+  artifactVersion: 0.7.0
   licenseName: Apache-2.0
   hideGenerationTimestamp: true
   disallowAdditionalPropertiesIfNotPresent: false
