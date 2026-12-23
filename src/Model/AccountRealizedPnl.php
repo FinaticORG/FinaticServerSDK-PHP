@@ -59,6 +59,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
+        'account_cap' => 'int',
         'basis' => 'string',
         'basis_notice' => 'string',
         'complete' => 'bool',
@@ -75,6 +76,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         'scope' => 'string',
         'start_date' => '\DateTime',
         'total_currency' => 'string',
+        'truncated' => 'bool',
         'unreconciled_instruments' => 'int'
     ];
 
@@ -84,6 +86,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
+        'account_cap' => null,
         'basis' => null,
         'basis_notice' => null,
         'complete' => null,
@@ -100,6 +103,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         'scope' => null,
         'start_date' => 'date',
         'total_currency' => null,
+        'truncated' => null,
         'unreconciled_instruments' => null
     ];
 
@@ -109,6 +113,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
+        'account_cap' => true,
         'basis' => false,
         'basis_notice' => false,
         'complete' => false,
@@ -125,6 +130,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         'scope' => false,
         'start_date' => true,
         'total_currency' => true,
+        'truncated' => false,
         'unreconciled_instruments' => false
     ];
 
@@ -214,6 +220,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $attributeMap = [
+        'account_cap' => 'accountCap',
         'basis' => 'basis',
         'basis_notice' => 'basisNotice',
         'complete' => 'complete',
@@ -230,6 +237,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         'scope' => 'scope',
         'start_date' => 'startDate',
         'total_currency' => 'totalCurrency',
+        'truncated' => 'truncated',
         'unreconciled_instruments' => 'unreconciledInstruments'
     ];
 
@@ -239,6 +247,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $setters = [
+        'account_cap' => 'setAccountCap',
         'basis' => 'setBasis',
         'basis_notice' => 'setBasisNotice',
         'complete' => 'setComplete',
@@ -255,6 +264,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         'scope' => 'setScope',
         'start_date' => 'setStartDate',
         'total_currency' => 'setTotalCurrency',
+        'truncated' => 'setTruncated',
         'unreconciled_instruments' => 'setUnreconciledInstruments'
     ];
 
@@ -264,6 +274,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
      * @var array<string, string>
      */
     protected static array $getters = [
+        'account_cap' => 'getAccountCap',
         'basis' => 'getBasis',
         'basis_notice' => 'getBasisNotice',
         'complete' => 'getComplete',
@@ -280,6 +291,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         'scope' => 'getScope',
         'start_date' => 'getStartDate',
         'total_currency' => 'getTotalCurrency',
+        'truncated' => 'getTruncated',
         'unreconciled_instruments' => 'getUnreconciledInstruments'
     ];
 
@@ -384,6 +396,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('account_cap', $data ?? [], null);
         $this->setIfExists('basis', $data ?? [], 'estimated_from_fills');
         $this->setIfExists('basis_notice', $data ?? [], 'Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker\'s position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.');
         $this->setIfExists('complete', $data ?? [], null);
@@ -400,6 +413,7 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         $this->setIfExists('scope', $data ?? [], null);
         $this->setIfExists('start_date', $data ?? [], null);
         $this->setIfExists('total_currency', $data ?? [], null);
+        $this->setIfExists('truncated', $data ?? [], false);
         $this->setIfExists('unreconciled_instruments', $data ?? [], null);
     }
 
@@ -498,6 +512,40 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
         return count($this->listInvalidProperties()) === 0;
     }
 
+
+    /**
+     * Gets account_cap
+     *
+     * @return int|null
+     */
+    public function getAccountCap(): ?int
+    {
+        return $this->container['account_cap'];
+    }
+
+    /**
+     * Sets account_cap
+     *
+     * @param int|null $account_cap account_cap
+     *
+     * @return $this
+     */
+    public function setAccountCap(?int $account_cap): static
+    {
+        if (is_null($account_cap)) {
+            array_push($this->openAPINullablesSetToNull, 'account_cap');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('account_cap', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['account_cap'] = $account_cap;
+
+        return $this;
+    }
 
     /**
      * Gets basis
@@ -1006,6 +1054,33 @@ class AccountRealizedPnl implements ModelInterface, ArrayAccess, JsonSerializabl
             }
         }
         $this->container['total_currency'] = $total_currency;
+
+        return $this;
+    }
+
+    /**
+     * Gets truncated
+     *
+     * @return bool|null
+     */
+    public function getTruncated(): ?bool
+    {
+        return $this->container['truncated'];
+    }
+
+    /**
+     * Sets truncated
+     *
+     * @param bool|null $truncated True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+     *
+     * @return $this
+     */
+    public function setTruncated(?bool $truncated): static
+    {
+        if (is_null($truncated)) {
+            throw new InvalidArgumentException('non-nullable truncated cannot be null');
+        }
+        $this->container['truncated'] = $truncated;
 
         return $this;
     }

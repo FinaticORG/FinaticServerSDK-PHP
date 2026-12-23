@@ -59,12 +59,14 @@ class PositionConcentration implements ModelInterface, ArrayAccess, JsonSerializ
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
+        'account_cap' => 'int',
         'as_of_date' => '\DateTime',
         'currencies' => '\Finatic\Server\Model\CurrencyConcentration[]',
         'oldest_snapshot_date' => '\DateTime',
         'out_of_date_accounts' => '\Finatic\Server\Model\OutOfDateAccount[]',
         'scope' => 'string',
-        'top_n' => 'int'
+        'top_n' => 'int',
+        'truncated' => 'bool'
     ];
 
     /**
@@ -73,12 +75,14 @@ class PositionConcentration implements ModelInterface, ArrayAccess, JsonSerializ
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
+        'account_cap' => null,
         'as_of_date' => 'date',
         'currencies' => null,
         'oldest_snapshot_date' => 'date',
         'out_of_date_accounts' => null,
         'scope' => null,
-        'top_n' => null
+        'top_n' => null,
+        'truncated' => null
     ];
 
     /**
@@ -87,12 +91,14 @@ class PositionConcentration implements ModelInterface, ArrayAccess, JsonSerializ
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
+        'account_cap' => true,
         'as_of_date' => false,
         'currencies' => false,
         'oldest_snapshot_date' => true,
         'out_of_date_accounts' => false,
         'scope' => false,
-        'top_n' => false
+        'top_n' => false,
+        'truncated' => false
     ];
 
     /**
@@ -181,12 +187,14 @@ class PositionConcentration implements ModelInterface, ArrayAccess, JsonSerializ
      * @var array<string, string>
      */
     protected static array $attributeMap = [
+        'account_cap' => 'accountCap',
         'as_of_date' => 'asOfDate',
         'currencies' => 'currencies',
         'oldest_snapshot_date' => 'oldestSnapshotDate',
         'out_of_date_accounts' => 'outOfDateAccounts',
         'scope' => 'scope',
-        'top_n' => 'topN'
+        'top_n' => 'topN',
+        'truncated' => 'truncated'
     ];
 
     /**
@@ -195,12 +203,14 @@ class PositionConcentration implements ModelInterface, ArrayAccess, JsonSerializ
      * @var array<string, string>
      */
     protected static array $setters = [
+        'account_cap' => 'setAccountCap',
         'as_of_date' => 'setAsOfDate',
         'currencies' => 'setCurrencies',
         'oldest_snapshot_date' => 'setOldestSnapshotDate',
         'out_of_date_accounts' => 'setOutOfDateAccounts',
         'scope' => 'setScope',
-        'top_n' => 'setTopN'
+        'top_n' => 'setTopN',
+        'truncated' => 'setTruncated'
     ];
 
     /**
@@ -209,12 +219,14 @@ class PositionConcentration implements ModelInterface, ArrayAccess, JsonSerializ
      * @var array<string, string>
      */
     protected static array $getters = [
+        'account_cap' => 'getAccountCap',
         'as_of_date' => 'getAsOfDate',
         'currencies' => 'getCurrencies',
         'oldest_snapshot_date' => 'getOldestSnapshotDate',
         'out_of_date_accounts' => 'getOutOfDateAccounts',
         'scope' => 'getScope',
-        'top_n' => 'getTopN'
+        'top_n' => 'getTopN',
+        'truncated' => 'getTruncated'
     ];
 
     /**
@@ -288,12 +300,14 @@ class PositionConcentration implements ModelInterface, ArrayAccess, JsonSerializ
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('account_cap', $data ?? [], null);
         $this->setIfExists('as_of_date', $data ?? [], null);
         $this->setIfExists('currencies', $data ?? [], null);
         $this->setIfExists('oldest_snapshot_date', $data ?? [], null);
         $this->setIfExists('out_of_date_accounts', $data ?? [], null);
         $this->setIfExists('scope', $data ?? [], null);
         $this->setIfExists('top_n', $data ?? [], null);
+        $this->setIfExists('truncated', $data ?? [], false);
     }
 
     /**
@@ -361,6 +375,40 @@ class PositionConcentration implements ModelInterface, ArrayAccess, JsonSerializ
         return count($this->listInvalidProperties()) === 0;
     }
 
+
+    /**
+     * Gets account_cap
+     *
+     * @return int|null
+     */
+    public function getAccountCap(): ?int
+    {
+        return $this->container['account_cap'];
+    }
+
+    /**
+     * Sets account_cap
+     *
+     * @param int|null $account_cap account_cap
+     *
+     * @return $this
+     */
+    public function setAccountCap(?int $account_cap): static
+    {
+        if (is_null($account_cap)) {
+            array_push($this->openAPINullablesSetToNull, 'account_cap');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('account_cap', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['account_cap'] = $account_cap;
+
+        return $this;
+    }
 
     /**
      * Gets as_of_date
@@ -537,6 +585,33 @@ class PositionConcentration implements ModelInterface, ArrayAccess, JsonSerializ
             throw new InvalidArgumentException('non-nullable top_n cannot be null');
         }
         $this->container['top_n'] = $top_n;
+
+        return $this;
+    }
+
+    /**
+     * Gets truncated
+     *
+     * @return bool|null
+     */
+    public function getTruncated(): ?bool
+    {
+        return $this->container['truncated'];
+    }
+
+    /**
+     * Sets truncated
+     *
+     * @param bool|null $truncated True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+     *
+     * @return $this
+     */
+    public function setTruncated(?bool $truncated): static
+    {
+        if (is_null($truncated)) {
+            throw new InvalidArgumentException('non-nullable truncated cannot be null');
+        }
+        $this->container['truncated'] = $truncated;
 
         return $this;
     }
