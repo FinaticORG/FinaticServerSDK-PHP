@@ -7,7 +7,7 @@ namespace Finatic\Server;
 /** SDK identity. The release workflow refuses a tag that does not match VERSION. */
 final class Version
 {
-    public const VERSION = '0.5.0';
+    public const VERSION = '0.6.0';
     public const SDK_NAME = 'finatic/server-sdk';
     /** Sent on every request as "<SDK_NAME>/<VERSION>"; carries no user data. */
     public const HEADER_NAME = 'X-Finatic-SDK';
