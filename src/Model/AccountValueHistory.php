@@ -59,6 +59,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
+        'account_cap' => 'int',
         'converted' => '\Finatic\Server\Model\ConvertedTotal',
         'coverage_start' => '\DateTime',
         'currencies' => '\Finatic\Server\Model\CurrencyValueHistory[]',
@@ -68,7 +69,8 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         'latest_value_by_currency' => 'array<string,\Finatic\Server\Model\TotalvaluebycurrencyValue>',
         'scope' => 'string',
         'start_date' => '\DateTime',
-        'total_currency' => 'string'
+        'total_currency' => 'string',
+        'truncated' => 'bool'
     ];
 
     /**
@@ -77,6 +79,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
+        'account_cap' => null,
         'converted' => null,
         'coverage_start' => 'date',
         'currencies' => null,
@@ -86,7 +89,8 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         'latest_value_by_currency' => null,
         'scope' => null,
         'start_date' => 'date',
-        'total_currency' => null
+        'total_currency' => null,
+        'truncated' => null
     ];
 
     /**
@@ -95,6 +99,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
+        'account_cap' => true,
         'converted' => true,
         'coverage_start' => true,
         'currencies' => false,
@@ -104,7 +109,8 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         'latest_value_by_currency' => false,
         'scope' => false,
         'start_date' => true,
-        'total_currency' => true
+        'total_currency' => true,
+        'truncated' => false
     ];
 
     /**
@@ -193,6 +199,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $attributeMap = [
+        'account_cap' => 'accountCap',
         'converted' => 'converted',
         'coverage_start' => 'coverageStart',
         'currencies' => 'currencies',
@@ -202,7 +209,8 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         'latest_value_by_currency' => 'latestValueByCurrency',
         'scope' => 'scope',
         'start_date' => 'startDate',
-        'total_currency' => 'totalCurrency'
+        'total_currency' => 'totalCurrency',
+        'truncated' => 'truncated'
     ];
 
     /**
@@ -211,6 +219,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $setters = [
+        'account_cap' => 'setAccountCap',
         'converted' => 'setConverted',
         'coverage_start' => 'setCoverageStart',
         'currencies' => 'setCurrencies',
@@ -220,7 +229,8 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         'latest_value_by_currency' => 'setLatestValueByCurrency',
         'scope' => 'setScope',
         'start_date' => 'setStartDate',
-        'total_currency' => 'setTotalCurrency'
+        'total_currency' => 'setTotalCurrency',
+        'truncated' => 'setTruncated'
     ];
 
     /**
@@ -229,6 +239,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $getters = [
+        'account_cap' => 'getAccountCap',
         'converted' => 'getConverted',
         'coverage_start' => 'getCoverageStart',
         'currencies' => 'getCurrencies',
@@ -238,7 +249,8 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         'latest_value_by_currency' => 'getLatestValueByCurrency',
         'scope' => 'getScope',
         'start_date' => 'getStartDate',
-        'total_currency' => 'getTotalCurrency'
+        'total_currency' => 'getTotalCurrency',
+        'truncated' => 'getTruncated'
     ];
 
     /**
@@ -331,6 +343,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('account_cap', $data ?? [], null);
         $this->setIfExists('converted', $data ?? [], null);
         $this->setIfExists('coverage_start', $data ?? [], null);
         $this->setIfExists('currencies', $data ?? [], null);
@@ -341,6 +354,7 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         $this->setIfExists('scope', $data ?? [], null);
         $this->setIfExists('start_date', $data ?? [], null);
         $this->setIfExists('total_currency', $data ?? [], null);
+        $this->setIfExists('truncated', $data ?? [], false);
     }
 
     /**
@@ -417,6 +431,40 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
         return count($this->listInvalidProperties()) === 0;
     }
 
+
+    /**
+     * Gets account_cap
+     *
+     * @return int|null
+     */
+    public function getAccountCap(): ?int
+    {
+        return $this->container['account_cap'];
+    }
+
+    /**
+     * Sets account_cap
+     *
+     * @param int|null $account_cap account_cap
+     *
+     * @return $this
+     */
+    public function setAccountCap(?int $account_cap): static
+    {
+        if (is_null($account_cap)) {
+            array_push($this->openAPINullablesSetToNull, 'account_cap');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('account_cap', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['account_cap'] = $account_cap;
+
+        return $this;
+    }
 
     /**
      * Gets converted
@@ -753,6 +801,33 @@ class AccountValueHistory implements ModelInterface, ArrayAccess, JsonSerializab
             }
         }
         $this->container['total_currency'] = $total_currency;
+
+        return $this;
+    }
+
+    /**
+     * Gets truncated
+     *
+     * @return bool|null
+     */
+    public function getTruncated(): ?bool
+    {
+        return $this->container['truncated'];
+    }
+
+    /**
+     * Sets truncated
+     *
+     * @param bool|null $truncated True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+     *
+     * @return $this
+     */
+    public function setTruncated(?bool $truncated): static
+    {
+        if (is_null($truncated)) {
+            throw new InvalidArgumentException('non-nullable truncated cannot be null');
+        }
+        $this->container['truncated'] = $truncated;
 
         return $this;
     }

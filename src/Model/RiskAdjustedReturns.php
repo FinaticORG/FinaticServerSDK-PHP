@@ -58,12 +58,14 @@ class RiskAdjustedReturns implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, string>
       */
     protected static array $openAPITypes = [
+        'account_cap' => 'int',
         'currencies' => '\Finatic\Server\Model\CurrencyRiskAdjusted[]',
         'end_date' => '\DateTime',
         'method' => 'string',
         'risk_free_rate' => '\Finatic\Server\Model\RiskFreeRate',
         'scope' => 'string',
-        'start_date' => '\DateTime'
+        'start_date' => '\DateTime',
+        'truncated' => 'bool'
     ];
 
     /**
@@ -72,12 +74,14 @@ class RiskAdjustedReturns implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, string|null>
       */
     protected static array $openAPIFormats = [
+        'account_cap' => null,
         'currencies' => null,
         'end_date' => 'date',
         'method' => null,
         'risk_free_rate' => null,
         'scope' => null,
-        'start_date' => 'date'
+        'start_date' => 'date',
+        'truncated' => null
     ];
 
     /**
@@ -86,12 +90,14 @@ class RiskAdjustedReturns implements ModelInterface, ArrayAccess, JsonSerializab
       * @var array<string, bool>
       */
     protected static array $openAPINullables = [
+        'account_cap' => true,
         'currencies' => false,
         'end_date' => true,
         'method' => false,
         'risk_free_rate' => false,
         'scope' => false,
-        'start_date' => true
+        'start_date' => true,
+        'truncated' => false
     ];
 
     /**
@@ -180,12 +186,14 @@ class RiskAdjustedReturns implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $attributeMap = [
+        'account_cap' => 'accountCap',
         'currencies' => 'currencies',
         'end_date' => 'endDate',
         'method' => 'method',
         'risk_free_rate' => 'riskFreeRate',
         'scope' => 'scope',
-        'start_date' => 'startDate'
+        'start_date' => 'startDate',
+        'truncated' => 'truncated'
     ];
 
     /**
@@ -194,12 +202,14 @@ class RiskAdjustedReturns implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $setters = [
+        'account_cap' => 'setAccountCap',
         'currencies' => 'setCurrencies',
         'end_date' => 'setEndDate',
         'method' => 'setMethod',
         'risk_free_rate' => 'setRiskFreeRate',
         'scope' => 'setScope',
-        'start_date' => 'setStartDate'
+        'start_date' => 'setStartDate',
+        'truncated' => 'setTruncated'
     ];
 
     /**
@@ -208,12 +218,14 @@ class RiskAdjustedReturns implements ModelInterface, ArrayAccess, JsonSerializab
      * @var array<string, string>
      */
     protected static array $getters = [
+        'account_cap' => 'getAccountCap',
         'currencies' => 'getCurrencies',
         'end_date' => 'getEndDate',
         'method' => 'getMethod',
         'risk_free_rate' => 'getRiskFreeRate',
         'scope' => 'getScope',
-        'start_date' => 'getStartDate'
+        'start_date' => 'getStartDate',
+        'truncated' => 'getTruncated'
     ];
 
     /**
@@ -287,12 +299,14 @@ class RiskAdjustedReturns implements ModelInterface, ArrayAccess, JsonSerializab
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('account_cap', $data ?? [], null);
         $this->setIfExists('currencies', $data ?? [], null);
         $this->setIfExists('end_date', $data ?? [], null);
         $this->setIfExists('method', $data ?? [], 'Computed from the time-weighted return series of daily balance snapshots (flows excluded). Observations are returns between consecutive observed days; annualized with the observed frequency. Sharpe and Sortino use excess returns over the risk-free rate; Sortino\'s downside deviation targets the risk-free return. Days without a daily snapshot are rebuilt from holdings times stored prices (basis: reconstructed); days that cannot be priced are left out, never guessed. Returns are (V_t - V_{t-1} - net deposits/withdrawals) / V_{t-1}; a day with an unclassifiable cash movement is left out (unclassified_flow).');
         $this->setIfExists('risk_free_rate', $data ?? [], null);
         $this->setIfExists('scope', $data ?? [], null);
         $this->setIfExists('start_date', $data ?? [], null);
+        $this->setIfExists('truncated', $data ?? [], false);
     }
 
     /**
@@ -360,6 +374,40 @@ class RiskAdjustedReturns implements ModelInterface, ArrayAccess, JsonSerializab
         return count($this->listInvalidProperties()) === 0;
     }
 
+
+    /**
+     * Gets account_cap
+     *
+     * @return int|null
+     */
+    public function getAccountCap(): ?int
+    {
+        return $this->container['account_cap'];
+    }
+
+    /**
+     * Sets account_cap
+     *
+     * @param int|null $account_cap account_cap
+     *
+     * @return $this
+     */
+    public function setAccountCap(?int $account_cap): static
+    {
+        if (is_null($account_cap)) {
+            array_push($this->openAPINullablesSetToNull, 'account_cap');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('account_cap', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['account_cap'] = $account_cap;
+
+        return $this;
+    }
 
     /**
      * Gets currencies
@@ -543,6 +591,33 @@ class RiskAdjustedReturns implements ModelInterface, ArrayAccess, JsonSerializab
             }
         }
         $this->container['start_date'] = $start_date;
+
+        return $this;
+    }
+
+    /**
+     * Gets truncated
+     *
+     * @return bool|null
+     */
+    public function getTruncated(): ?bool
+    {
+        return $this->container['truncated'];
+    }
+
+    /**
+     * Sets truncated
+     *
+     * @param bool|null $truncated True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+     *
+     * @return $this
+     */
+    public function setTruncated(?bool $truncated): static
+    {
+        if (is_null($truncated)) {
+            throw new InvalidArgumentException('non-nullable truncated cannot be null');
+        }
+        $this->container['truncated'] = $truncated;
 
         return $this;
     }

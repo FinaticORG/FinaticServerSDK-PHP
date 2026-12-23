@@ -63,6 +63,7 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         'broker' => 'string',
         'instrument_id' => 'string',
         'key' => 'string',
+        'label' => 'string',
         'positions' => 'int',
         'value' => 'string',
         'value_source' => 'string',
@@ -79,6 +80,7 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         'broker' => null,
         'instrument_id' => null,
         'key' => null,
+        'label' => null,
         'positions' => null,
         'value' => null,
         'value_source' => null,
@@ -95,6 +97,7 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         'broker' => true,
         'instrument_id' => true,
         'key' => false,
+        'label' => true,
         'positions' => false,
         'value' => false,
         'value_source' => true,
@@ -191,6 +194,7 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         'broker' => 'broker',
         'instrument_id' => 'instrumentId',
         'key' => 'key',
+        'label' => 'label',
         'positions' => 'positions',
         'value' => 'value',
         'value_source' => 'valueSource',
@@ -207,6 +211,7 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         'broker' => 'setBroker',
         'instrument_id' => 'setInstrumentId',
         'key' => 'setKey',
+        'label' => 'setLabel',
         'positions' => 'setPositions',
         'value' => 'setValue',
         'value_source' => 'setValueSource',
@@ -223,6 +228,7 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         'broker' => 'getBroker',
         'instrument_id' => 'getInstrumentId',
         'key' => 'getKey',
+        'label' => 'getLabel',
         'positions' => 'getPositions',
         'value' => 'getValue',
         'value_source' => 'getValueSource',
@@ -304,6 +310,7 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
         $this->setIfExists('broker', $data ?? [], null);
         $this->setIfExists('instrument_id', $data ?? [], null);
         $this->setIfExists('key', $data ?? [], null);
+        $this->setIfExists('label', $data ?? [], null);
         $this->setIfExists('positions', $data ?? [], null);
         $this->setIfExists('value', $data ?? [], null);
         $this->setIfExists('value_source', $data ?? [], null);
@@ -498,6 +505,40 @@ class AllocationBucket implements ModelInterface, ArrayAccess, JsonSerializable
             throw new InvalidArgumentException('non-nullable key cannot be null');
         }
         $this->container['key'] = $key;
+
+        return $this;
+    }
+
+    /**
+     * Gets label
+     *
+     * @return string|null
+     */
+    public function getLabel(): ?string
+    {
+        return $this->container['label'];
+    }
+
+    /**
+     * Sets label
+     *
+     * @param string|null $label label
+     *
+     * @return $this
+     */
+    public function setLabel(?string $label): static
+    {
+        if (is_null($label)) {
+            array_push($this->openAPINullablesSetToNull, 'label');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('label', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['label'] = $label;
 
         return $this;
     }

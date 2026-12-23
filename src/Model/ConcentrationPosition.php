@@ -59,6 +59,7 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
       */
     protected static array $openAPITypes = [
         'asset_class' => 'string',
+        'instrument_id' => 'string',
         'rank' => 'int',
         'share_of_account_value' => 'string',
         'share_of_positions' => 'string',
@@ -73,6 +74,7 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
       */
     protected static array $openAPIFormats = [
         'asset_class' => null,
+        'instrument_id' => null,
         'rank' => null,
         'share_of_account_value' => null,
         'share_of_positions' => null,
@@ -87,6 +89,7 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
       */
     protected static array $openAPINullables = [
         'asset_class' => true,
+        'instrument_id' => true,
         'rank' => false,
         'share_of_account_value' => true,
         'share_of_positions' => true,
@@ -181,6 +184,7 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
      */
     protected static array $attributeMap = [
         'asset_class' => 'assetClass',
+        'instrument_id' => 'instrumentId',
         'rank' => 'rank',
         'share_of_account_value' => 'shareOfAccountValue',
         'share_of_positions' => 'shareOfPositions',
@@ -195,6 +199,7 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
      */
     protected static array $setters = [
         'asset_class' => 'setAssetClass',
+        'instrument_id' => 'setInstrumentId',
         'rank' => 'setRank',
         'share_of_account_value' => 'setShareOfAccountValue',
         'share_of_positions' => 'setShareOfPositions',
@@ -209,6 +214,7 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
      */
     protected static array $getters = [
         'asset_class' => 'getAssetClass',
+        'instrument_id' => 'getInstrumentId',
         'rank' => 'getRank',
         'share_of_account_value' => 'getShareOfAccountValue',
         'share_of_positions' => 'getShareOfPositions',
@@ -273,6 +279,7 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
     public function __construct(?array $data = null)
     {
         $this->setIfExists('asset_class', $data ?? [], null);
+        $this->setIfExists('instrument_id', $data ?? [], null);
         $this->setIfExists('rank', $data ?? [], null);
         $this->setIfExists('share_of_account_value', $data ?? [], null);
         $this->setIfExists('share_of_positions', $data ?? [], null);
@@ -370,6 +377,40 @@ class ConcentrationPosition implements ModelInterface, ArrayAccess, JsonSerializ
             }
         }
         $this->container['asset_class'] = $asset_class;
+
+        return $this;
+    }
+
+    /**
+     * Gets instrument_id
+     *
+     * @return string|null
+     */
+    public function getInstrumentId(): ?string
+    {
+        return $this->container['instrument_id'];
+    }
+
+    /**
+     * Sets instrument_id
+     *
+     * @param string|null $instrument_id instrument_id
+     *
+     * @return $this
+     */
+    public function setInstrumentId(?string $instrument_id): static
+    {
+        if (is_null($instrument_id)) {
+            array_push($this->openAPINullablesSetToNull, 'instrument_id');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('instrument_id', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['instrument_id'] = $instrument_id;
 
         return $this;
     }
