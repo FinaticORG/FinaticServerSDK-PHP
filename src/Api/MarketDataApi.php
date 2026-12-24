@@ -562,6 +562,7 @@ class MarketDataApi
      * @param  string|null $symbol Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)
      * @param  string|null $instrument_id Finatic instrument id. (optional)
      * @param  string|null $asset_type Asset type of &#x60;symbol&#x60;. (optional)
+     * @param  string|null $source Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)
      * @param  string|null $x_finatic_environment x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getMarketDataAvailability'] to see the possible values for this operation
      *
@@ -573,11 +574,12 @@ class MarketDataApi
         ?string $symbol = null,
         ?string $instrument_id = null,
         ?string $asset_type = null,
+        ?string $source = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getMarketDataAvailability'][0]
     ): \Finatic\Server\Model\AvailabilityDataEnvelope|\Finatic\Server\Model\FinaticAPIErrorResponse
     {
-        list($response) = $this->getMarketDataAvailabilityWithHttpInfo($symbol, $instrument_id, $asset_type, $x_finatic_environment, $contentType);
+        list($response) = $this->getMarketDataAvailabilityWithHttpInfo($symbol, $instrument_id, $asset_type, $source, $x_finatic_environment, $contentType);
         return $response;
     }
 
@@ -589,6 +591,7 @@ class MarketDataApi
      * @param  string|null $symbol Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)
      * @param  string|null $instrument_id Finatic instrument id. (optional)
      * @param  string|null $asset_type Asset type of &#x60;symbol&#x60;. (optional)
+     * @param  string|null $source Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getMarketDataAvailability'] to see the possible values for this operation
      *
@@ -600,11 +603,12 @@ class MarketDataApi
         ?string $symbol = null,
         ?string $instrument_id = null,
         ?string $asset_type = null,
+        ?string $source = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getMarketDataAvailability'][0]
     ): array
     {
-        $request = $this->getMarketDataAvailabilityRequest($symbol, $instrument_id, $asset_type, $x_finatic_environment, $contentType);
+        $request = $this->getMarketDataAvailabilityRequest($symbol, $instrument_id, $asset_type, $source, $x_finatic_environment, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -806,6 +810,7 @@ class MarketDataApi
      * @param  string|null $symbol Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)
      * @param  string|null $instrument_id Finatic instrument id. (optional)
      * @param  string|null $asset_type Asset type of &#x60;symbol&#x60;. (optional)
+     * @param  string|null $source Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getMarketDataAvailability'] to see the possible values for this operation
      *
@@ -816,11 +821,12 @@ class MarketDataApi
         ?string $symbol = null,
         ?string $instrument_id = null,
         ?string $asset_type = null,
+        ?string $source = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getMarketDataAvailability'][0]
     ): PromiseInterface
     {
-        return $this->getMarketDataAvailabilityAsyncWithHttpInfo($symbol, $instrument_id, $asset_type, $x_finatic_environment, $contentType)
+        return $this->getMarketDataAvailabilityAsyncWithHttpInfo($symbol, $instrument_id, $asset_type, $source, $x_finatic_environment, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -836,6 +842,7 @@ class MarketDataApi
      * @param  string|null $symbol Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)
      * @param  string|null $instrument_id Finatic instrument id. (optional)
      * @param  string|null $asset_type Asset type of &#x60;symbol&#x60;. (optional)
+     * @param  string|null $source Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getMarketDataAvailability'] to see the possible values for this operation
      *
@@ -846,12 +853,13 @@ class MarketDataApi
         ?string $symbol = null,
         ?string $instrument_id = null,
         ?string $asset_type = null,
+        ?string $source = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getMarketDataAvailability'][0]
     ): PromiseInterface
     {
         $returnType = '\Finatic\Server\Model\AvailabilityDataEnvelope';
-        $request = $this->getMarketDataAvailabilityRequest($symbol, $instrument_id, $asset_type, $x_finatic_environment, $contentType);
+        $request = $this->getMarketDataAvailabilityRequest($symbol, $instrument_id, $asset_type, $source, $x_finatic_environment, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -895,6 +903,7 @@ class MarketDataApi
      * @param  string|null $symbol Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)
      * @param  string|null $instrument_id Finatic instrument id. (optional)
      * @param  string|null $asset_type Asset type of &#x60;symbol&#x60;. (optional)
+     * @param  string|null $source Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)
      * @param  string|null $x_finatic_environment (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getMarketDataAvailability'] to see the possible values for this operation
      *
@@ -905,10 +914,12 @@ class MarketDataApi
         ?string $symbol = null,
         ?string $instrument_id = null,
         ?string $asset_type = null,
+        ?string $source = null,
         ?string $x_finatic_environment = null,
         string $contentType = self::contentTypes['getMarketDataAvailability'][0]
     ): Request
     {
+
 
 
 
@@ -944,6 +955,15 @@ class MarketDataApi
         $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
             $asset_type,
             'assetType', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $source,
+            'source', // param base name
             'string', // openApiType
             'form', // style
             true, // explode
