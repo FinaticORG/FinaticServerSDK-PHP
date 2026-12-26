@@ -145,7 +145,7 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
         'notional' => true,
         'option_type' => true,
         'position_intent' => true,
-        'quantity' => false,
+        'quantity' => true,
         'quote_currency' => true,
         'remaining_quantity' => true,
         'security_id' => false,
@@ -1023,7 +1023,7 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
      *
      * @return string
      */
-    public function getQuantity(): string
+    public function getQuantity(): ?string
     {
         return $this->container['quantity'];
     }
@@ -1031,14 +1031,21 @@ class FDXOrderLeg implements ModelInterface, ArrayAccess, JsonSerializable
     /**
      * Sets quantity
      *
-     * @param string $quantity Requested quantity
+     * @param string $quantity quantity
      *
      * @return $this
      */
-    public function setQuantity(string $quantity): static
+    public function setQuantity(?string $quantity): static
     {
         if (is_null($quantity)) {
-            throw new InvalidArgumentException('non-nullable quantity cannot be null');
+            array_push($this->openAPINullablesSetToNull, 'quantity');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('quantity', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
         $this->container['quantity'] = $quantity;
 
