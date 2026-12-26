@@ -64,6 +64,7 @@ class PublicOrderFeatures implements ModelInterface, ArrayAccess, JsonSerializab
         'extended_hours_order_types' => 'string[]',
         'fractional' => 'bool',
         'notional' => 'bool',
+        'order_classes' => 'string[]',
         'overnight24h' => 'bool',
         'short_selling' => 'bool',
         'time_in_force' => 'string[]',
@@ -82,6 +83,7 @@ class PublicOrderFeatures implements ModelInterface, ArrayAccess, JsonSerializab
         'extended_hours_order_types' => null,
         'fractional' => null,
         'notional' => null,
+        'order_classes' => null,
         'overnight24h' => null,
         'short_selling' => null,
         'time_in_force' => null,
@@ -100,6 +102,7 @@ class PublicOrderFeatures implements ModelInterface, ArrayAccess, JsonSerializab
         'extended_hours_order_types' => true,
         'fractional' => true,
         'notional' => true,
+        'order_classes' => true,
         'overnight24h' => true,
         'short_selling' => true,
         'time_in_force' => true,
@@ -198,6 +201,7 @@ class PublicOrderFeatures implements ModelInterface, ArrayAccess, JsonSerializab
         'extended_hours_order_types' => 'extendedHoursOrderTypes',
         'fractional' => 'fractional',
         'notional' => 'notional',
+        'order_classes' => 'orderClasses',
         'overnight24h' => 'overnight24h',
         'short_selling' => 'shortSelling',
         'time_in_force' => 'timeInForce',
@@ -216,6 +220,7 @@ class PublicOrderFeatures implements ModelInterface, ArrayAccess, JsonSerializab
         'extended_hours_order_types' => 'setExtendedHoursOrderTypes',
         'fractional' => 'setFractional',
         'notional' => 'setNotional',
+        'order_classes' => 'setOrderClasses',
         'overnight24h' => 'setOvernight24h',
         'short_selling' => 'setShortSelling',
         'time_in_force' => 'setTimeInForce',
@@ -234,6 +239,7 @@ class PublicOrderFeatures implements ModelInterface, ArrayAccess, JsonSerializab
         'extended_hours_order_types' => 'getExtendedHoursOrderTypes',
         'fractional' => 'getFractional',
         'notional' => 'getNotional',
+        'order_classes' => 'getOrderClasses',
         'overnight24h' => 'getOvernight24h',
         'short_selling' => 'getShortSelling',
         'time_in_force' => 'getTimeInForce',
@@ -302,6 +308,7 @@ class PublicOrderFeatures implements ModelInterface, ArrayAccess, JsonSerializab
         $this->setIfExists('extended_hours_order_types', $data ?? [], null);
         $this->setIfExists('fractional', $data ?? [], null);
         $this->setIfExists('notional', $data ?? [], null);
+        $this->setIfExists('order_classes', $data ?? [], null);
         $this->setIfExists('overnight24h', $data ?? [], null);
         $this->setIfExists('short_selling', $data ?? [], null);
         $this->setIfExists('time_in_force', $data ?? [], null);
@@ -537,6 +544,40 @@ class PublicOrderFeatures implements ModelInterface, ArrayAccess, JsonSerializab
             }
         }
         $this->container['notional'] = $notional;
+
+        return $this;
+    }
+
+    /**
+     * Gets order_classes
+     *
+     * @return string[]|null
+     */
+    public function getOrderClasses(): ?array
+    {
+        return $this->container['order_classes'];
+    }
+
+    /**
+     * Sets order_classes
+     *
+     * @param string[]|null $order_classes order_classes
+     *
+     * @return $this
+     */
+    public function setOrderClasses(?array $order_classes): static
+    {
+        if (is_null($order_classes)) {
+            array_push($this->openAPINullablesSetToNull, 'order_classes');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('order_classes', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['order_classes'] = $order_classes;
 
         return $this;
     }
