@@ -129,6 +129,7 @@ src/Model/FDXV1AccountEnvelope.php
 src/Model/FDXV1AccountListEnvelope.php
 src/Model/FDXV1Balance.php
 src/Model/FDXV1BalanceListEnvelope.php
+src/Model/FDXV1ResourceAvailability.php
 src/Model/FDXV1Transaction.php
 src/Model/FDXV1TransactionListEnvelope.php
 src/Model/FDXWebhookEventDefinition.php

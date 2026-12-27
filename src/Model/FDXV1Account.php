@@ -74,6 +74,7 @@ class FDXV1Account implements ModelInterface, ArrayAccess, JsonSerializable
         'orders_synced_at' => '\DateTime',
         'positions_synced_at' => '\DateTime',
         'provider_health' => 'string',
+        'resource_availability' => 'array<string,\Finatic\Server\Model\FDXV1ResourceAvailability>',
         'sync_error' => 'string',
         'sync_status' => 'string',
         'transactions_synced_at' => '\DateTime',
@@ -103,6 +104,7 @@ class FDXV1Account implements ModelInterface, ArrayAccess, JsonSerializable
         'orders_synced_at' => 'date-time',
         'positions_synced_at' => 'date-time',
         'provider_health' => null,
+        'resource_availability' => null,
         'sync_error' => null,
         'sync_status' => null,
         'transactions_synced_at' => 'date-time',
@@ -132,6 +134,7 @@ class FDXV1Account implements ModelInterface, ArrayAccess, JsonSerializable
         'orders_synced_at' => true,
         'positions_synced_at' => true,
         'provider_health' => false,
+        'resource_availability' => false,
         'sync_error' => true,
         'sync_status' => false,
         'transactions_synced_at' => true,
@@ -241,6 +244,7 @@ class FDXV1Account implements ModelInterface, ArrayAccess, JsonSerializable
         'orders_synced_at' => 'ordersSyncedAt',
         'positions_synced_at' => 'positionsSyncedAt',
         'provider_health' => 'providerHealth',
+        'resource_availability' => 'resourceAvailability',
         'sync_error' => 'syncError',
         'sync_status' => 'syncStatus',
         'transactions_synced_at' => 'transactionsSyncedAt',
@@ -270,6 +274,7 @@ class FDXV1Account implements ModelInterface, ArrayAccess, JsonSerializable
         'orders_synced_at' => 'setOrdersSyncedAt',
         'positions_synced_at' => 'setPositionsSyncedAt',
         'provider_health' => 'setProviderHealth',
+        'resource_availability' => 'setResourceAvailability',
         'sync_error' => 'setSyncError',
         'sync_status' => 'setSyncStatus',
         'transactions_synced_at' => 'setTransactionsSyncedAt',
@@ -299,6 +304,7 @@ class FDXV1Account implements ModelInterface, ArrayAccess, JsonSerializable
         'orders_synced_at' => 'getOrdersSyncedAt',
         'positions_synced_at' => 'getPositionsSyncedAt',
         'provider_health' => 'getProviderHealth',
+        'resource_availability' => 'getResourceAvailability',
         'sync_error' => 'getSyncError',
         'sync_status' => 'getSyncStatus',
         'transactions_synced_at' => 'getTransactionsSyncedAt',
@@ -378,6 +384,7 @@ class FDXV1Account implements ModelInterface, ArrayAccess, JsonSerializable
         $this->setIfExists('orders_synced_at', $data ?? [], null);
         $this->setIfExists('positions_synced_at', $data ?? [], null);
         $this->setIfExists('provider_health', $data ?? [], 'unknown');
+        $this->setIfExists('resource_availability', $data ?? [], null);
         $this->setIfExists('sync_error', $data ?? [], null);
         $this->setIfExists('sync_status', $data ?? [], null);
         $this->setIfExists('transactions_synced_at', $data ?? [], null);
@@ -915,6 +922,33 @@ class FDXV1Account implements ModelInterface, ArrayAccess, JsonSerializable
             throw new InvalidArgumentException('non-nullable provider_health cannot be null');
         }
         $this->container['provider_health'] = $provider_health;
+
+        return $this;
+    }
+
+    /**
+     * Gets resource_availability
+     *
+     * @return array<string,\Finatic\Server\Model\FDXV1ResourceAvailability>|null
+     */
+    public function getResourceAvailability(): ?array
+    {
+        return $this->container['resource_availability'];
+    }
+
+    /**
+     * Sets resource_availability
+     *
+     * @param array<string,\Finatic\Server\Model\FDXV1ResourceAvailability>|null $resource_availability Keyed by balances, positions, orders and transactions: check it before treating an empty list as empty.
+     *
+     * @return $this
+     */
+    public function setResourceAvailability(?array $resource_availability): static
+    {
+        if (is_null($resource_availability)) {
+            throw new InvalidArgumentException('non-nullable resource_availability cannot be null');
+        }
+        $this->container['resource_availability'] = $resource_availability;
 
         return $this;
     }

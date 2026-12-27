@@ -64,6 +64,7 @@ class SessionSyncAccountStatus implements ModelInterface, ArrayAccess, JsonSeria
         'broker_id' => 'string',
         'last_synced_at' => 'string',
         'provider_health' => 'string',
+        'resource_availability' => 'array<string,\Finatic\Server\Model\FDXV1ResourceAvailability>',
         'sync_error' => 'string',
         'sync_status' => 'string',
         'unavailable_resource_reason' => 'string',
@@ -81,6 +82,7 @@ class SessionSyncAccountStatus implements ModelInterface, ArrayAccess, JsonSeria
         'broker_id' => null,
         'last_synced_at' => null,
         'provider_health' => null,
+        'resource_availability' => null,
         'sync_error' => null,
         'sync_status' => null,
         'unavailable_resource_reason' => null,
@@ -98,6 +100,7 @@ class SessionSyncAccountStatus implements ModelInterface, ArrayAccess, JsonSeria
         'broker_id' => true,
         'last_synced_at' => true,
         'provider_health' => false,
+        'resource_availability' => false,
         'sync_error' => true,
         'sync_status' => false,
         'unavailable_resource_reason' => true,
@@ -195,6 +198,7 @@ class SessionSyncAccountStatus implements ModelInterface, ArrayAccess, JsonSeria
         'broker_id' => 'brokerId',
         'last_synced_at' => 'lastSyncedAt',
         'provider_health' => 'providerHealth',
+        'resource_availability' => 'resourceAvailability',
         'sync_error' => 'syncError',
         'sync_status' => 'syncStatus',
         'unavailable_resource_reason' => 'unavailableResourceReason',
@@ -212,6 +216,7 @@ class SessionSyncAccountStatus implements ModelInterface, ArrayAccess, JsonSeria
         'broker_id' => 'setBrokerId',
         'last_synced_at' => 'setLastSyncedAt',
         'provider_health' => 'setProviderHealth',
+        'resource_availability' => 'setResourceAvailability',
         'sync_error' => 'setSyncError',
         'sync_status' => 'setSyncStatus',
         'unavailable_resource_reason' => 'setUnavailableResourceReason',
@@ -229,6 +234,7 @@ class SessionSyncAccountStatus implements ModelInterface, ArrayAccess, JsonSeria
         'broker_id' => 'getBrokerId',
         'last_synced_at' => 'getLastSyncedAt',
         'provider_health' => 'getProviderHealth',
+        'resource_availability' => 'getResourceAvailability',
         'sync_error' => 'getSyncError',
         'sync_status' => 'getSyncStatus',
         'unavailable_resource_reason' => 'getUnavailableResourceReason',
@@ -278,6 +284,7 @@ class SessionSyncAccountStatus implements ModelInterface, ArrayAccess, JsonSeria
 
     public const UNAVAILABLE_RESOURCE_REASON_PROVIDER_UNAVAILABLE = 'provider_unavailable';
     public const UNAVAILABLE_RESOURCE_REASON_SELECTED_ACCOUNT_SCOPE_UNIMPLEMENTED = 'selected_account_scope_unimplemented';
+    public const UNAVAILABLE_RESOURCE_REASON_BROKER_PERMISSION_MISSING = 'broker_permission_missing';
 
     /**
      * Gets allowable values of the enum
@@ -289,6 +296,7 @@ class SessionSyncAccountStatus implements ModelInterface, ArrayAccess, JsonSeria
         return [
             self::UNAVAILABLE_RESOURCE_REASON_PROVIDER_UNAVAILABLE,
             self::UNAVAILABLE_RESOURCE_REASON_SELECTED_ACCOUNT_SCOPE_UNIMPLEMENTED,
+            self::UNAVAILABLE_RESOURCE_REASON_BROKER_PERMISSION_MISSING,
         ];
     }
 
@@ -311,6 +319,7 @@ class SessionSyncAccountStatus implements ModelInterface, ArrayAccess, JsonSeria
         $this->setIfExists('broker_id', $data ?? [], null);
         $this->setIfExists('last_synced_at', $data ?? [], null);
         $this->setIfExists('provider_health', $data ?? [], 'unknown');
+        $this->setIfExists('resource_availability', $data ?? [], null);
         $this->setIfExists('sync_error', $data ?? [], null);
         $this->setIfExists('sync_status', $data ?? [], null);
         $this->setIfExists('unavailable_resource_reason', $data ?? [], null);
@@ -523,6 +532,33 @@ class SessionSyncAccountStatus implements ModelInterface, ArrayAccess, JsonSeria
             throw new InvalidArgumentException('non-nullable provider_health cannot be null');
         }
         $this->container['provider_health'] = $provider_health;
+
+        return $this;
+    }
+
+    /**
+     * Gets resource_availability
+     *
+     * @return array<string,\Finatic\Server\Model\FDXV1ResourceAvailability>|null
+     */
+    public function getResourceAvailability(): ?array
+    {
+        return $this->container['resource_availability'];
+    }
+
+    /**
+     * Sets resource_availability
+     *
+     * @param array<string,\Finatic\Server\Model\FDXV1ResourceAvailability>|null $resource_availability resource_availability
+     *
+     * @return $this
+     */
+    public function setResourceAvailability(?array $resource_availability): static
+    {
+        if (is_null($resource_availability)) {
+            throw new InvalidArgumentException('non-nullable resource_availability cannot be null');
+        }
+        $this->container['resource_availability'] = $resource_availability;
 
         return $this;
     }
