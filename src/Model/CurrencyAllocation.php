@@ -760,7 +760,7 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets missing_accounts
      *
-     * @param int|null $missing_accounts Accounts without a recent snapshot.
+     * @param int|null $missing_accounts Accounts without a recent (or any) snapshot.
      *
      * @return $this
      */
@@ -895,7 +895,7 @@ class CurrencyAllocation implements ModelInterface, ArrayAccess, JsonSerializabl
     /**
      * Sets partial
      *
-     * @param bool|null $partial True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only.
+     * @param bool|null $partial True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed, or has no snapshot yet (before its first refresh). Weights then cover the observed accounts only.
      *
      * @return $this
      */
